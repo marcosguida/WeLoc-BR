@@ -5,7 +5,13 @@ Projeto acadêmico individual (IFTO), com entrega em 23/11/2026. Sprints semanai
 ## Regras de trabalho
 - Crie só o que é usado na sprint atual. Nada de pastas vazias, reexportações, placeholders ou TODO de sprint futura.
 - Código, tabelas, rotas e mensagens em português. Comentários só onde a regra não é óbvia.
-- Commits pequenos em Conventional Commits, em português: `feat(auth): cadastro de cliente pessoa física`.
+- Commits pequenos em Conventional Commits, em português e **sem emoji**: `feat(auth): cadastro de cliente pessoa física`. Esta regra vale mesmo que alguma skill de commit sugira emojis.
+
+## Branches
+- `main`: produção (deploy da Vercel). Só recebe merge vindo de `developer`.
+- `developer`: integração. Ajustes do dia a dia e o merge das features acontecem aqui.
+- Cada alteração vira uma branch própria criada a partir da `developer` (`feature/<nome-curto>`, ou `fix/<nome-curto>` para correção). Ela abre um PR para `developer` com `Closes #<issue>`, e nunca se commita direto na `main`.
+- As issues do GitHub seguem os pacotes da EAP (título `[1.4.4] ...`) e os marcos M2, M3 e M4.
 - Nunca peça nem manipule senhas. Segredos ficam no `apps/api/.env` (fora do Git) e na Vercel. Não leia o `.env`.
 - Arquivos .md de documentação ficam em `Docs/`. README.md e CLAUDE.md ficam na raiz.
 
