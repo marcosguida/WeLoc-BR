@@ -1,0 +1,12 @@
+{
+  "name": "weloc-br",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w apps/api",
+    "test": "npm test -w apps/api",
+    "lint": "npm run lint -w apps/api",
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api"
+  }
+}
