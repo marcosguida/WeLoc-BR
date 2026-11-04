@@ -5,15 +5,15 @@ const escapar = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)
 
 const layout = (titulo, paragrafo, botao, link) => `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title></head>
-<body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+<body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#3d4045">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:8px">
 <tr><td style="padding:24px 24px 0;font-size:20px;font-weight:bold">WeLoc BR</td></tr>
-<tr><td style="padding:16px 24px;font-size:16px;line-height:1.5"><h1 style="font-size:18px;margin:0 0 12px">${titulo}</h1><p style="margin:0 0 20px">${paragrafo}</p>
-${link ? `<a href="${link}" style="display:inline-block;background:#0f766e;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold">${botao}</a>
-<p style="margin:20px 0 0;font-size:13px;color:#6b7280;word-break:break-all">Se o botão não funcionar, copie este endereço: ${link}</p>` : ''}
+<tr><td style="padding:16px 24px;font-size:16px;line-height:1.5"><h1 style="font-size:18px;margin:0 0 12px;color:#000">${titulo}</h1><p style="margin:0 0 20px">${paragrafo}</p>
+${link ? `<a href="${link}" style="display:inline-block;background:#008254;color:#fff;text-decoration:none;padding:16px;border-radius:2px;text-transform:uppercase;font-size:14px;font-weight:bold">${botao}</a>
+<p style="margin:20px 0 0;font-size:13px;color:#64666a;word-break:break-all">Se o botão não funcionar, copie este endereço: ${link}</p>` : ''}
 </td></tr>
-<tr><td style="padding:0 24px 24px;font-size:12px;color:#6b7280">Você recebeu este e-mail porque há uma conta associada a ele no WeLoc BR, em Palmas-TO.</td></tr>
+<tr><td style="padding:0 24px 24px;font-size:12px;color:#64666a">Você recebeu este e-mail porque há uma conta associada a ele no WeLoc BR, em Palmas-TO.</td></tr>
 </table></td></tr></table></body></html>`;
 
 const modelos = {
