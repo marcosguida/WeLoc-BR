@@ -1,0 +1,67 @@
+import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
+import { prisma } from '../../lib/prisma.js';
+import { ErroApi, conflito } from '../../lib/erros.js';
+import { dateParaDia } from '../../lib/datas.js';
+
+export async function exportar(usuarioId) {
+  const u = await prisma.usuario.findUnique({
+    where: { id: usuarioId },
+    select: {
+      id: true, nome: true, cpf: true, data_nascimento: true, email: true, telefone: true, tipo: true,
+      whatsapp_optin: true, whatsapp_optin_em: true, termos_versao: true, termos_aceitos_em: true,
+      preferencias: true, email_verificado_em: true, criado_em: true,
+      membro: { select: { perfil: true, empresa: { select: { cnpj: true, nome_fantasia: true } } } },
+      reservas: { select: { codigo: true, status: true, convidados: true, valor_total_centavos: true, criado_em: true, espaco: { select: { nome: true } } } },
+      avaliacoes: { select: { nota: true, comentario: true, criado_em: true, espaco: { select: { nome: true } } } },
+    },
+  });
+  return { ...u, data_nascimento: dateParaDia(u.data_nascimento), exportado_em: new Date() };
+}
+
+export async function atualizar(usuarioId, { preferencias, whatsapp_optin, ...dados }) {
+  const atual = await prisma.usuario.findUnique({ where: { id: usuarioId }, select: { preferencias: true, whatsapp_optin: true } });
+  return prisma.usuario.update({
+    where: { id: usuarioId },
+    data: {
+      ...dados,
+      ...(preferencias && { preferencias: { ...atual.preferencias, ...preferencias } }),
+      // whatsapp_optin_em guarda a data da última decisão (consentimento ou revogação)
+      ...(whatsapp_optin !== undefined && whatsapp_optin !== atual.whatsapp_optin && { whatsapp_optin, whatsapp_optin_em: new Date() }),
+    },
+    select: { id: true, nome: true, telefone: true, whatsapp_optin: true, whatsapp_optin_em: true, preferencias: true },
+  });
+}
+
+/**
+ * LGPD: anonimiza em vez de apagar. Reservas, pagamentos e lançamentos continuam ligados ao id,
+ * mas sem nenhum dado que identifique a pessoa.
+ */
+export async function excluir(usuarioLogado, { senha }) {
+  const u = await prisma.usuario.findUnique({ where: { id: usuarioLogado.id }, select: { senha_hash: true } });
+  if (!(await bcrypt.compare(senha, u.senha_hash))) throw new ErroApi(401, 'senha_incorreta', 'Senha incorreta');
+
+  await prisma.$transaction(async (tx) => {
+    if (usuarioLogado.perfil === 'gestor') {
+      await tx.$queryRaw`SELECT id FROM empresa WHERE id = ${usuarioLogado.empresaId}::uuid FOR UPDATE`;
+      const gestores = await tx.membro_empresa.count({ where: { empresa_id: usuarioLogado.empresaId, perfil: 'gestor' } });
+      if (gestores <= 1) throw conflito('unico_gestor', 'Você é o único gestor da empresa. Promova outro membro antes de excluir a conta.');
+    }
+    await tx.membro_empresa.deleteMany({ where: { usuario_id: usuarioLogado.id } });
+    await tx.token.deleteMany({ where: { usuario_id: usuarioLogado.id } });
+    await tx.usuario.update({
+      where: { id: usuarioLogado.id },
+      data: {
+        nome: 'Usuário excluído',
+        cpf: null,
+        email: `excluido-${usuarioLogado.id}@anonimo.invalid`,
+        telefone: null,
+        data_nascimento: null,
+        senha_hash: randomBytes(32).toString('hex'),
+        whatsapp_optin: false,
+        preferencias: {},
+        excluido_em: new Date(),
+      },
+    });
+  });
+}
