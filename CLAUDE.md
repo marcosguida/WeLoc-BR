@@ -1,6 +1,6 @@
 # WeLoc BR: convenções
 
-Projeto acadêmico individual (IFTO), com entrega em 23/11/2026. Sprints semanais. O histórico e as decisões estão em [Docs/HISTORICO.md](Docs/HISTORICO.md).
+Projeto acadêmico individual (IFTO), com entrega em 23/11/2026. Sprints semanais. O histórico e as decisões estão em [Docs/HISTORICO.md](Docs/HISTORICO.md). O sistema visual (cores, tipografia, componentes) está em [Docs/DESIGN.md](Docs/DESIGN.md).
 
 ## Regras de trabalho
 - Crie só o que é usado na sprint atual. Nada de pastas vazias, reexportações, placeholders ou TODO de sprint futura.
