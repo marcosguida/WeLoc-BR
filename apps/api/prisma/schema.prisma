@@ -1,0 +1,557 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum status_empresa {
+  pendente
+  aprovada
+  suspensa
+}
+
+enum tipo_usuario {
+  cliente
+  membro
+  admin
+}
+
+enum perfil_membro {
+  gestor
+  atendente
+}
+
+enum status_assinatura {
+  em_teste
+  ativa
+  inadimplente
+  cancelada
+}
+
+enum modalidade_tarifa {
+  hora
+  periodo
+  diaria
+}
+
+enum status_reserva {
+  pre_reserva
+  aguardando_aprovacao
+  confirmada
+  em_uso
+  concluida
+  cancelada
+  expirada
+  nao_compareceu
+}
+
+enum origem_reserva {
+  vitrine
+  painel
+  recorrencia
+}
+
+enum frequencia_recorrencia {
+  semanal
+  quinzenal
+  mensal
+}
+
+enum tipo_pagamento {
+  sinal
+  integral
+  restante
+}
+
+enum metodo_pagamento {
+  pix
+  boleto
+  cartao
+  local
+}
+
+enum status_pagamento {
+  pendente
+  aprovado
+  recusado
+  estornado
+  cancelado
+}
+
+enum status_reembolso {
+  pendente
+  processado
+  falhou
+}
+
+enum tipo_lancamento {
+  receita
+  comissao
+  taxa_gateway
+  reembolso
+  mensalidade
+}
+
+enum canal_mensagem {
+  email
+  whatsapp
+}
+
+enum status_mensagem {
+  pendente
+  enviada
+  falhou
+}
+
+enum tipo_token {
+  verificacao_email
+  redefinicao_senha
+  convite
+}
+
+model empresa {
+  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cnpj                String         @unique @db.VarChar(14)
+  razao_social        String
+  nome_fantasia       String
+  email               String
+  whatsapp            String         @db.VarChar(13)
+  endereco            String
+  cep                 String         @db.VarChar(8)
+  status              status_empresa @default(pendente)
+  gateway_conta_id    String?
+  aprovada_em         DateTime?      @db.Timestamptz(3)
+  status_alterado_por String?        @db.Uuid
+  status_alterado_em  DateTime?      @db.Timestamptz(3)
+  criado_em           DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+
+  alterado_por usuario?               @relation("empresa_status_alterado_por", fields: [status_alterado_por], references: [id])
+  membros      membro_empresa[]
+  assinatura   assinatura_empresa?
+  espacos      espaco[]
+  politicas    politica_cancelamento[]
+  lancamentos  lancamento[]
+  tokens       token[]
+
+  @@index([status])
+}
+
+model usuario {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                String
+  cpf                 String?      @unique @db.VarChar(11)
+  data_nascimento     DateTime?    @db.Date
+  email               String       @unique
+  telefone            String?      @db.VarChar(13)
+  senha_hash          String
+  tipo                tipo_usuario
+  whatsapp_optin      Boolean      @default(false)
+  whatsapp_optin_em   DateTime?    @db.Timestamptz(3)
+  termos_versao       String?
+  termos_aceitos_em   DateTime?    @db.Timestamptz(3)
+  preferencias        Json         @default("{}")
+  email_verificado_em DateTime?    @db.Timestamptz(3)
+  tentativas_login    Int          @default(0)
+  bloqueado_ate       DateTime?    @db.Timestamptz(3)
+  excluido_em         DateTime?    @db.Timestamptz(3)
+  criado_em           DateTime     @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  membro               membro_empresa?
+  empresas_alteradas   empresa[]       @relation("empresa_status_alterado_por")
+  bloqueios            bloqueio[]
+  reservas             reserva[]
+  recorrencias         recorrencia[]
+  avaliacoes           avaliacao[]
+  notificacoes         notificacao[]
+  mensagens            mensagem_log[]
+  tokens               token[]
+}
+
+model membro_empresa {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id         String        @db.Uuid
+  usuario_id         String        @unique @db.Uuid
+  perfil             perfil_membro
+  espacos_permitidos String[]      @default([]) @db.Uuid
+  criado_em          DateTime      @default(now()) @db.Timestamptz(3)
+  atualizado_em      DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa empresa @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  usuario usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([empresa_id])
+}
+
+model plano {
+  id                    String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                  String  @unique
+  preco_mensal_centavos Int
+  /// null = ilimitado
+  limite_espacos        Int?
+  /// null = ilimitado
+  limite_membros        Int?
+  comissao_percentual   Decimal @db.Decimal(5, 2)
+  recursos              Json    @default("{}")
+  ativo                 Boolean @default(true)
+  criado_em             DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  assinaturas assinatura_empresa[]
+}
+
+model assinatura_empresa {
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id            String            @unique @db.Uuid
+  plano_id              String            @db.Uuid
+  status                status_assinatura @default(em_teste)
+  teste_ate             DateTime?         @db.Timestamptz(3)
+  proximo_vencimento    DateTime?         @db.Timestamptz(3)
+  gateway_assinatura_id String?
+  criado_em             DateTime          @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa empresa @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  plano   plano   @relation(fields: [plano_id], references: [id])
+
+  @@index([plano_id])
+  @@index([status])
+}
+
+model categoria {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome          String   @unique
+  icone         String?
+  ativo         Boolean  @default(true)
+  criado_em     DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espacos espaco[]
+}
+
+model espaco {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id            String   @db.Uuid
+  categoria_id          String   @db.Uuid
+  politica_id           String?  @db.Uuid
+  nome                  String
+  descricao             String?
+  capacidade            Int
+  endereco              String
+  regiao                String
+  latitude              Float?
+  longitude             Float?
+  comodidades           String[] @default([])
+  regras                String?
+  exige_aprovacao       Boolean  @default(false)
+  /// minutos
+  duracao_minima        Int      @default(60)
+  /// minutos entre reservas
+  intervalo_preparo     Int      @default(0)
+  /// horas
+  antecedencia_min      Int      @default(0)
+  /// dias
+  antecedencia_max      Int      @default(180)
+  sinal_percentual      Int      @default(100)
+  taxa_limpeza_centavos Int      @default(0)
+  ativo                 Boolean  @default(true)
+  criado_em             DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa      empresa                 @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  categoria    categoria               @relation(fields: [categoria_id], references: [id])
+  politica     politica_cancelamento?  @relation(fields: [politica_id], references: [id], onDelete: SetNull)
+  fotos        espaco_foto[]
+  horarios     horario_funcionamento[]
+  tarifas      tarifa[]
+  bloqueios    bloqueio[]
+  reservas     reserva[]
+  recorrencias recorrencia[]
+  avaliacoes   avaliacao[]
+
+  @@unique([empresa_id, nome])
+  @@index([categoria_id])
+  @@index([politica_id])
+  @@index([regiao])
+  @@index([ativo, capacidade])
+}
+
+model espaco_foto {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id String   @db.Uuid
+  caminho   String   @unique
+  ordem     Int      @default(0)
+  criado_em DateTime @default(now()) @db.Timestamptz(3)
+
+  espaco espaco @relation(fields: [espaco_id], references: [id], onDelete: Cascade)
+
+  @@index([espaco_id, ordem])
+}
+
+model horario_funcionamento {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id String   @db.Uuid
+  /// 0 = domingo
+  dia_semana Int     @db.SmallInt
+  abre      DateTime @db.Time(0)
+  fecha     DateTime @db.Time(0)
+
+  espaco espaco @relation(fields: [espaco_id], references: [id], onDelete: Cascade)
+
+  @@index([espaco_id, dia_semana])
+}
+
+model tarifa {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id      String            @db.Uuid
+  modalidade     modalidade_tarifa
+  /// 0 = domingo
+  dia_semana     Int               @db.SmallInt
+  inicio         DateTime?         @db.Time(0)
+  fim            DateTime?         @db.Time(0)
+  valor_centavos Int
+  criado_em      DateTime          @default(now()) @db.Timestamptz(3)
+  atualizado_em  DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espaco espaco @relation(fields: [espaco_id], references: [id], onDelete: Cascade)
+
+  @@index([espaco_id, dia_semana])
+}
+
+model bloqueio {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id  String   @db.Uuid
+  inicio     DateTime @db.Timestamptz(3)
+  fim        DateTime @db.Timestamptz(3)
+  motivo     String?
+  criado_por String?  @db.Uuid
+  criado_em  DateTime @default(now()) @db.Timestamptz(3)
+
+  espaco espaco   @relation(fields: [espaco_id], references: [id], onDelete: Cascade)
+  autor  usuario? @relation(fields: [criado_por], references: [id], onDelete: SetNull)
+
+  @@index([espaco_id, inicio, fim])
+  @@index([criado_por])
+}
+
+model politica_cancelamento {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id         String   @db.Uuid
+  nome               String
+  /// [{ dias_antecedencia, percentual_reembolso }]
+  faixas             Json
+  sinal_reembolsavel Boolean  @default(true)
+  criado_em          DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em      DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa empresa  @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  espacos espaco[]
+
+  @@unique([empresa_id, nome])
+}
+
+model reserva {
+  id                   String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo               String                     @unique @db.VarChar(10)
+  espaco_id            String                     @db.Uuid
+  cliente_id           String                     @db.Uuid
+  recorrencia_id       String?                    @db.Uuid
+  periodo              Unsupported("tstzrange")
+  /// período + intervalo de preparo; é o que a restrição de exclusão compara
+  periodo_bloqueio     Unsupported("tstzrange")
+  convidados           Int
+  status               status_reserva             @default(pre_reserva)
+  valor_total_centavos Int
+  valor_sinal_centavos Int
+  origem               origem_reserva             @default(vitrine)
+  expira_em            DateTime?                  @db.Timestamptz(3)
+  checkin_em           DateTime?                  @db.Timestamptz(3)
+  criado_em            DateTime                   @default(now()) @db.Timestamptz(3)
+  atualizado_em        DateTime                   @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espaco      espaco       @relation(fields: [espaco_id], references: [id])
+  cliente     usuario      @relation(fields: [cliente_id], references: [id])
+  recorrencia recorrencia? @relation(fields: [recorrencia_id], references: [id], onDelete: SetNull)
+  pagamentos  pagamento[]
+  lancamentos lancamento[]
+  avaliacao   avaliacao?
+
+  @@index([espaco_id, status])
+  @@index([cliente_id])
+  @@index([recorrencia_id])
+  @@index([status, expira_em])
+}
+
+model recorrencia {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id     String                 @db.Uuid
+  cliente_id    String                 @db.Uuid
+  frequencia    frequencia_recorrencia
+  /// 0 = domingo
+  dia_semana    Int                    @db.SmallInt
+  inicio        DateTime               @db.Time(0)
+  fim           DateTime               @db.Time(0)
+  data_inicio   DateTime               @db.Date
+  data_fim      DateTime               @db.Date
+  ativa         Boolean                @default(true)
+  criado_em     DateTime               @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime               @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espaco   espaco    @relation(fields: [espaco_id], references: [id])
+  cliente  usuario   @relation(fields: [cliente_id], references: [id])
+  reservas reserva[]
+
+  @@index([espaco_id])
+  @@index([cliente_id])
+}
+
+model pagamento {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reserva_id          String           @db.Uuid
+  tipo                tipo_pagamento
+  metodo              metodo_pagamento
+  status              status_pagamento @default(pendente)
+  valor_centavos      Int
+  gateway_cobranca_id String?          @unique
+  vencimento          DateTime?        @db.Timestamptz(3)
+  pago_em             DateTime?        @db.Timestamptz(3)
+  criado_em           DateTime         @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  reserva     reserva      @relation(fields: [reserva_id], references: [id])
+  reembolsos  reembolso[]
+  lancamentos lancamento[]
+
+  @@index([reserva_id])
+  @@index([status])
+}
+
+model reembolso {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pagamento_id       String           @db.Uuid
+  valor_centavos     Int
+  percentual         Int
+  status             status_reembolso @default(pendente)
+  motivo             String?
+  gateway_estorno_id String?          @unique
+  processado_em      DateTime?        @db.Timestamptz(3)
+  criado_em          DateTime         @default(now()) @db.Timestamptz(3)
+  atualizado_em      DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  pagamento pagamento @relation(fields: [pagamento_id], references: [id])
+
+  @@index([pagamento_id])
+}
+
+model lancamento {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id     String          @db.Uuid
+  reserva_id     String?         @db.Uuid
+  pagamento_id   String?         @db.Uuid
+  tipo           tipo_lancamento
+  /// positivo = crédito da empresa; negativo = débito
+  valor_centavos Int
+  descricao      String?
+  competencia    DateTime        @db.Date
+  criado_em      DateTime        @default(now()) @db.Timestamptz(3)
+
+  empresa   empresa    @relation(fields: [empresa_id], references: [id])
+  reserva   reserva?   @relation(fields: [reserva_id], references: [id])
+  pagamento pagamento? @relation(fields: [pagamento_id], references: [id])
+
+  @@index([empresa_id, competencia])
+  @@index([reserva_id])
+  @@index([pagamento_id])
+}
+
+model avaliacao {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reserva_id    String    @unique @db.Uuid
+  espaco_id     String    @db.Uuid
+  cliente_id    String    @db.Uuid
+  nota          Int       @db.SmallInt
+  comentario    String?
+  resposta      String?
+  respondida_em DateTime? @db.Timestamptz(3)
+  denunciada    Boolean   @default(false)
+  oculta        Boolean   @default(false)
+  criado_em     DateTime  @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  reserva reserva @relation(fields: [reserva_id], references: [id])
+  espaco  espaco  @relation(fields: [espaco_id], references: [id])
+  cliente usuario @relation(fields: [cliente_id], references: [id])
+
+  @@index([espaco_id])
+  @@index([cliente_id])
+}
+
+model notificacao {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id String    @db.Uuid
+  tipo       String
+  titulo     String
+  mensagem   String
+  link       String?
+  lida_em    DateTime? @db.Timestamptz(3)
+  criado_em  DateTime  @default(now()) @db.Timestamptz(3)
+
+  usuario usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id, lida_em])
+}
+
+model mensagem_log {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id  String?         @db.Uuid
+  canal       canal_mensagem
+  modelo      String
+  status      status_mensagem @default(pendente)
+  tentativas  Int             @default(0)
+  provedor_id String?
+  erro        String?
+  enviada_em  DateTime?       @db.Timestamptz(3)
+  criado_em   DateTime        @default(now()) @db.Timestamptz(3)
+
+  usuario usuario? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
+
+  @@index([usuario_id])
+  @@index([status])
+}
+
+model webhook_evento {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provedor      String
+  evento_id     String    @unique
+  tipo          String
+  payload       Json
+  processado_em DateTime? @db.Timestamptz(3)
+  erro          String?
+  criado_em     DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+/// Tokens de verificação de e-mail, redefinição de senha e convite (só o hash é guardado).
+model token {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipo       tipo_token
+  token_hash String     @unique @db.Char(64)
+  usuario_id String?    @db.Uuid
+  empresa_id String?    @db.Uuid
+  email      String?
+  /// convite: { nome, perfil, espacos_permitidos }
+  dados      Json?
+  expira_em  DateTime   @db.Timestamptz(3)
+  usado_em   DateTime?  @db.Timestamptz(3)
+  criado_em  DateTime   @default(now()) @db.Timestamptz(3)
+
+  usuario usuario? @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  empresa empresa? @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id, tipo])
+  @@index([empresa_id, tipo])
+}
