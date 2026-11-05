@@ -27,6 +27,7 @@ import busca from './modulos/publico/busca.js';
 import paginaEspaco from './modulos/publico/espaco.js';
 import horariosLivres from './modulos/publico/horarios.js';
 import reservas from './modulos/reservas/criar.js';
+import minhasReservas from './modulos/reservas/minhas.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -57,7 +58,7 @@ const rotas = [
   admin, bloqueios, eu, politicas, cadastroCliente, login,
   senha, cadastroEmpresa, empresa, convites, membros, cadastroEspaco,
   consultaEspacos, horarios, tarifas, fotos, busca, paginaEspaco,
-  horariosLivres, reservas,
+  horariosLivres, reservas, minhasReservas,
 ];
 for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 
