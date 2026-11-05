@@ -8,6 +8,8 @@ dayjs.extend(timezone);
 export const FUSO = 'America/Araguaina';
 
 export const agoraLocal = () => dayjs().tz(FUSO);
+export const hoje = () => agoraLocal().format('YYYY-MM-DD');
+export const horaLocal = (d) => dayjs(d).tz(FUSO).format('HH:mm');
 
 /** Idade em anos completos na data de hoje em Palmas. `nascimento` = 'YYYY-MM-DD'. */
 export const idade = (nascimento) => agoraLocal().diff(dayjs.tz(nascimento, FUSO), 'year');
