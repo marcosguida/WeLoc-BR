@@ -50,6 +50,15 @@ describe('perfil atendente', () => {
     expect((await api().get('/api/v1/espacos').set(h)).status).toBe(200);
   });
 
+  it('com espaços permitidos, não lê nem bloqueia os outros espaços da empresa', async () => {
+    const [permitido, outro] = await Promise.all([espacoPublicavel(A.id), espacoPublicavel(A.id)]);
+    const h = bearer((await membro(A.id, 'atendente', [permitido.id])).token);
+    expect((await api().get(`/api/v1/espacos/${permitido.id}`).set(h)).status).toBe(200);
+    expect((await api().get(`/api/v1/espacos/${outro.id}`).set(h)).status).toBe(404);
+    const bloqueio = { espaco_id: outro.id, inicio: '2026-12-01T10:00:00-03:00', fim: '2026-12-01T12:00:00-03:00' };
+    expect((await api().post('/api/v1/bloqueios').set(h).send(bloqueio)).status).toBe(404);
+  });
+
   it('gestor não acessa a administração e cliente não acessa o painel', async () => {
     expect((await api().get('/api/v1/admin/empresas').set(bearer(A.gestor.token))).status).toBe(403);
     const cliente = await usuario('cliente');
