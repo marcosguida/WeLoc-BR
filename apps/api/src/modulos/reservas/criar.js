@@ -9,7 +9,7 @@ import { livres } from '../publico/horarios.js';
 import { ocupacao } from './ocupacao.js';
 import { aplicarRegras } from './regras.js';
 
-const PRE_RESERVA_MIN = 30; // RN02
+export const PRE_RESERVA_MIN = 30; // RN02
 
 const APROVACAO_MIN = 24 * 60; // RF09: a empresa responde em até 24 h
 
