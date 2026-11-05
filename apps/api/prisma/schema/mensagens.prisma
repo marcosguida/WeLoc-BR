@@ -1,0 +1,54 @@
+model notificacao {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id String    @db.Uuid
+  tipo       String
+  titulo     String
+  mensagem   String
+  link       String?
+  lida_em    DateTime? @db.Timestamptz(3)
+  criado_em  DateTime  @default(now()) @db.Timestamptz(3)
+
+  usuario usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id, lida_em])
+}
+
+model mensagem_log {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id  String?         @db.Uuid
+  canal       canal_mensagem
+  modelo      String
+  status      status_mensagem @default(pendente)
+  tentativas  Int             @default(0)
+  provedor_id String?
+  erro        String?
+  enviada_em  DateTime?       @db.Timestamptz(3)
+  criado_em   DateTime        @default(now()) @db.Timestamptz(3)
+
+  usuario usuario? @relation(fields: [usuario_id], references: [id], onDelete: SetNull)
+
+  @@index([usuario_id])
+  @@index([status])
+}
+
+model webhook_evento {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provedor      String
+  evento_id     String    @unique
+  tipo          String
+  payload       Json
+  processado_em DateTime? @db.Timestamptz(3)
+  erro          String?
+  criado_em     DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+enum canal_mensagem {
+  email
+  whatsapp
+}
+
+enum status_mensagem {
+  pendente
+  enviada
+  falhou
+}

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
-import { autenticar, exigirPerfil } from '../middlewares/autenticar.js';
+import { autenticar, exigirPerfil } from './autenticar.js';
 
 z.config(z.locales.ptBR());
 

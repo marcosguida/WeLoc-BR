@@ -23,7 +23,9 @@ Projeto acadêmico individual (IFTO), com entrega em 23/11/2026. Sprints semanai
 - JWT próprio (8 h), bcryptjs, Day.js no fuso `America/Araguaina`, pino com redact.
 
 ## Organização
-- Cada módulo fica em `src/modulos/<m>/` com três arquivos: `<m>.rotas.js` (rotas + controle), `<m>.servico.js` (regra + banco) e `<m>.schemas.js` (Zod). Não há camadas extras.
+- Arquivos pequenos (até ~100 linhas), um por assunto: `src/app.js`, `src/lib/` (utilitários; campos Zod comuns em `campos.js`) e `src/modulos/`.
+- Módulo pequeno é um arquivo (`modulos/eu.js`); módulo grande vira pasta, com um arquivo por assunto (`modulos/espacos/tarifas.js`). Nada de camadas, pastas vazias ou arquivos sem uso.
+- Cada arquivo segue a ordem: imports, schemas Zod (os das rotas no objeto `s`), funções de regra + banco e, se tiver rotas, `export default r` no fim, registrado na lista do `app.js`.
 - As rotas são declaradas com `criarRotas(prefixo, tag)` ([src/lib/rota.js](apps/api/src/lib/rota.js)):
   - opções: `{ resumo, corpo, params, query, perfis, status }`;
   - o handler devolve `{ data, meta? }`;
@@ -42,7 +44,7 @@ Projeto acadêmico individual (IFTO), com entrega em 23/11/2026. Sprints semanai
 - Reserva: o `periodo`/`periodo_bloqueio` usa `tstzrange` (Unsupported no Prisma), então é gravado via SQL. A restrição `reserva_sem_sobreposicao` (EXCLUDE gist) garante RN01.
 
 ## Banco
-- Mudança de schema: edite o `schema.prisma` e rode `npx prisma migrate dev --create-only --name <nome>` em `apps/api`. Revise o SQL e aplique com `npm run db:migrate`.
+- O schema fica em `prisma/schema/`, um `.prisma` por assunto. Mudança de schema: edite o arquivo do assunto e rode `npx prisma migrate dev --create-only --name <nome>` em `apps/api`. Revise o SQL e aplique com `npm run db:migrate`.
 - Toda tabela nova precisa de RLS ligado (a migração inicial cobre as existentes e revoga `anon`/`authenticated`).
 - Testes usam o banco `weloc_teste`, recriado a cada `npm test`, e rodam em sequência.
 

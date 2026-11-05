@@ -1,0 +1,85 @@
+model categoria {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome          String   @unique
+  icone         String?
+  ativo         Boolean  @default(true)
+  criado_em     DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espacos espaco[]
+}
+
+model espaco {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id            String   @db.Uuid
+  categoria_id          String   @db.Uuid
+  politica_id           String?  @db.Uuid
+  nome                  String
+  descricao             String?
+  capacidade            Int
+  endereco              String
+  regiao                String
+  latitude              Float?
+  longitude             Float?
+  comodidades           String[] @default([])
+  regras                String?
+  exige_aprovacao       Boolean  @default(false)
+  /// minutos
+  duracao_minima        Int      @default(60)
+  /// minutos entre reservas
+  intervalo_preparo     Int      @default(0)
+  /// horas
+  antecedencia_min      Int      @default(0)
+  /// dias
+  antecedencia_max      Int      @default(180)
+  sinal_percentual      Int      @default(100)
+  taxa_limpeza_centavos Int      @default(0)
+  ativo                 Boolean  @default(true)
+  criado_em             DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa      empresa                 @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  categoria    categoria               @relation(fields: [categoria_id], references: [id])
+  politica     politica_cancelamento?  @relation(fields: [politica_id], references: [id], onDelete: SetNull)
+  fotos        espaco_foto[]
+  horarios     horario_funcionamento[]
+  tarifas      tarifa[]
+  bloqueios    bloqueio[]
+  reservas     reserva[]
+  recorrencias recorrencia[]
+  avaliacoes   avaliacao[]
+
+  @@unique([empresa_id, nome])
+  @@index([categoria_id])
+  @@index([politica_id])
+  @@index([regiao])
+  @@index([ativo, capacidade])
+}
+
+model espaco_foto {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id String   @db.Uuid
+  caminho   String   @unique
+  ordem     Int      @default(0)
+  criado_em DateTime @default(now()) @db.Timestamptz(3)
+
+  espaco espaco @relation(fields: [espaco_id], references: [id], onDelete: Cascade)
+
+  @@index([espaco_id, ordem])
+}
+
+model politica_cancelamento {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id         String   @db.Uuid
+  nome               String
+  /// [{ dias_antecedencia, percentual_reembolso }]
+  faixas             Json
+  sinal_reembolsavel Boolean  @default(true)
+  criado_em          DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em      DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa empresa  @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  espacos espaco[]
+
+  @@unique([empresa_id, nome])
+}

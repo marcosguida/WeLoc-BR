@@ -34,7 +34,8 @@ Estão todas documentadas em [apps/api/.env.example](apps/api/.env.example). Seg
 ## Deploy (Vercel + Supabase)
 
 - O projeto da Vercel usa **Root Directory `apps/api`**. O front-end será outro projeto no mesmo repositório.
-- A função roda na região `gru1` (São Paulo), definida no [vercel.json](apps/api/vercel.json). O Express é detectado sem configuração a partir de `src/app.js`.
+- Em Settings → Functions, defina a região **`gru1` (São Paulo)**.
+- O Express é detectado sem configuração a partir de `src/app.js`.
 - O build roda `prisma generate`. Em **produção**, roda também `prisma migrate deploy`, que usa a `DIRECT_URL`. Previews nunca migram.
 - Produção sai da branch `main`; os outros pushes geram previews.
 - Cadastre as variáveis do `.env.example` em Production e em Preview. Não cadastre `TESTE_DATABASE_URL`, `ADMIN_*` nem `SEED_SENHA`.
