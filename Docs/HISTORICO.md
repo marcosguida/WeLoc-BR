@@ -68,3 +68,4 @@ EAP 1.4.4 (issue #9).
 | Valor enviado pelo navegador é recusado (422), não ignorado | Segue o `z.strictObject` de todo o projeto. |
 | Horários livres começam no próximo múltiplo de 30 min depois da antecedência mínima | Evita janelas como 14:37 na tela. |
 | Idade (RN10) não é conferida de novo na reserva | O cadastro já exige 18 anos ou mais. |
+| Estrutura simples, com arquivos pequenos (até ~100 linhas), um por assunto; schema do Prisma em `prisma/schema/` | Pedido do autor do projeto. Saíram as camadas (rotas/serviço/schemas), `config/`, `middlewares/`, `server.js` (virou `if (import.meta.main)` no `app.js`) e o `vercel.json` (a região `gru1` vai no painel da Vercel). O OpenAPI gerado e o SQL do schema ficaram iguais. |

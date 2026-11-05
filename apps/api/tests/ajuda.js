@@ -3,9 +3,9 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import app from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
-import { assinar } from '../src/lib/jwt.js';
+import { assinar } from '../src/lib/autenticar.js';
 import { cnpjValido, cpfValido } from '../src/lib/documentos.js';
-import { horaParaDate } from '../src/lib/datas.js';
+import { agoraLocal, horaParaDate } from '../src/lib/datas.js';
 
 export const api = () => request(app);
 export const bearer = (token) => ({ authorization: `Bearer ${token}` });
@@ -75,3 +75,17 @@ export async function espacoPublicavel(empresaId, extra = {}) {
     select: { id: true },
   });
 }
+
+// Motor de reservas: daqui a 7 dias, num espaço com R$ 80/h até 18h e R$ 120/h depois, todos os dias.
+export const dataReserva = agoraLocal().add(7, 'day').format('YYYY-MM-DD');
+export const faixa = (modalidade, inicio, fim, valor_centavos) =>
+  [0, 1, 2, 3, 4, 5, 6].map((dia_semana) => ({ modalidade, dia_semana, inicio: inicio && horaParaDate(inicio), fim: fim && horaParaDate(fim), valor_centavos }));
+const porHora = [...faixa('hora', '08:00', '18:00', 8000), ...faixa('hora', '18:00', '22:00', 12000)];
+
+/** Limpeza de R$ 10, sinal de 50% e 30 min de preparo. */
+export const espacoReservavel = (empresaId, extra = {}) =>
+  espacoPublicavel(empresaId, { taxa_limpeza_centavos: 1000, sinal_percentual: 50, intervalo_preparo: 30, tarifas: { create: porHora }, ...extra });
+
+export const reservar = (token, espaco_id, corpo = {}) =>
+  api().post('/api/v1/reservas').set(bearer(token))
+    .send({ espaco_id, data: dataReserva, inicio: '17:00', fim: '19:00', convidados: 10, aceite_regras: true, ...corpo });

@@ -1,0 +1,102 @@
+model reserva {
+  id                    String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo                String                   @unique @db.VarChar(10)
+  espaco_id             String                   @db.Uuid
+  cliente_id            String                   @db.Uuid
+  recorrencia_id        String?                  @db.Uuid
+  periodo               Unsupported("tstzrange")
+  /// período + intervalo de preparo; é o que a restrição de exclusão compara
+  periodo_bloqueio      Unsupported("tstzrange")
+  convidados            Int
+  status                status_reserva           @default(pre_reserva)
+  valor_total_centavos  Int
+  valor_sinal_centavos  Int
+  origem                origem_reserva           @default(vitrine)
+  expira_em             DateTime?                @db.Timestamptz(3)
+  checkin_em            DateTime?                @db.Timestamptz(3)
+  observacoes           String?                  @db.VarChar(500)
+  /// cópia da política no momento da reserva: o reembolso segue a vigente na data da reserva (RN06)
+  politica_cancelamento Json?
+  criado_em             DateTime                 @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime                 @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espaco      espaco       @relation(fields: [espaco_id], references: [id])
+  cliente     usuario      @relation(fields: [cliente_id], references: [id])
+  recorrencia recorrencia? @relation(fields: [recorrencia_id], references: [id], onDelete: SetNull)
+  pagamentos  pagamento[]
+  lancamentos lancamento[]
+  avaliacao   avaliacao?
+
+  @@index([espaco_id, status])
+  @@index([cliente_id])
+  @@index([recorrencia_id])
+  @@index([status, expira_em])
+}
+
+model recorrencia {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id     String                 @db.Uuid
+  cliente_id    String                 @db.Uuid
+  frequencia    frequencia_recorrencia
+  /// 0 = domingo
+  dia_semana    Int                    @db.SmallInt
+  inicio        DateTime               @db.Time(0)
+  fim           DateTime               @db.Time(0)
+  data_inicio   DateTime               @db.Date
+  data_fim      DateTime               @db.Date
+  ativa         Boolean                @default(true)
+  criado_em     DateTime               @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime               @default(now()) @updatedAt @db.Timestamptz(3)
+
+  espaco   espaco    @relation(fields: [espaco_id], references: [id])
+  cliente  usuario   @relation(fields: [cliente_id], references: [id])
+  reservas reserva[]
+
+  @@index([espaco_id])
+  @@index([cliente_id])
+}
+
+model avaliacao {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reserva_id    String    @unique @db.Uuid
+  espaco_id     String    @db.Uuid
+  cliente_id    String    @db.Uuid
+  nota          Int       @db.SmallInt
+  comentario    String?
+  resposta      String?
+  respondida_em DateTime? @db.Timestamptz(3)
+  denunciada    Boolean   @default(false)
+  oculta        Boolean   @default(false)
+  criado_em     DateTime  @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  reserva reserva @relation(fields: [reserva_id], references: [id])
+  espaco  espaco  @relation(fields: [espaco_id], references: [id])
+  cliente usuario @relation(fields: [cliente_id], references: [id])
+
+  @@index([espaco_id])
+  @@index([cliente_id])
+}
+
+enum status_reserva {
+  pre_reserva
+  aguardando_aprovacao
+  confirmada
+  em_uso
+  concluida
+  cancelada
+  expirada
+  nao_compareceu
+}
+
+enum origem_reserva {
+  vitrine
+  painel
+  recorrencia
+}
+
+enum frequencia_recorrencia {
+  semanal
+  quinzenal
+  mensal
+}

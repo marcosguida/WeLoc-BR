@@ -1,5 +1,5 @@
 import pino from 'pino';
-import { env } from '../config/env.js';
+import { env } from './env.js';
 
 const sensiveis = ['senha', 'senha_atual', 'nova_senha', 'senha_hash', 'token', 'cpf', 'cnpj', 'email', 'telefone', 'whatsapp'];
 
