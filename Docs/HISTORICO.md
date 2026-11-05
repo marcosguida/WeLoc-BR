@@ -56,6 +56,8 @@ EAP 1.4.4 (issue #9).
   - conflito, inclusive na corrida pela restrição do banco, responde 409 `horario_ocupado` com os horários livres do mesmo dia.
 - `GET /publico/espacos/:id/horarios?de=&ate=`: janelas livres por dia (padrão 7 dias, máximo 31).
 - Migração `reserva_observacoes_politica`.
+- Minhas reservas (#12): `GET /eu/reservas` (filtros `status`, `de`, `ate`), `GET /eu/reservas/:codigo` (detalhe e dados do comprovante) e `GET /eu/reservas/:codigo/agenda.ics`.
+- Painel (#14): `PATCH /reservas/:id` com `acao` = `aprovar`, `recusar`, `checkin`, `concluir` ou `nao_compareceu`; `GET /clientes` e `GET /clientes/:id` (ficha).
 
 ### Decisões e desvios da especificação
 | Decisão | Motivo |
@@ -69,3 +71,10 @@ EAP 1.4.4 (issue #9).
 | Horários livres começam no próximo múltiplo de 30 min depois da antecedência mínima | Evita janelas como 14:37 na tela. |
 | Idade (RN10) não é conferida de novo na reserva | O cadastro já exige 18 anos ou mais. |
 | Estrutura simples, com arquivos pequenos (até ~100 linhas), um por assunto; schema do Prisma em `prisma/schema/` | Pedido do autor do projeto. Saíram as camadas (rotas/serviço/schemas), `config/`, `middlewares/`, `server.js` (virou `if (import.meta.main)` no `app.js`) e o `vercel.json` (a região `gru1` vai no painel da Vercel). O OpenAPI gerado e o SQL do schema ficaram iguais. |
+| As consultas mostram pré-reserva ou aprovação vencida como `expirada` | A rotina (#23) só grava depois; o cliente e a empresa não veem um status que já não vale. |
+| Comprovante = os dados do `GET /eu/reservas/:codigo`; o front-end monta a versão para imprimir | Evita gerar PDF no servidor. |
+| Aprovar leva a reserva para `pre_reserva` com 30 min para pagar | RN04: só o pagamento confirma. Sem pagamento, ela expira como qualquer pré-reserva. |
+| Ações do painel numa só rota, `PATCH /reservas/:id` com `acao` | Segue a tabela de rotas da ERS. A condição de cada transição fica no próprio `UPDATE`, então duas ações simultâneas não passam juntas. |
+| Atendente aprova, recusa e faz check-in nos espaços permitidos | ERS: o atendente "opera calendário, reservas, clientes e check-in". |
+| Ficha do cliente sem CPF nem data de nascimento | Só o necessário para atender: nome, e-mail e telefone. |
+| Ficam para depois: cancelar pela empresa (#17), observação interna e bloqueio de cliente | Precisam do reembolso ou de colunas novas. |
