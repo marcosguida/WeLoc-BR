@@ -15,6 +15,7 @@ import espacos from './modulos/espacos/espacos.rotas.js';
 import bloqueios from './modulos/bloqueios/bloqueios.rotas.js';
 import politicas from './modulos/politicas/politicas.rotas.js';
 import publico from './modulos/publico/publico.rotas.js';
+import reservas from './modulos/reservas/reservas.rotas.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -41,7 +42,7 @@ app.get('/api/v1/docs', (_req, res) => {
   res.type('html').send(paginaDocs);
 });
 
-for (const m of [auth, eu, empresas, admin, equipe, espacos, bloqueios, politicas, publico]) app.use(`/api/v1${m.prefixo}`, m.router);
+for (const m of [auth, eu, empresas, admin, equipe, espacos, bloqueios, politicas, publico, reservas]) app.use(`/api/v1${m.prefixo}`, m.router);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);

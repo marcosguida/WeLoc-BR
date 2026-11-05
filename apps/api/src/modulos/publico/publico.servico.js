@@ -1,12 +1,12 @@
-import { prisma } from '../../lib/prisma.js';
+import dayjs from 'dayjs';
+import { Prisma, prisma } from '../../lib/prisma.js';
 import { naoEncontrado } from '../../lib/erros.js';
 import { meta, pular } from '../../lib/paginacao.js';
-import { dateParaHora, horaParaDate, localParaUtc } from '../../lib/datas.js';
-import dayjs from 'dayjs';
+import { FUSO, dateParaHora, horaLocal, horaParaDate, localParaUtc } from '../../lib/datas.js';
 import { urlPublica } from '../../lib/storage.js';
 
 /** RN09: ativo, com foto, horário e tarifa, de empresa aprovada com assinatura em dia. */
-const publicavel = () => ({
+export const publicavel = () => ({
   ativo: true,
   categoria: { ativo: true },
   fotos: { some: {} },
@@ -18,18 +18,82 @@ const publicavel = () => ({
   },
 });
 
-/** Espaços com reserva ativa ou bloqueio que cruzam o período pedido. */
+/** RN01/RN02: reserva (alias r) que ocupa o horário; pré-reserva e aprovação pendente só até expirar. */
+const RESERVA_ATIVA = Prisma.sql`r.status IN ('pre_reserva', 'aguardando_aprovacao', 'confirmada', 'em_uso')
+  AND (r.status IN ('confirmada', 'em_uso') OR r.expira_em > now())`;
+
+// Uma reserva nova [s, e) bloqueia [s, e + preparo); para não invadir a reserva r, e + preparo <= início de r.
+// Por isso r ocupa, para quem vai reservar, de (início - preparo) até o fim do bloqueio dela.
+const OCUPACAO_RESERVA = (preparo) =>
+  Prisma.sql`tstzrange(lower(r.periodo_bloqueio) - make_interval(mins => ${preparo}::int), upper(r.periodo_bloqueio))`;
+
+/** Intervalos que cruzam [de, ate) e onde nenhuma reserva nova do espaço pode estar: reservas ativas e bloqueios. */
+export const ocupacao = (db, espacoId, preparo, de, ate) => db.$queryRaw`
+  SELECT lower(${OCUPACAO_RESERVA(preparo)}) AS inicio, upper(r.periodo_bloqueio) AS fim FROM reserva r
+   WHERE r.espaco_id = ${espacoId}::uuid AND ${RESERVA_ATIVA}
+     AND ${OCUPACAO_RESERVA(preparo)} && tstzrange(${de}::timestamptz, ${ate}::timestamptz)
+  UNION ALL
+  SELECT inicio, fim FROM bloqueio
+   WHERE espaco_id = ${espacoId}::uuid AND tstzrange(inicio, fim) && tstzrange(${de}::timestamptz, ${ate}::timestamptz)`;
+
+/** Espaços com reserva ativa ou bloqueio que cruzam o período pedido (busca da vitrine). */
 async function ocupados(inicio, fim) {
   const linhas = await prisma.$queryRaw`
-    SELECT espaco_id FROM reserva
-     WHERE status IN ('pre_reserva', 'aguardando_aprovacao', 'confirmada')
-       AND (status <> 'pre_reserva' OR expira_em IS NULL OR expira_em > now())
-       AND periodo_bloqueio && tstzrange(${inicio}::timestamptz, ${fim}::timestamptz)
+    SELECT r.espaco_id FROM reserva r JOIN espaco e ON e.id = r.espaco_id
+     WHERE ${RESERVA_ATIVA} AND ${OCUPACAO_RESERVA(Prisma.raw('e.intervalo_preparo'))} && tstzrange(${inicio}::timestamptz, ${fim}::timestamptz)
     UNION
     SELECT espaco_id FROM bloqueio
      WHERE tstzrange(inicio, fim) && tstzrange(${inicio}::timestamptz, ${fim}::timestamptz)`;
   return linhas.map((l) => l.espaco_id);
 }
+
+const MEIA_HORA = 30 * 60e3;
+
+/** Janelas livres por dia, em horário de Palmas: funcionamento menos antecedência, reservas (com preparo) e bloqueios. */
+export async function livres(espaco, de, ate) {
+  const agora = Date.now();
+  const primeiro = Math.ceil((agora + espaco.antecedencia_min * 36e5) / MEIA_HORA) * MEIA_HORA;
+  const ultimo = agora + espaco.antecedencia_max * 864e5;
+
+  const dias = [];
+  for (let d = dayjs.tz(de, FUSO); d.format('YYYY-MM-DD') <= ate; d = d.add(1, 'day')) dias.push(d);
+  const ocupado = (await ocupacao(prisma, espaco.id, espaco.intervalo_preparo, dias[0].toDate(), dias.at(-1).add(1, 'day').toDate()))
+    .map((o) => [o.inicio.getTime(), o.fim.getTime()]);
+
+  return dias.map((d) => {
+    const data = d.format('YYYY-MM-DD');
+    let janelas = espaco.horarios
+      .filter((h) => h.dia_semana === d.day())
+      .map((h) => [Math.max(localParaUtc(data, dateParaHora(h.abre)).getTime(), primeiro), localParaUtc(data, dateParaHora(h.fecha)).getTime()]);
+    for (const [oi, of] of ocupado) {
+      janelas = janelas.flatMap(([a, b]) => (of <= a || oi >= b ? [[a, b]] : [[a, oi], [of, b]].filter(([x, y]) => x < y)));
+    }
+    return {
+      data,
+      livres: janelas
+        .filter(([a, b]) => b - a >= espaco.duracao_minima * 60e3 && a <= ultimo)
+        .map(([a, b]) => ({ inicio: horaLocal(a), fim: horaLocal(b) })),
+    };
+  });
+}
+
+/** Espaço da vitrine com o que o motor de reservas precisa; 404 se não estiver publicável. */
+export async function espacoParaReserva(id) {
+  const espaco = await prisma.espaco.findFirst({
+    where: { ...publicavel(), id },
+    select: {
+      id: true, nome: true, capacidade: true, exige_aprovacao: true, duracao_minima: true, intervalo_preparo: true,
+      antecedencia_min: true, antecedencia_max: true, sinal_percentual: true, taxa_limpeza_centavos: true,
+      horarios: { select: { dia_semana: true, abre: true, fecha: true } },
+      tarifas: { select: { modalidade: true, dia_semana: true, inicio: true, fim: true, valor_centavos: true } },
+      politica: { select: { nome: true, faixas: true, sinal_reembolsavel: true } },
+    },
+  });
+  if (!espaco) throw naoEncontrado('Espaço');
+  return espaco;
+}
+
+export const horarios = async (id, { de, ate }) => livres(await espacoParaReserva(id), de, ate);
 
 export const categorias = () =>
   prisma.categoria.findMany({ where: { ativo: true }, select: { id: true, nome: true, icone: true }, orderBy: { nome: 'asc' } });

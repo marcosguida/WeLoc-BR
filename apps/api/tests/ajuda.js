@@ -60,16 +60,17 @@ export async function membro(empresaId, perfil, espacos_permitidos = []) {
   return u;
 }
 
-/** Espaço com foto, horário (todos os dias 08–22) e tarifa: entra na vitrine se a empresa estiver em dia. */
+/** Espaço com foto, horário (todos os dias 08–22) e tarifa: entra na vitrine se a empresa estiver em dia. `extra` sobrescreve qualquer campo. */
 export async function espacoPublicavel(empresaId, extra = {}) {
   const cat = await categoria();
   return prisma.espaco.create({
     data: {
       empresa_id: empresaId, categoria_id: cat.id, nome: `Espaço ${randomUUID().slice(0, 8)}`, capacidade: 20,
-      endereco: 'Quadra 104 Sul, Palmas-TO', regiao: 'Plano Diretor Sul', ...extra,
+      endereco: 'Quadra 104 Sul, Palmas-TO', regiao: 'Plano Diretor Sul',
       fotos: { create: { caminho: `${empresaId}/teste/${randomUUID()}.jpg` } },
       horarios: { create: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ dia_semana: d, abre: horaParaDate('08:00'), fecha: horaParaDate('22:00') })) },
       tarifas: { create: { modalidade: 'hora', dia_semana: 1, inicio: horaParaDate('08:00'), fim: horaParaDate('22:00'), valor_centavos: 8000 } },
+      ...extra,
     },
     select: { id: true },
   });

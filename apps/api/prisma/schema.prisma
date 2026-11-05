@@ -130,7 +130,7 @@ model empresa {
   criado_em           DateTime       @default(now()) @db.Timestamptz(3)
   atualizado_em       DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
 
-  alterado_por usuario?               @relation("empresa_status_alterado_por", fields: [status_alterado_por], references: [id])
+  alterado_por usuario?                @relation("empresa_status_alterado_por", fields: [status_alterado_por], references: [id])
   membros      membro_empresa[]
   assinatura   assinatura_empresa?
   espacos      espaco[]
@@ -162,15 +162,15 @@ model usuario {
   criado_em           DateTime     @default(now()) @db.Timestamptz(3)
   atualizado_em       DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
 
-  membro               membro_empresa?
-  empresas_alteradas   empresa[]       @relation("empresa_status_alterado_por")
-  bloqueios            bloqueio[]
-  reservas             reserva[]
-  recorrencias         recorrencia[]
-  avaliacoes           avaliacao[]
-  notificacoes         notificacao[]
-  mensagens            mensagem_log[]
-  tokens               token[]
+  membro             membro_empresa?
+  empresas_alteradas empresa[]       @relation("empresa_status_alterado_por")
+  bloqueios          bloqueio[]
+  reservas           reserva[]
+  recorrencias       recorrencia[]
+  avaliacoes         avaliacao[]
+  notificacoes       notificacao[]
+  mensagens          mensagem_log[]
+  tokens             token[]
 }
 
 model membro_empresa {
@@ -189,16 +189,16 @@ model membro_empresa {
 }
 
 model plano {
-  id                    String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome                  String  @unique
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                  String   @unique
   preco_mensal_centavos Int
   /// null = ilimitado
   limite_espacos        Int?
   /// null = ilimitado
   limite_membros        Int?
-  comissao_percentual   Decimal @db.Decimal(5, 2)
-  recursos              Json    @default("{}")
-  ativo                 Boolean @default(true)
+  comissao_percentual   Decimal  @db.Decimal(5, 2)
+  recursos              Json     @default("{}")
+  ativo                 Boolean  @default(true)
   criado_em             DateTime @default(now()) @db.Timestamptz(3)
   atualizado_em         DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 
@@ -294,12 +294,12 @@ model espaco_foto {
 }
 
 model horario_funcionamento {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  espaco_id String   @db.Uuid
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  espaco_id  String   @db.Uuid
   /// 0 = domingo
-  dia_semana Int     @db.SmallInt
-  abre      DateTime @db.Time(0)
-  fecha     DateTime @db.Time(0)
+  dia_semana Int      @db.SmallInt
+  abre       DateTime @db.Time(0)
+  fecha      DateTime @db.Time(0)
 
   espaco espaco @relation(fields: [espaco_id], references: [id], onDelete: Cascade)
 
@@ -356,23 +356,26 @@ model politica_cancelamento {
 }
 
 model reserva {
-  id                   String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  codigo               String                     @unique @db.VarChar(10)
-  espaco_id            String                     @db.Uuid
-  cliente_id           String                     @db.Uuid
-  recorrencia_id       String?                    @db.Uuid
-  periodo              Unsupported("tstzrange")
+  id                    String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo                String                   @unique @db.VarChar(10)
+  espaco_id             String                   @db.Uuid
+  cliente_id            String                   @db.Uuid
+  recorrencia_id        String?                  @db.Uuid
+  periodo               Unsupported("tstzrange")
   /// período + intervalo de preparo; é o que a restrição de exclusão compara
-  periodo_bloqueio     Unsupported("tstzrange")
-  convidados           Int
-  status               status_reserva             @default(pre_reserva)
-  valor_total_centavos Int
-  valor_sinal_centavos Int
-  origem               origem_reserva             @default(vitrine)
-  expira_em            DateTime?                  @db.Timestamptz(3)
-  checkin_em           DateTime?                  @db.Timestamptz(3)
-  criado_em            DateTime                   @default(now()) @db.Timestamptz(3)
-  atualizado_em        DateTime                   @default(now()) @updatedAt @db.Timestamptz(3)
+  periodo_bloqueio      Unsupported("tstzrange")
+  convidados            Int
+  status                status_reserva           @default(pre_reserva)
+  valor_total_centavos  Int
+  valor_sinal_centavos  Int
+  origem                origem_reserva           @default(vitrine)
+  expira_em             DateTime?                @db.Timestamptz(3)
+  checkin_em            DateTime?                @db.Timestamptz(3)
+  observacoes           String?                  @db.VarChar(500)
+  /// cópia da política no momento da reserva: o reembolso segue a vigente na data da reserva (RN06)
+  politica_cancelamento Json?
+  criado_em             DateTime                 @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime                 @default(now()) @updatedAt @db.Timestamptz(3)
 
   espaco      espaco       @relation(fields: [espaco_id], references: [id])
   cliente     usuario      @relation(fields: [cliente_id], references: [id])
