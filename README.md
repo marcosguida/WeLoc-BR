@@ -17,6 +17,18 @@ Monorepo com npm workspaces. Por enquanto só existe a API em [apps/api](apps/ap
 9. `npm run dev` sobe a API em http://localhost:3000/api/v1 e a documentação em http://localhost:3000/api/v1/docs.
 10. `npm test` e `npm run lint` validam tudo.
 
+## Testar pelo Swagger
+
+1. Com `npm run dev` rodando, abra http://localhost:3000/api/v1/docs.
+2. Em **Autenticação → POST /auth/login**, clique em **Execute** com um usuário do seed:
+   - o admin (`ADMIN_EMAIL`);
+   - um gestor, como `gestor@arenapalmas.exemplo`;
+   - um cliente, como `ana@cliente.exemplo`.
+
+   Gestor e cliente usam a `SEED_SENHA`.
+3. O token da resposta vai sozinho para o botão **Authorize** e fica salvo no navegador. As rotas com cadeado já funcionam.
+4. Para trocar de perfil, faça login com outro usuário. Para sair, use **Authorize → Logout**.
+
 ## Scripts (raiz)
 
 | Script | O que faz |

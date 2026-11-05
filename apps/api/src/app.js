@@ -49,7 +49,7 @@ app.get('/api/v1/saude', async (_req, res) => {
 const documento = documentoOpenApi();
 app.get('/api/v1/docs/openapi.json', (_req, res) => res.json(documento));
 app.get('/api/v1/docs', (_req, res) => {
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'");
   res.type('html').send(paginaDocs);
 });
 

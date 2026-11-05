@@ -28,7 +28,7 @@ EAP 1.4.1, 1.4.2 e 1.4.3, mais o back-end de 1.6.6 e 1.8.2.
 | Plano escolhido pelo admin na aprovação | Decisão do autor do projeto; empresa pendente não cria espaços nem convites. |
 | `prisma-client` (TS) importado via type-stripping do Node 24 | Gerador atual do Prisma 7. Fallback: `prisma-client-js` se a Vercel não aceitar. |
 | Migração inicial gerada com `prisma migrate diff` e editada à mão | Equivale ao `--create-only`; o banco ainda não existia quando o SQL foi escrito. |
-| Página de docs com Scalar via CDN | O `express.static` não funciona na Vercel, então o swagger-ui-express não serviria os assets. |
+| Página de docs com Swagger UI via CDN (`swagger-ui-dist`), com "Try it out" ligado e o token do login aplicado sozinho | Pedido do autor para testar o back-end pelo Swagger. O `express.static` não funciona na Vercel, então o swagger-ui-express não serviria os arquivos. |
 | Brevo e Storage via `fetch`, sem SDK | Uma chamada HTTP cada; menos dependências na função. |
 | `lib/rota.js` no lugar de `middlewares/validar.js` | Validação Zod e OpenAPI saem da mesma declaração de rota. |
 | Bloqueio de login: 5 erros → 15 min; tokens: e-mail 24 h, senha 1 h, convite 48 h | Valores não definidos na spec. |

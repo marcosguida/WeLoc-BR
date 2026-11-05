@@ -62,9 +62,18 @@ export const documentoOpenApi = () =>
     paths: caminhos,
   });
 
+// Swagger UI por CDN: a Vercel ignora o express.static, então o swagger-ui-express não serviria os arquivos.
+const SWAGGER = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.33.3';
 export const paginaDocs = `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WeLoc BR API</title></head>
-<body><div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.76.4"></script>
-<script>Scalar.createApiReference('#app', { url: '/api/v1/docs/openapi.json' })</script>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WeLoc BR API</title>
+<link rel="stylesheet" href="${SWAGGER}/swagger-ui.css"></head>
+<body><div id="swagger-ui"></div>
+<script src="${SWAGGER}/swagger-ui-bundle.js"></script>
+<script>
+const ui = SwaggerUIBundle({
+  url: '/api/v1/docs/openapi.json', dom_id: '#swagger-ui', tryItOutEnabled: true, persistAuthorization: true,
+  // login, cadastro e aceite de convite devolvem token: ele já vai para o botão Authorize
+  responseInterceptor: (r) => { const t = r.body?.data?.token; if (t) ui.preauthorizeApiKey('bearer', t); return r; },
+});
+</script>
 </body></html>`;
