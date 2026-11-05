@@ -10,4 +10,8 @@ r.get('/espacos', { resumo: 'Busca na vitrine (com data e horário, só espaços
 
 r.get('/espacos/:id', { resumo: 'Página pública do espaço', params: s.params }, async (req) => ({ data: await servico.obter(req.parametros.id) }));
 
+r.get('/espacos/:id/horarios', { resumo: 'Horários livres do espaço, dia a dia', params: s.params, query: s.horarios }, async (req) => ({
+  data: await servico.horarios(req.parametros.id, req.consulta),
+}));
+
 export default r;
