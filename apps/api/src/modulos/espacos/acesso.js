@@ -8,7 +8,8 @@ export const filtroEspacos = (usuario) => ({
 
 /** 404 também para espaço de outra empresa: não revelamos que ele existe. */
 export async function exigirEspaco(db, usuario, id) {
-  const espaco = await db.espaco.findFirst({ where: { ...filtroEspacos(usuario), id }, select: { id: true, ativo: true } });
+  // AND: um `id` espalhado no filtro apagaria o `id: { in: espacosPermitidos }` do atendente
+  const espaco = await db.espaco.findFirst({ where: { AND: [filtroEspacos(usuario), { id }] }, select: { id: true, ativo: true } });
   if (!espaco) throw naoEncontrado('Espaço');
   return espaco;
 }
