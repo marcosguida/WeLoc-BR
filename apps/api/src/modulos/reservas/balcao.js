@@ -16,7 +16,7 @@ const s = {
 };
 
 /** Cliente pelo e-mail; quem ainda não tem conta ganha uma sem senha, que ativa depois em "esqueci minha senha". */
-async function clienteDoBalcao({ nome, email, telefone }) {
+export async function clienteDoBalcao({ nome, email, telefone }) {
   const existente = await prisma.usuario.findUnique({ where: { email }, select: { id: true, tipo: true } });
   if (existente?.tipo === 'cliente') return existente.id;
   if (existente) throw invalido('email_nao_cliente', 'Esse e-mail pertence a uma conta que não é de cliente');
