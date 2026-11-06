@@ -58,6 +58,8 @@ EAP 1.4.4 (issue #9).
 - Migração `reserva_observacoes_politica`.
 - Minhas reservas (#12): `GET /eu/reservas` (filtros `status`, `de`, `ate`), `GET /eu/reservas/:codigo` (detalhe e dados do comprovante) e `GET /eu/reservas/:codigo/agenda.ics`.
 - Painel (#14): `PATCH /reservas/:id` com `acao` = `aprovar`, `recusar`, `checkin`, `concluir` ou `nao_compareceu`; `GET /clientes` e `GET /clientes/:id` (ficha).
+- Calendário (#13): `GET /reservas?de=&ate=&espaco_id=` (reservas, bloqueios e recorrências), `POST /reservas/balcao` e o feed iCal (`GET /agenda/:id` devolve o link; `GET /agenda/:id/:token.ics` é o feed).
+- Correção: o atendente com `espacos_permitidos` conseguia abrir e bloquear qualquer espaço da empresa, porque o `id` da rota apagava o filtro. Agora o filtro e o `id` vão num `AND`, e há um teste para isso.
 
 ### Decisões e desvios da especificação
 | Decisão | Motivo |
@@ -78,3 +80,8 @@ EAP 1.4.4 (issue #9).
 | Atendente aprova, recusa e faz check-in nos espaços permitidos | ERS: o atendente "opera calendário, reservas, clientes e check-in". |
 | Ficha do cliente sem CPF nem data de nascimento | Só o necessário para atender: nome, e-mail e telefone. |
 | Ficam para depois: cancelar pela empresa (#17), observação interna e bloqueio de cliente | Precisam do reembolso ou de colunas novas. |
+| Reserva de balcão identifica o cliente pelo e-mail; quem não tem conta ganha uma sem senha | O cliente ativa a conta por "esqueci minha senha" e passa a ver a reserva em Minhas reservas. E-mail de gestor, atendente ou admin é recusado. |
+| Balcão ignora a antecedência mínima, mas não aceita horário passado | A antecedência existe para quem reserva sozinho pela vitrine. Conflito, funcionamento, duração, capacidade e preço seguem iguais. |
+| Balcão com `pago_no_local` já sai `confirmada`, com pagamento integral `local` aprovado; sem ele, é pré-reserva de 30 min | RN04: "registrado pela empresa como recebido no local". |
+| Calendário de 1 a 62 dias, sem as reservas expiradas | Cobre a visão de mês; reserva expirada nunca ocupou o espaço. |
+| Token do feed iCal = HMAC do `JWT_SEGREDO` com o id do espaço | Dispensa coluna nova. Trocar o segredo invalida todos os links. O feed não mostra o nome do cliente, porque o link pode ser compartilhado. |

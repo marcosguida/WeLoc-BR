@@ -30,6 +30,9 @@ import reservas from './modulos/reservas/criar.js';
 import minhasReservas from './modulos/reservas/minhas.js';
 import andamento from './modulos/reservas/andamento.js';
 import clientes from './modulos/reservas/clientes.js';
+import balcao from './modulos/reservas/balcao.js';
+import calendario from './modulos/reservas/calendario.js';
+import agenda from './modulos/reservas/agenda.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -60,7 +63,8 @@ const rotas = [
   admin, bloqueios, eu, politicas, cadastroCliente, login,
   senha, cadastroEmpresa, empresa, convites, membros, cadastroEspaco,
   consultaEspacos, horarios, tarifas, fotos, busca, paginaEspaco,
-  horariosLivres, reservas, minhasReservas, andamento, clientes,
+  horariosLivres, reservas, minhasReservas, andamento, clientes, balcao,
+  calendario, agenda,
 ];
 for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 

@@ -6,7 +6,7 @@ import { criarRotas } from '../../lib/rota.js';
 import { params } from '../../lib/campos.js';
 import { filtroEspacos } from '../espacos/acesso.js';
 import { COLUNAS } from './consulta.js';
-import { PRE_RESERVA_MIN } from './criar.js';
+import { PRE_RESERVA_MIN } from './gravar.js';
 
 const PENDENTE = Prisma.sql`status = 'aguardando_aprovacao' AND expira_em > now()`;
 
