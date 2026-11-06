@@ -2,20 +2,39 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
-import { env } from './config/env.js';
+import { env } from './lib/env.js';
+import { log } from './lib/log.js';
 import { prisma } from './lib/prisma.js';
 import { documentoOpenApi, paginaDocs } from './lib/rota.js';
-import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
-import auth from './modulos/auth/auth.rotas.js';
-import eu from './modulos/eu/eu.rotas.js';
-import empresas from './modulos/empresas/empresas.rotas.js';
-import admin from './modulos/admin/admin.rotas.js';
-import equipe from './modulos/equipe/equipe.rotas.js';
-import espacos from './modulos/espacos/espacos.rotas.js';
-import bloqueios from './modulos/bloqueios/bloqueios.rotas.js';
-import politicas from './modulos/politicas/politicas.rotas.js';
-import publico from './modulos/publico/publico.rotas.js';
-import reservas from './modulos/reservas/reservas.rotas.js';
+import { rotaNaoEncontrada, tratarErros } from './lib/erros.js';
+import admin from './modulos/admin.js';
+import bloqueios from './modulos/bloqueios.js';
+import eu from './modulos/eu.js';
+import politicas from './modulos/politicas.js';
+import cadastroCliente from './modulos/auth/cadastro.js';
+import login from './modulos/auth/login.js';
+import senha from './modulos/auth/senha.js';
+import cadastroEmpresa from './modulos/empresas/cadastro.js';
+import empresa from './modulos/empresas/empresa.js';
+import convites from './modulos/equipe/convites.js';
+import membros from './modulos/equipe/membros.js';
+import cadastroEspaco from './modulos/espacos/cadastro.js';
+import consultaEspacos from './modulos/espacos/consulta.js';
+import horarios from './modulos/espacos/horarios.js';
+import tarifas from './modulos/espacos/tarifas.js';
+import fotos from './modulos/espacos/fotos.js';
+import busca from './modulos/publico/busca.js';
+import paginaEspaco from './modulos/publico/espaco.js';
+import horariosLivres from './modulos/publico/horarios.js';
+import reservas from './modulos/reservas/criar.js';
+import minhasReservas from './modulos/reservas/minhas.js';
+import andamento from './modulos/reservas/andamento.js';
+import clientes from './modulos/reservas/clientes.js';
+import balcao from './modulos/reservas/balcao.js';
+import calendario from './modulos/reservas/calendario.js';
+import agenda from './modulos/reservas/agenda.js';
+import recorrencias from './modulos/reservas/recorrencias.js';
+import notificacoes from './modulos/notificacoes.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -42,9 +61,19 @@ app.get('/api/v1/docs', (_req, res) => {
   res.type('html').send(paginaDocs);
 });
 
-for (const m of [auth, eu, empresas, admin, equipe, espacos, bloqueios, politicas, publico, reservas]) app.use(`/api/v1${m.prefixo}`, m.router);
+const rotas = [
+  admin, bloqueios, eu, politicas, cadastroCliente, login,
+  senha, cadastroEmpresa, empresa, convites, membros, cadastroEspaco,
+  consultaEspacos, horarios, tarifas, fotos, busca, paginaEspaco,
+  horariosLivres, reservas, minhasReservas, andamento, clientes, balcao,
+  calendario, agenda, recorrencias, notificacoes,
+];
+for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);
 
 export default app;
+
+// `npm run dev` roda este arquivo direto; a Vercel e os testes só o importam
+if (import.meta.main) app.listen(env.PORT, () => log.info(`API em http://localhost:${env.PORT}/api/v1 (docs em /api/v1/docs)`));

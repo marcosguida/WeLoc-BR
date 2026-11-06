@@ -7,7 +7,7 @@ try {
 }
 
 export default defineConfig({
-  schema: 'prisma/schema.prisma',
+  schema: 'prisma/schema',
   migrations: {
     path: 'prisma/migrations',
     seed: 'node --env-file-if-exists=.env prisma/seed.js',

@@ -1,0 +1,64 @@
+model usuario {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                String
+  cpf                 String?      @unique @db.VarChar(11)
+  data_nascimento     DateTime?    @db.Date
+  email               String       @unique
+  telefone            String?      @db.VarChar(13)
+  senha_hash          String
+  tipo                tipo_usuario
+  whatsapp_optin      Boolean      @default(false)
+  whatsapp_optin_em   DateTime?    @db.Timestamptz(3)
+  termos_versao       String?
+  termos_aceitos_em   DateTime?    @db.Timestamptz(3)
+  preferencias        Json         @default("{}")
+  email_verificado_em DateTime?    @db.Timestamptz(3)
+  tentativas_login    Int          @default(0)
+  bloqueado_ate       DateTime?    @db.Timestamptz(3)
+  excluido_em         DateTime?    @db.Timestamptz(3)
+  criado_em           DateTime     @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  membro             membro_empresa?
+  empresas_alteradas empresa[]       @relation("empresa_status_alterado_por")
+  bloqueios          bloqueio[]
+  reservas           reserva[]
+  recorrencias       recorrencia[]
+  avaliacoes         avaliacao[]
+  notificacoes       notificacao[]
+  mensagens          mensagem_log[]
+  tokens             token[]
+}
+
+/// Tokens de verificação de e-mail, redefinição de senha e convite (só o hash é guardado).
+model token {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipo       tipo_token
+  token_hash String     @unique @db.Char(64)
+  usuario_id String?    @db.Uuid
+  empresa_id String?    @db.Uuid
+  email      String?
+  /// convite: { nome, perfil, espacos_permitidos }
+  dados      Json?
+  expira_em  DateTime   @db.Timestamptz(3)
+  usado_em   DateTime?  @db.Timestamptz(3)
+  criado_em  DateTime   @default(now()) @db.Timestamptz(3)
+
+  usuario usuario? @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  empresa empresa? @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id, tipo])
+  @@index([empresa_id, tipo])
+}
+
+enum tipo_usuario {
+  cliente
+  membro
+  admin
+}
+
+enum tipo_token {
+  verificacao_email
+  redefinicao_senha
+  convite
+}

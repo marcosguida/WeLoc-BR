@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { env } from './env.js';
 import { ErroApi } from './erros.js';
 
 // API REST do Supabase Storage (mesmos endpoints usados pelo storage-js). Bucket público, criado no painel.

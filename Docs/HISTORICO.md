@@ -56,6 +56,12 @@ EAP 1.4.4 (issue #9).
   - conflito, inclusive na corrida pela restrição do banco, responde 409 `horario_ocupado` com os horários livres do mesmo dia.
 - `GET /publico/espacos/:id/horarios?de=&ate=`: janelas livres por dia (padrão 7 dias, máximo 31).
 - Migração `reserva_observacoes_politica`.
+- Minhas reservas (#12): `GET /eu/reservas` (filtros `status`, `de`, `ate`), `GET /eu/reservas/:codigo` (detalhe e dados do comprovante) e `GET /eu/reservas/:codigo/agenda.ics`.
+- Painel (#14): `PATCH /reservas/:id` com `acao` = `aprovar`, `recusar`, `checkin`, `concluir` ou `nao_compareceu`; `GET /clientes` e `GET /clientes/:id` (ficha).
+- Calendário (#13): `GET /reservas?de=&ate=&espaco_id=` (reservas, bloqueios e recorrências), `POST /reservas/balcao` e o feed iCal (`GET /agenda/:id` devolve o link; `GET /agenda/:id/:token.ics` é o feed).
+- Recorrências (#10): `POST /recorrencias` (com `simular: true`, só lista as datas e os conflitos) e `POST /recorrencias/:id/encerrar`. Migração `recorrencia_sem_termino`.
+- Notificações (#16): `GET /notificacoes` (paginado; `meta.nao_lidas` é o contador do sino) e `PATCH /notificacoes/:id/lida`. Avisos de nova reserva e de aprovação pendente para a equipe do espaço, de aprovação, recusa e fim de horário fixo para o cliente, e de empresa pendente para a administração. Cada tipo pode ser desligado em `PATCH /eu` (`preferencias.avisos`).
+- Correção: o atendente com `espacos_permitidos` conseguia abrir e bloquear qualquer espaço da empresa, porque o `id` da rota apagava o filtro. Agora o filtro e o `id` vão num `AND`, e há um teste para isso.
 
 ### Decisões e desvios da especificação
 | Decisão | Motivo |
@@ -68,3 +74,26 @@ EAP 1.4.4 (issue #9).
 | Valor enviado pelo navegador é recusado (422), não ignorado | Segue o `z.strictObject` de todo o projeto. |
 | Horários livres começam no próximo múltiplo de 30 min depois da antecedência mínima | Evita janelas como 14:37 na tela. |
 | Idade (RN10) não é conferida de novo na reserva | O cadastro já exige 18 anos ou mais. |
+| Estrutura simples, com arquivos pequenos (até ~100 linhas), um por assunto; schema do Prisma em `prisma/schema/` | Pedido do autor do projeto. Saíram as camadas (rotas/serviço/schemas), `config/`, `middlewares/`, `server.js` (virou `if (import.meta.main)` no `app.js`) e o `vercel.json` (a região `gru1` vai no painel da Vercel). O OpenAPI gerado e o SQL do schema ficaram iguais. |
+| As consultas mostram pré-reserva ou aprovação vencida como `expirada` | A rotina (#23) só grava depois; o cliente e a empresa não veem um status que já não vale. |
+| Comprovante = os dados do `GET /eu/reservas/:codigo`; o front-end monta a versão para imprimir | Evita gerar PDF no servidor. |
+| Aprovar leva a reserva para `pre_reserva` com 30 min para pagar | RN04: só o pagamento confirma. Sem pagamento, ela expira como qualquer pré-reserva. |
+| Ações do painel numa só rota, `PATCH /reservas/:id` com `acao` | Segue a tabela de rotas da ERS. A condição de cada transição fica no próprio `UPDATE`, então duas ações simultâneas não passam juntas. |
+| Atendente aprova, recusa e faz check-in nos espaços permitidos | ERS: o atendente "opera calendário, reservas, clientes e check-in". |
+| Ficha do cliente sem CPF nem data de nascimento | Só o necessário para atender: nome, e-mail e telefone. |
+| Ficam para depois: cancelar pela empresa (#17), observação interna e bloqueio de cliente | Precisam do reembolso ou de colunas novas. |
+| Reserva de balcão identifica o cliente pelo e-mail; quem não tem conta ganha uma sem senha | O cliente ativa a conta por "esqueci minha senha" e passa a ver a reserva em Minhas reservas. E-mail de gestor, atendente ou admin é recusado. |
+| Balcão ignora a antecedência mínima, mas não aceita horário passado | A antecedência existe para quem reserva sozinho pela vitrine. Conflito, funcionamento, duração, capacidade e preço seguem iguais. |
+| Balcão com `pago_no_local` já sai `confirmada`, com pagamento integral `local` aprovado; sem ele, é pré-reserva de 30 min | RN04: "registrado pela empresa como recebido no local". |
+| Calendário de 1 a 62 dias, sem as reservas expiradas | Cobre a visão de mês; reserva expirada nunca ocupou o espaço. |
+| Token do feed iCal = HMAC do `JWT_SEGREDO` com o id do espaço | Dispensa coluna nova. Trocar o segredo invalida todos os links. O feed não mostra o nome do cliente, porque o link pode ser compartilhado. |
+| Recorrência só semanal ou quinzenal; `data_fim` opcional | RF14 lista essas duas frequências e o término como opcional. O enum `mensal` continua no banco, sem uso. |
+| Ocorrências da série saem `confirmada`, com `origem = recorrencia` | A série é criada pela empresa para um mensalista, que paga a cobrança mensal (#11/#23), e não reserva por reserva. |
+| Cada ocorrência passa pelo mesmo `gravar` da reserva avulsa, uma de cada vez | Conflito, funcionamento e preço iguais; a restrição do banco resolve corrida com a vitrine. As antecedências do espaço não valem para a série. |
+| Sem "valor mensal" informado: cada ocorrência tem o valor da tarifa | RN03: o valor é sempre calculado no servidor. A soma do mês vira a cobrança mensal. |
+| Renovar as ocorrências quando o horizonte de 3 meses anda | Fica para a rotina (#23); hoje as ocorrências são geradas na criação. |
+| O sino é atualizado pelo front-end consultando `GET /notificacoes` a cada 30 s | RF17 pede o aviso em até 1 minuto sem recarregar; consulta periódica dispensa WebSocket numa função serverless. |
+| Aviso de espaço vai para os gestores e para os atendentes com aquele espaço permitido | Mesmo alcance do painel (RN14). |
+| Falha ao gravar o aviso só vai para o log | A reserva, a aprovação ou o cadastro já aconteceram; um aviso perdido não pode desfazê-los. |
+| Preferência só do canal sistema por enquanto | E-mail e WhatsApp por evento entram com os e-mails de reserva e o WhatsApp (#7 e #22), junto com a regra de que pagamento e segurança não se desligam no e-mail. Pagamento, avaliação, reagendamento, lembrete e assinatura geram aviso quando esses eventos existirem. |
+| Alertas de atenção (aprovação pendente há mais de 12 h, saldo não pago) ficam para o painel (#20) | São consultas sobre o estado atual, não avisos gravados. |

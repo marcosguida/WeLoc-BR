@@ -1,0 +1,93 @@
+model pagamento {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reserva_id          String           @db.Uuid
+  tipo                tipo_pagamento
+  metodo              metodo_pagamento
+  status              status_pagamento @default(pendente)
+  valor_centavos      Int
+  gateway_cobranca_id String?          @unique
+  vencimento          DateTime?        @db.Timestamptz(3)
+  pago_em             DateTime?        @db.Timestamptz(3)
+  criado_em           DateTime         @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  reserva     reserva      @relation(fields: [reserva_id], references: [id])
+  reembolsos  reembolso[]
+  lancamentos lancamento[]
+
+  @@index([reserva_id])
+  @@index([status])
+}
+
+model reembolso {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pagamento_id       String           @db.Uuid
+  valor_centavos     Int
+  percentual         Int
+  status             status_reembolso @default(pendente)
+  motivo             String?
+  gateway_estorno_id String?          @unique
+  processado_em      DateTime?        @db.Timestamptz(3)
+  criado_em          DateTime         @default(now()) @db.Timestamptz(3)
+  atualizado_em      DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  pagamento pagamento @relation(fields: [pagamento_id], references: [id])
+
+  @@index([pagamento_id])
+}
+
+model lancamento {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id     String          @db.Uuid
+  reserva_id     String?         @db.Uuid
+  pagamento_id   String?         @db.Uuid
+  tipo           tipo_lancamento
+  /// positivo = crédito da empresa; negativo = débito
+  valor_centavos Int
+  descricao      String?
+  competencia    DateTime        @db.Date
+  criado_em      DateTime        @default(now()) @db.Timestamptz(3)
+
+  empresa   empresa    @relation(fields: [empresa_id], references: [id])
+  reserva   reserva?   @relation(fields: [reserva_id], references: [id])
+  pagamento pagamento? @relation(fields: [pagamento_id], references: [id])
+
+  @@index([empresa_id, competencia])
+  @@index([reserva_id])
+  @@index([pagamento_id])
+}
+
+enum tipo_pagamento {
+  sinal
+  integral
+  restante
+}
+
+enum metodo_pagamento {
+  pix
+  boleto
+  cartao
+  local
+}
+
+enum status_pagamento {
+  pendente
+  aprovado
+  recusado
+  estornado
+  cancelado
+}
+
+enum status_reembolso {
+  pendente
+  processado
+  falhou
+}
+
+enum tipo_lancamento {
+  receita
+  comissao
+  taxa_gateway
+  reembolso
+  mensalidade
+}

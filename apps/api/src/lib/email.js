@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { env } from './env.js';
 import { log } from './log.js';
 
 const escapar = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

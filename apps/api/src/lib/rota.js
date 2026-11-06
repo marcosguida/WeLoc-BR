@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { createDocument } from 'zod-openapi';
-import { autenticar, exigirPerfil } from '../middlewares/autenticar.js';
+import { autenticar, exigirPerfil } from './autenticar.js';
 
 z.config(z.locales.ptBR());
 
@@ -15,6 +15,7 @@ const respostaErro = (description) => ({ description, content: { 'application/js
  * opcoes: { resumo, corpo?, params?, query?, perfis?, status? }
  *   perfis ausente = rota pública; [] = qualquer usuário logado; ['gestor', ...] = só esses perfis.
  * O handler recebe req e devolve o envelope { data, meta? }; 204 não tem corpo.
+ * Para responder outro formato (ex.: .ics), o handler usa req.res e não devolve nada.
  */
 export function criarRotas(prefixo, tag) {
   const router = Router();
@@ -46,6 +47,7 @@ export function criarRotas(prefixo, tag) {
     const guardas = perfis ? [autenticar, ...(perfis.length ? [exigirPerfil(...perfis)] : [])] : [];
     router[metodo](caminho, ...guardas, validar, async (req, res) => {
       const resultado = await handler(req);
+      if (res.headersSent) return;
       if (status === 204) res.status(204).end();
       else res.status(status).json(resultado);
     });
