@@ -43,7 +43,7 @@ export async function calendario(usuario, { de, ate, espaco_id }) {
       orderBy: { inicio: 'asc' },
     }),
     prisma.recorrencia.findMany({
-      where: { espaco_id: { in: ids }, ativa: true, data_inicio: { lte: new Date(ate) }, data_fim: { gte: new Date(de) } },
+      where: { espaco_id: { in: ids }, ativa: true, data_inicio: { lte: new Date(ate) }, OR: [{ data_fim: null }, { data_fim: { gte: new Date(de) } }] },
       select: { id: true, espaco_id: true, frequencia: true, dia_semana: true, inicio: true, fim: true, data_inicio: true, data_fim: true, cliente: { select: { nome: true } } },
     }),
   ]);

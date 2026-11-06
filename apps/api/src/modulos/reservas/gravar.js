@@ -36,9 +36,9 @@ export const pedido = (extra) =>
 
 /**
  * Aplica as regras (RN03, RN05), confere conflitos (RN01) e grava a reserva.
- * opcoes: { status, expiraEm, origem, pagoNoLocal } — pagoNoLocal registra o pagamento integral recebido pela empresa (RN04).
+ * opcoes: { status, expiraEm, origem, pagoNoLocal, recorrenciaId } — pagoNoLocal registra o pagamento integral recebido pela empresa (RN04).
  */
-export async function gravar(espaco, clienteId, d, { status, expiraEm = null, origem = 'vitrine', pagoNoLocal = false }) {
+export async function gravar(espaco, clienteId, d, { status, expiraEm = null, origem = 'vitrine', pagoNoLocal = false, recorrenciaId = null }) {
   const { inicio, termino, total, sinal } = aplicarRegras(espaco, d);
   const fimBloqueio = new Date(termino.getTime() + espaco.intervalo_preparo * 60e3);
   const politica = espaco.politica ? JSON.stringify(espaco.politica) : null;
@@ -52,9 +52,9 @@ export async function gravar(espaco, clienteId, d, { status, expiraEm = null, or
       // bloqueios só são vistos aqui; reservas, também pela restrição do banco, que resolve a corrida
       if ((await ocupacao(tx, espaco.id, espaco.intervalo_preparo, inicio, termino)).length) throw new ErroApi(409, 'horario_ocupado', MSG_OCUPADO);
       const linhas = await tx.$queryRaw`
-        INSERT INTO reserva (codigo, espaco_id, cliente_id, periodo, periodo_bloqueio, convidados, status,
+        INSERT INTO reserva (codigo, espaco_id, cliente_id, recorrencia_id, periodo, periodo_bloqueio, convidados, status,
                              valor_total_centavos, valor_sinal_centavos, origem, expira_em, observacoes, politica_cancelamento)
-        VALUES (${novoCodigo()}, ${espaco.id}::uuid, ${clienteId}::uuid,
+        VALUES (${novoCodigo()}, ${espaco.id}::uuid, ${clienteId}::uuid, ${recorrenciaId}::uuid,
                 tstzrange(${inicio}::timestamptz, ${termino}::timestamptz), tstzrange(${inicio}::timestamptz, ${fimBloqueio}::timestamptz),
                 ${d.convidados}, ${status}::status_reserva, ${total}, ${sinal}, ${origem}::origem_reserva, ${expiraEm}::timestamptz,
                 ${d.observacoes ?? null}, ${politica}::jsonb)

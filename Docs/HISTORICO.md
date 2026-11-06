@@ -59,6 +59,7 @@ EAP 1.4.4 (issue #9).
 - Minhas reservas (#12): `GET /eu/reservas` (filtros `status`, `de`, `ate`), `GET /eu/reservas/:codigo` (detalhe e dados do comprovante) e `GET /eu/reservas/:codigo/agenda.ics`.
 - Painel (#14): `PATCH /reservas/:id` com `acao` = `aprovar`, `recusar`, `checkin`, `concluir` ou `nao_compareceu`; `GET /clientes` e `GET /clientes/:id` (ficha).
 - Calendário (#13): `GET /reservas?de=&ate=&espaco_id=` (reservas, bloqueios e recorrências), `POST /reservas/balcao` e o feed iCal (`GET /agenda/:id` devolve o link; `GET /agenda/:id/:token.ics` é o feed).
+- Recorrências (#10): `POST /recorrencias` (com `simular: true`, só lista as datas e os conflitos) e `POST /recorrencias/:id/encerrar`. Migração `recorrencia_sem_termino`.
 - Correção: o atendente com `espacos_permitidos` conseguia abrir e bloquear qualquer espaço da empresa, porque o `id` da rota apagava o filtro. Agora o filtro e o `id` vão num `AND`, e há um teste para isso.
 
 ### Decisões e desvios da especificação
@@ -85,3 +86,8 @@ EAP 1.4.4 (issue #9).
 | Balcão com `pago_no_local` já sai `confirmada`, com pagamento integral `local` aprovado; sem ele, é pré-reserva de 30 min | RN04: "registrado pela empresa como recebido no local". |
 | Calendário de 1 a 62 dias, sem as reservas expiradas | Cobre a visão de mês; reserva expirada nunca ocupou o espaço. |
 | Token do feed iCal = HMAC do `JWT_SEGREDO` com o id do espaço | Dispensa coluna nova. Trocar o segredo invalida todos os links. O feed não mostra o nome do cliente, porque o link pode ser compartilhado. |
+| Recorrência só semanal ou quinzenal; `data_fim` opcional | RF14 lista essas duas frequências e o término como opcional. O enum `mensal` continua no banco, sem uso. |
+| Ocorrências da série saem `confirmada`, com `origem = recorrencia` | A série é criada pela empresa para um mensalista, que paga a cobrança mensal (#11/#23), e não reserva por reserva. |
+| Cada ocorrência passa pelo mesmo `gravar` da reserva avulsa, uma de cada vez | Conflito, funcionamento e preço iguais; a restrição do banco resolve corrida com a vitrine. As antecedências do espaço não valem para a série. |
+| Sem "valor mensal" informado: cada ocorrência tem o valor da tarifa | RN03: o valor é sempre calculado no servidor. A soma do mês vira a cobrança mensal. |
+| Renovar as ocorrências quando o horizonte de 3 meses anda | Fica para a rotina (#23); hoje as ocorrências são geradas na criação. |
