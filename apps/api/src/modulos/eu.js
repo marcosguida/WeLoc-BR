@@ -6,6 +6,7 @@ import { ErroApi, conflito } from '../lib/erros.js';
 import { dateParaDia } from '../lib/datas.js';
 import { criarRotas } from '../lib/rota.js';
 import { nome, telefone } from '../lib/campos.js';
+import { TIPOS } from './notificacoes.js';
 
 const s = {
   atualizar: z
@@ -17,6 +18,10 @@ const s = {
         .strictObject({
           lembretes_email: z.boolean().optional(),
           novidades_email: z.boolean().optional(),
+          avisos: z
+            .partialRecord(z.enum(TIPOS), z.strictObject({ sistema: z.boolean() }))
+            .optional()
+            .meta({ description: 'RF17: por tipo de evento, se o aviso aparece no sino' }),
         })
         .optional(),
     })
@@ -45,7 +50,8 @@ export async function atualizar(usuarioId, { preferencias, whatsapp_optin, ...da
     where: { id: usuarioId },
     data: {
       ...dados,
-      ...(preferencias && { preferencias: { ...atual.preferencias, ...preferencias } }),
+      // avisos é mesclado por tipo: mudar um evento não apaga a escolha dos outros
+      ...(preferencias && { preferencias: { ...atual.preferencias, ...preferencias, ...(preferencias.avisos && { avisos: { ...atual.preferencias.avisos, ...preferencias.avisos } }) } }),
       // whatsapp_optin_em guarda a data da última decisão (consentimento ou revogação)
       ...(whatsapp_optin !== undefined && whatsapp_optin !== atual.whatsapp_optin && { whatsapp_optin, whatsapp_optin_em: new Date() }),
     },

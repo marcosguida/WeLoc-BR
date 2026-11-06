@@ -34,6 +34,7 @@ import balcao from './modulos/reservas/balcao.js';
 import calendario from './modulos/reservas/calendario.js';
 import agenda from './modulos/reservas/agenda.js';
 import recorrencias from './modulos/reservas/recorrencias.js';
+import notificacoes from './modulos/notificacoes.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -65,7 +66,7 @@ const rotas = [
   senha, cadastroEmpresa, empresa, convites, membros, cadastroEspaco,
   consultaEspacos, horarios, tarifas, fotos, busca, paginaEspaco,
   horariosLivres, reservas, minhasReservas, andamento, clientes, balcao,
-  calendario, agenda, recorrencias,
+  calendario, agenda, recorrencias, notificacoes,
 ];
 for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 
