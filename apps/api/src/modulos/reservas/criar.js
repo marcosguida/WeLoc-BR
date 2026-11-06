@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma.js';
 import { ErroApi } from '../../lib/erros.js';
+import { quandoLocal } from '../../lib/datas.js';
 import { criarRotas } from '../../lib/rota.js';
+import { equipeDoEspaco, notificar } from '../notificacoes.js';
 import { espacoParaReserva } from '../publico/publicavel.js';
 import { PRE_RESERVA_MIN, gravar, pedido } from './gravar.js';
 
@@ -17,10 +19,18 @@ export async function criar(clienteId, d) {
   // RN10 (18+) já é garantida no cadastro do cliente
 
   const espaco = await espacoParaReserva(d.espaco_id);
-  return gravar(espaco, clienteId, d, {
+  const reserva = await gravar(espaco, clienteId, d, {
     status: espaco.exige_aprovacao ? 'aguardando_aprovacao' : 'pre_reserva',
     expiraEm: new Date(Date.now() + (espaco.exige_aprovacao ? APROVACAO_MIN : PRE_RESERVA_MIN) * 60e3),
   });
+  await notificar(equipeDoEspaco(espaco.id), {
+    ...(espaco.exige_aprovacao
+      ? { tipo: 'aprovacao_pendente', titulo: 'Reserva aguardando aprovação' }
+      : { tipo: 'nova_reserva', titulo: 'Nova reserva' }),
+    mensagem: `${espaco.nome}, ${quandoLocal(reserva.inicio)} (código ${reserva.codigo})`,
+    link: `/painel/reservas/${reserva.id}`,
+  });
+  return reserva;
 }
 
 const r = criarRotas('/reservas', 'Reservas');

@@ -8,6 +8,7 @@ import { espacoParaReserva } from '../publico/publicavel.js';
 import { exigirEspaco, filtroEspacos } from '../espacos/acesso.js';
 import { clienteDoBalcao } from './balcao.js';
 import { gravar } from './gravar.js';
+import { notificar } from '../notificacoes.js';
 import { datasDaSerie, pedidoDe, verificar } from './serie.js';
 
 const s = {
@@ -63,15 +64,22 @@ export async function criarSerie(usuario, { cliente, simular, ...r }) {
 
 /** Encerra a série hoje: cancela só as ocorrências que ainda não começaram. */
 export async function encerrar(usuario, id) {
-  const serie = await prisma.recorrencia.findFirst({ where: { id, espaco: filtroEspacos(usuario) }, select: { id: true } });
+  const serie = await prisma.recorrencia.findFirst({ where: { id, espaco: filtroEspacos(usuario) }, select: { cliente_id: true, espaco: { select: { nome: true } } } });
   if (!serie) throw naoEncontrado('Recorrência');
-  return prisma.$transaction(async (tx) => {
+  const encerrada = await prisma.$transaction(async (tx) => {
     const canceladas = await tx.$executeRaw`
       UPDATE reserva SET status = 'cancelada', expira_em = NULL, atualizado_em = now()
        WHERE recorrencia_id = ${id}::uuid AND lower(periodo) > now() AND status IN ('pre_reserva', 'aguardando_aprovacao', 'confirmada')`;
     const r = await tx.recorrencia.update({ where: { id }, data: { ativa: false, data_fim: new Date(hoje()) } });
     return { id, ativa: r.ativa, data_inicio: dateParaDia(r.data_inicio), data_fim: dateParaDia(r.data_fim), inicio: dateParaHora(r.inicio), fim: dateParaHora(r.fim), canceladas };
   });
+  if (encerrada.canceladas) {
+    await notificar({ id: serie.cliente_id }, {
+      tipo: 'reserva_cancelada', titulo: 'Horário fixo encerrado',
+      mensagem: `${serie.espaco.nome}: ${encerrada.canceladas} reserva(s) futura(s) do seu horário fixo foram canceladas.`, link: '/minhas-reservas',
+    });
+  }
+  return encerrada;
 }
 
 const r = criarRotas('/recorrencias', 'Recorrências');

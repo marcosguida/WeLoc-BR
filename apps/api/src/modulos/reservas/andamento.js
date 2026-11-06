@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { Prisma, prisma } from '../../lib/prisma.js';
 import { conflito, naoEncontrado } from '../../lib/erros.js';
-import { FUSO } from '../../lib/datas.js';
+import { FUSO, quandoLocal } from '../../lib/datas.js';
 import { criarRotas } from '../../lib/rota.js';
 import { params } from '../../lib/campos.js';
 import { filtroEspacos } from '../espacos/acesso.js';
+import { notificar } from '../notificacoes.js';
 import { COLUNAS } from './consulta.js';
 import { PRE_RESERVA_MIN } from './gravar.js';
 
@@ -32,18 +33,31 @@ const ACOES = {
   },
 };
 
+// avisos ao cliente (RF17); as demais ações não geram aviso
+const AVISOS = {
+  aprovar: { tipo: 'reserva_aprovada', titulo: 'Reserva aprovada', texto: `aprovada. Pague em até ${PRE_RESERVA_MIN} min para confirmar` },
+  recusar: { tipo: 'reserva_cancelada', titulo: 'Reserva recusada', texto: 'recusada pela empresa' },
+};
+
 const s = {
   acao: z.strictObject({ acao: z.enum(Object.keys(ACOES)) }),
 };
 
 /** Reserva de espaço fora do alcance do usuário (outra empresa ou espaço não permitido ao atendente) responde 404. */
 export async function executar(usuario, id, acao) {
-  if (!(await prisma.reserva.findFirst({ where: { id, espaco: filtroEspacos(usuario) }, select: { id: true } }))) throw naoEncontrado('Reserva');
+  const atual = await prisma.reserva.findFirst({ where: { id, espaco: filtroEspacos(usuario) }, select: { cliente_id: true, espaco: { select: { nome: true } } } });
+  if (!atual) throw naoEncontrado('Reserva');
   const { onde, muda, erro } = ACOES[acao];
   const [reserva] = await prisma.$queryRaw`
     UPDATE reserva r SET ${muda}, atualizado_em = now() WHERE r.id = ${id}::uuid AND ${onde}
     RETURNING ${COLUNAS}, r.checkin_em`;
   if (!reserva) throw conflito('transicao_invalida', erro);
+  if (AVISOS[acao]) {
+    const { texto, ...aviso } = AVISOS[acao];
+    await notificar({ id: atual.cliente_id }, {
+      ...aviso, mensagem: `${atual.espaco.nome}, ${quandoLocal(reserva.inicio)}: ${texto}.`, link: `/minhas-reservas/${reserva.codigo}`,
+    });
+  }
   return reserva;
 }
 

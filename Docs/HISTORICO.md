@@ -60,6 +60,7 @@ EAP 1.4.4 (issue #9).
 - Painel (#14): `PATCH /reservas/:id` com `acao` = `aprovar`, `recusar`, `checkin`, `concluir` ou `nao_compareceu`; `GET /clientes` e `GET /clientes/:id` (ficha).
 - Calendário (#13): `GET /reservas?de=&ate=&espaco_id=` (reservas, bloqueios e recorrências), `POST /reservas/balcao` e o feed iCal (`GET /agenda/:id` devolve o link; `GET /agenda/:id/:token.ics` é o feed).
 - Recorrências (#10): `POST /recorrencias` (com `simular: true`, só lista as datas e os conflitos) e `POST /recorrencias/:id/encerrar`. Migração `recorrencia_sem_termino`.
+- Notificações (#16): `GET /notificacoes` (paginado; `meta.nao_lidas` é o contador do sino) e `PATCH /notificacoes/:id/lida`. Avisos de nova reserva e de aprovação pendente para a equipe do espaço, de aprovação, recusa e fim de horário fixo para o cliente, e de empresa pendente para a administração. Cada tipo pode ser desligado em `PATCH /eu` (`preferencias.avisos`).
 - Correção: o atendente com `espacos_permitidos` conseguia abrir e bloquear qualquer espaço da empresa, porque o `id` da rota apagava o filtro. Agora o filtro e o `id` vão num `AND`, e há um teste para isso.
 
 ### Decisões e desvios da especificação
@@ -91,3 +92,8 @@ EAP 1.4.4 (issue #9).
 | Cada ocorrência passa pelo mesmo `gravar` da reserva avulsa, uma de cada vez | Conflito, funcionamento e preço iguais; a restrição do banco resolve corrida com a vitrine. As antecedências do espaço não valem para a série. |
 | Sem "valor mensal" informado: cada ocorrência tem o valor da tarifa | RN03: o valor é sempre calculado no servidor. A soma do mês vira a cobrança mensal. |
 | Renovar as ocorrências quando o horizonte de 3 meses anda | Fica para a rotina (#23); hoje as ocorrências são geradas na criação. |
+| O sino é atualizado pelo front-end consultando `GET /notificacoes` a cada 30 s | RF17 pede o aviso em até 1 minuto sem recarregar; consulta periódica dispensa WebSocket numa função serverless. |
+| Aviso de espaço vai para os gestores e para os atendentes com aquele espaço permitido | Mesmo alcance do painel (RN14). |
+| Falha ao gravar o aviso só vai para o log | A reserva, a aprovação ou o cadastro já aconteceram; um aviso perdido não pode desfazê-los. |
+| Preferência só do canal sistema por enquanto | E-mail e WhatsApp por evento entram com os e-mails de reserva e o WhatsApp (#7 e #22), junto com a regra de que pagamento e segurança não se desligam no e-mail. Pagamento, avaliação, reagendamento, lembrete e assinatura geram aviso quando esses eventos existirem. |
+| Alertas de atenção (aprovação pendente há mais de 12 h, saldo não pago) ficam para o painel (#20) | São consultas sobre o estado atual, não avisos gravados. |
