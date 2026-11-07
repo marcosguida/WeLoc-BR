@@ -5,3 +5,4 @@ node_modules/
 apps/api/src/generated/
 .vercel/
 .DS_Store
+dist

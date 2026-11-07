@@ -1,0 +1,67 @@
+@import 'tokens';
+@import 'bootstrap/scss/bootstrap';
+@import 'leaflet/dist/leaflet.css';
+
+// foco visível igual em todo elemento (DESIGN.md: Toque e foco)
+:focus-visible { outline: 2px solid $primaria; outline-offset: 2px; }
+h1, h2, .display-xl, .display-lg { letter-spacing: -.01em; }
+small, .corpo-sm, table { font-weight: 400; }
+.tabular { font-variant-numeric: tabular-nums; }
+.apagado { color: $apagado; }
+.sobretitulo { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: $apagado; }
+.valor-destaque { font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: $primaria; }
+.display-xl { font-size: 2rem; font-weight: 700; line-height: 1.15; @include media-breakpoint-up(md) { font-size: 2.75rem; } }
+.display-lg { font-size: 1.75rem; font-weight: 700; line-height: 1.2; @include media-breakpoint-up(md) { font-size: 2.25rem; } }
+
+// botões: primário verde, secundário quieto, contorno utilitário
+.btn { text-transform: uppercase; min-height: 44px; }
+.btn-primary { box-shadow: $box-shadow; --bs-btn-hover-bg: #{$primaria-escura}; --bs-btn-hover-border-color: #{$primaria-escura};
+  --bs-btn-disabled-bg: #{$fio-forte}; --bs-btn-disabled-border-color: #{$fio-forte}; --bs-btn-disabled-color: #{$apagado}; }
+.btn-secondary { --bs-btn-color: #{$primaria}; --bs-btn-hover-color: #{$primaria-escura}; --bs-btn-hover-bg: #{$menta-50};
+  --bs-btn-border-color: #{$fundo-suave}; --bs-btn-hover-border-color: #{$menta-50}; }
+.btn-contorno { text-transform: none; padding: .5rem 1rem; border: 1px solid $fio-forte; border-radius: 8px; color: $primaria; background: none;
+  &:hover { background: $menta-50; color: $primaria-escura; } }
+.btn-perigo { text-transform: none; border: 1px solid $erro; color: $erro-forte; background: none; &:hover { background: $erro-fundo; } }
+
+.barra-nav { background: #fff; border-bottom: 1px solid $fio; .nav-link { font-weight: 700; font-size: .875rem; color: $tinta; } }
+.logo { font-weight: 700; color: $tinta; text-decoration: none; font-size: 1.25rem;
+  span { color: $lima-logo; } }
+.rodape { background: $fundo-suave; font-size: .875rem; font-weight: 400; a { color: $corpo; } }
+
+.hero { background: linear-gradient(90deg, $primaria, $floresta); color: #fff;
+  h1 { color: #fff; } em { color: $lima-destaque; font-style: normal; }
+  .busca { background: #fff; border-radius: 2px; color: $corpo; } }
+.secao-menta { background: $menta-50; border-radius: 16px; }
+
+.card-espaco { border: 1px solid $fio-forte; border-radius: 8px; overflow: hidden; color: inherit; text-decoration: none; display: block; height: 100%;
+  &:hover { border-color: $primaria; } h3 { font-size: 1.125rem; margin: .25rem 0; } }
+.moldura { background: $menta-100; aspect-ratio: 4 / 3; img { width: 100%; height: 100%; object-fit: cover; } }
+.galeria { background: $menta-100; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; img { width: 100%; height: 100%; object-fit: cover; } }
+.painel-dica { background: $lima-painel; color: $tinta; border-radius: 8px; padding: 1rem; strong::before { content: '→ '; } }
+.ficha-item { border-left: 1px solid $fio; padding-left: .75rem; .rotulo { font-size: .75rem; font-weight: 500; } .valor { font-weight: 700; color: $tinta; } }
+.linha-acordeao { border-bottom: 1px solid $fio; summary { font-weight: 700; font-size: .875rem; padding: 1rem 0; cursor: pointer; } }
+.estado-vazio { background: $menta-50; border-radius: 16px; padding: 2.5rem 1rem; text-align: center; }
+
+.grade-horarios { display: flex; flex-wrap: wrap; gap: .5rem;
+  button { border-radius: 4px; border: 1px solid $fio; background: $menta-50; color: $primaria-escura; font-size: .8125rem; font-weight: 500;
+    min-height: 44px; padding: 0 .75rem; font-variant-numeric: tabular-nums;
+    &:hover { background: $menta-200; } &[aria-pressed='true'] { background: $primaria; color: #fff; } } }
+.abas-dias { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem;
+  button { white-space: nowrap; border: 1px solid $fio-forte; border-radius: 8px; background: #fff; font-weight: 700; font-size: .875rem; min-height: 44px; padding: 0 1rem;
+    &[aria-pressed='true'] { background: $primaria; border-color: $primaria; color: #fff; } } }
+
+.selo { display: inline-block; border-radius: 10px; padding: .125rem .5rem; font-size: .6875rem; font-weight: 500; }
+.selo-aviso { color: $aviso; background: $aviso-fundo; }
+.selo-ok { color: $primaria-escura; background: $menta-50; }
+.selo-uso { color: #fff; background: $primaria; }
+.selo-neutro { color: $corpo; background: $fundo-suave; }
+.selo-apagado { color: $apagado; background: $fundo-suave; }
+.selo-erro { color: $erro-forte; background: $erro-fundo; }
+
+.mapa { height: 420px; border-radius: 8px; border: 1px solid $fio-forte; }
+.aviso-toast { position: fixed; bottom: 1rem; right: 1rem; left: 1rem; background: $tinta; color: #fff; border-radius: 8px; padding: 1rem; z-index: 2000;
+  @include media-breakpoint-up(sm) { left: auto; max-width: 420px; } }
+.invalid-feedback { color: $erro-forte; font-weight: 500; }
+.contador { font-size: .6875rem; min-width: 1.25rem; }
+.cartao-reserva { position: sticky; top: 1rem; box-shadow: $box-shadow; }
+.lista-linhas > * { border-bottom: 1px solid $fio; }
