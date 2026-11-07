@@ -97,3 +97,23 @@ EAP 1.4.4 (issue #9).
 | Falha ao gravar o aviso só vai para o log | A reserva, a aprovação ou o cadastro já aconteceram; um aviso perdido não pode desfazê-los. |
 | Preferência só do canal sistema por enquanto | E-mail e WhatsApp por evento entram com os e-mails de reserva e o WhatsApp (#7 e #22), junto com a regra de que pagamento e segurança não se desligam no e-mail. Pagamento, avaliação, reagendamento, lembrete e assinatura geram aviso quando esses eventos existirem. |
 | Alertas de atenção (aprovação pendente há mais de 12 h, saldo não pago) ficam para o painel (#20) | São consultas sobre o estado atual, não avisos gravados. |
+
+## Sprint 3: front-end da vitrine e da área do cliente
+
+EAP 1.3.1 a 1.3.4 e as telas de 1.5.1 e 1.8.1. O pagamento (#11) fica para depois, por decisão do autor do projeto.
+
+### Entregue
+- `apps/web`: Vite, React 19, React Router 7, Bootstrap 5 compilado com Sass a partir dos tokens do `Docs/DESIGN.md`, Leaflet com OpenStreetMap.
+- Vitrine: Início (faixa verde com a busca e as categorias), Buscar espaços (filtros na URL, paginação, lista ou mapa), Página do espaço (galeria, ficha, comodidades, regras, política, funcionamento, mapa e card de reserva com os horários livres), Para empresas (cadastro da empresa e do gestor), Como funciona, Contato com perguntas frequentes.
+- Conta: Entrar, Criar conta, Esqueci a senha, Redefinir senha e Confirmar e-mail, nos caminhos que os e-mails já usam.
+- Área do cliente: Minhas reservas (filtro por situação), Detalhe da reserva (comprovante para imprimir, .ics e WhatsApp da empresa), Notificações e Meu perfil (dados, WhatsApp, avisos no sino, exportar e excluir a conta).
+
+### Decisões e desvios da especificação
+| Decisão | Motivo |
+|---|---|
+| React também na vitrine, num só app | A ERS pede HTML5, Sass, Bootstrap e JavaScript, com React nas áreas logadas. Um app só evita dois builds e dois layouts; as páginas da vitrine continuam com HTML semântico e Bootstrap. |
+| Bootstrap sem o JavaScript dele | O único componente interativo usado é o menu do celular, feito em React. Acordeões usam `<details>` nativo. |
+| Em desenvolvimento, o Vite repassa `/api` para a API local | Mesma origem: dispensa CORS no desenvolvimento. Em produção, `VITE_API_URL` aponta para a API. |
+| Token no `localStorage` | A API autentica por `Authorization: Bearer`. Um 401 limpa o token e volta para Entrar. |
+| Depois da reserva, o cliente vai direto ao detalhe dela | A tela "Reserva confirmada" depende do pagamento (#11); até lá, o detalhe mostra o prazo da pré-reserva e o contato da empresa. |
+| Painel da empresa e administração ficam para a próxima sprint | Esta sprint cobre os pacotes 1.3 e a área do cliente. |

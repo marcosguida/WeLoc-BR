@@ -15,13 +15,16 @@ Monorepo com npm workspaces. Por enquanto só existe a API em [apps/api](apps/ap
 7. `npm run db:migrate` cria as tabelas, a restrição de exclusão e o RLS.
 8. `npm run db:seed` carrega os dados fictícios de Palmas. Pode rodar quantas vezes quiser.
 9. `npm run dev` sobe a API em http://localhost:3000/api/v1 e a documentação em http://localhost:3000/api/v1/docs.
-10. `npm test` e `npm run lint` validam tudo.
+10. Em outro terminal, `npm run dev:web` sobe o site em http://localhost:5173 (o Vite repassa `/api` para a API local).
+11. `npm test` e `npm run lint` validam tudo.
 
 ## Scripts (raiz)
 
 | Script | O que faz |
 |---|---|
 | `npm run dev` | API com recarga automática |
+| `npm run dev:web` | Site (Vite) em http://localhost:5173 |
+| `npm run build:web` | Gera o site em `apps/web/dist` (na Vercel: projeto com Root Directory `apps/web` e `VITE_API_URL`) |
 | `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | `prisma migrate dev` no banco de desenvolvimento |

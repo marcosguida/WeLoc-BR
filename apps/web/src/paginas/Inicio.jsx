@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { api } from '../api.js';
+import { CardEspaco } from '../componentes/CardEspaco.jsx';
+import { hojeLocal } from '../formatos.js';
+
+export function FormBusca({ categorias, inicial = {} }) {
+  const navegar = useNavigate();
+  function buscar(ev) {
+    ev.preventDefault();
+    const q = new URLSearchParams([...new FormData(ev.target)].filter(([, v]) => v));
+    navegar(`/buscar?${q}`);
+  }
+  return (
+    <form className="busca p-3 row g-2 align-items-end" onSubmit={buscar} role="search">
+      <div className="col-12 col-md-3"><label className="form-label" htmlFor="b-cat">Categoria</label>
+        <select id="b-cat" name="categoria_id" className="form-select" defaultValue={inicial.categoria_id}>
+          <option value="">Todas</option>{categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+        </select></div>
+      <div className="col-12 col-md-2"><label className="form-label" htmlFor="b-data">Data</label>
+        <input id="b-data" name="data" type="date" min={hojeLocal()} className="form-control" defaultValue={inicial.data} /></div>
+      <div className="col-6 col-md-2"><label className="form-label" htmlFor="b-ini">Das</label>
+        <input id="b-ini" name="inicio" type="time" step="1800" className="form-control" defaultValue={inicial.inicio} /></div>
+      <div className="col-6 col-md-2"><label className="form-label" htmlFor="b-fim">Até</label>
+        <input id="b-fim" name="fim" type="time" step="1800" className="form-control" defaultValue={inicial.fim} /></div>
+      <div className="col-6 col-md-1"><label className="form-label" htmlFor="b-cap">Pessoas</label>
+        <input id="b-cap" name="capacidade" type="number" min="1" inputMode="numeric" className="form-control" defaultValue={inicial.capacidade} /></div>
+      <div className="col-6 col-md-2"><button className="btn btn-primary w-100">Buscar</button></div>
+    </form>
+  );
+}
+
+export default function Inicio() {
+  const [categorias, setCategorias] = useState([]);
+  const [destaques, setDestaques] = useState([]);
+  useEffect(() => {
+    api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {});
+    api('/publico/espacos', { consulta: { limite: 3 } }).then((r) => setDestaques(r.data)).catch(() => {});
+  }, []);
+
+  return (
+    <>
+      <section className="hero py-5">
+        <div className="container py-md-4">
+          <h1 className="display-xl mb-3">Reserve o espaço <em>certo</em> em Palmas</h1>
+          <p className="fs-5 mb-4">Quadras, salões e salas com horário livre na hora e preço fechado antes de pagar.</p>
+          <FormBusca categorias={categorias} />
+        </div>
+      </section>
+
+      <div className="container py-5">
+        <section className="secao-menta p-4 p-md-5 mb-5" aria-labelledby="t-cat">
+          <h2 id="t-cat" className="h3 mb-4">O que você procura?</h2>
+          <div className="row g-3">
+            {categorias.map((c) => (
+              <div key={c.id} className="col-6 col-md-3">
+                <Link to={`/buscar?categoria_id=${c.id}`} className="d-block bg-white rounded-4 p-3 h-100 text-decoration-none">
+                  <strong className="text-dark">{c.nome}</strong> <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {destaques.length > 0 && (
+          <section aria-labelledby="t-dest">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h2 id="t-dest" className="h3 m-0">Espaços em Palmas</h2>
+              <Link to="/buscar" className="btn btn-contorno">Ver todos</Link>
+            </div>
+            <div className="row g-3">{destaques.map((e) => <div key={e.id} className="col-12 col-sm-6 col-lg-4"><CardEspaco espaco={e} /></div>)}</div>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}
