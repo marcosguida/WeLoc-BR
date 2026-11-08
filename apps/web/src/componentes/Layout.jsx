@@ -26,7 +26,8 @@ function Suspenso({ rotulo, children }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef(null);
   const { pathname } = useLocation();
-  useEffect(() => setAberto(false), [pathname]);
+  // tira o foco do item clicado, senão o :focus-within mantém o menu aberto na página nova
+  useEffect(() => { setAberto(false); if (caixa.current?.contains(document.activeElement)) document.activeElement.blur(); }, [pathname]);
   useEffect(() => {
     if (!aberto) return;
     const fora = (ev) => (ev.key === 'Escape' || (ev.type === 'click' && !caixa.current.contains(ev.target))) && setAberto(false);

@@ -76,8 +76,22 @@ small, .corpo-sm, table { font-weight: 400; }
   scrollbar-width: none; &::-webkit-scrollbar { display: none; } > * { scroll-snap-align: start; }
   @include media-breakpoint-up(sm) { grid-auto-columns: calc((100% - 1rem) / 2); }
   @include media-breakpoint-up(lg) { grid-auto-columns: calc((100% - 2rem) / 3); } }
-.barra-nav .dropdown-menu { border-color: $fio-forte; border-radius: 8px; box-shadow: $box-shadow; font-size: .875rem;
-  .dropdown-item { font-weight: 500; padding: .5rem 1rem; &:active, &.active { background: $menta-50; color: $primaria-escura; } } }
+.barra-nav {
+  .dropdown-toggle::after { border: 0; content: '›'; display: inline-block; transform: rotate(90deg); margin-left: .375rem; vertical-align: 0;
+    font-size: 1rem; line-height: 1; transition: transform .2s; }
+  .dropdown-menu { border: 0; border-radius: 12px; padding: .5rem; min-width: 13rem; margin-top: 0;
+    box-shadow: 0 12px 32px rgba(0, 72, 47, .12); font-size: .875rem; }
+  .dropdown-item { border-radius: 8px; font-weight: 500; color: $corpo; padding: .5rem .75rem;
+    &:hover, &:focus { background: $menta-50; color: $primaria; } }
+  .dropdown-divider { border-color: $fio; margin: .375rem .5rem; }
+  // computador: abre ao passar o mouse ou focar pelo teclado; o padding-top é a ponte para o mouse não "cair" no vão
+  @include media-breakpoint-up(lg) {
+    .dropdown { position: relative; }
+    .dropdown-menu { position: absolute; top: 100%; left: 50%; translate: -50% 0; }
+    .dropdown:hover > .dropdown-menu, .dropdown:focus-within > .dropdown-menu { display: block; }
+    .dropdown:hover > .dropdown-toggle::after { transform: rotate(-90deg); }
+    .align-items-lg-center .dropdown-menu { left: auto; right: 0; translate: none; }
+    .dropdown::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: .5rem; } } }
 
 // 404: número grande ao fundo, conteúdo centralizado por cima
 .pagina-404 { display: grid; place-items: center; min-height: 60vh; text-align: center; padding: 3rem 1rem;
