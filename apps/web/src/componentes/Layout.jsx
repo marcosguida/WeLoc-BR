@@ -90,16 +90,39 @@ function BarraNav() {
   );
 }
 
+const RODAPE = [
+  ['Espaços', [['/buscar', 'Buscar espaços'], ['/como-funciona', 'Como funciona']]],
+  ['Para empresas', [['/para-empresas', 'Cadastrar empresa'], ['/entrar', 'Entrar no painel']]],
+  ['Conta', [['/cadastro', 'Criar conta'], ['/minhas-reservas', 'Minhas reservas'], ['/perfil', 'Meu perfil']]],
+  ['Ajuda', [['/contato', 'Contato e dúvidas'], ['/esqueci-senha', 'Esqueci a senha']]],
+];
+
 export function Layout() {
   return (
     <>
       <a href="#conteudo" className="visually-hidden-focusable">Pular para o conteúdo</a>
       <BarraNav />
       <main id="conteudo"><Outlet /></main>
-      <footer className="rodape mt-5 py-4">
-        <div className="container d-flex flex-wrap gap-3 justify-content-between">
-          <span>© 2026 WeLoc BR · Palmas-TO</span>
-          <span className="d-flex gap-3"><Link to="/contato">Contato e dúvidas</Link><Link to="/como-funciona">Como funciona</Link></span>
+      <footer className="rodape mt-5">
+        <div className="container py-5">
+          <div className="row g-4">
+            <div className="col-12 col-lg-4">
+              <Link to="/" className="logo">We<span>Loc</span> BR</Link>
+              <p className="mt-3 mb-0">Quadras, salões e salas em Palmas com horário livre na hora e preço fechado antes de pagar.</p>
+            </div>
+            {RODAPE.map(([titulo, links]) => (
+              <nav key={titulo} className="col-6 col-md-4 col-lg-2" aria-label={titulo}>
+                <h2 className="rodape-titulo">{titulo}</h2>
+                <ul className="list-unstyled m-0">{links.map(([to, rotulo]) => <li key={to}><Link to={to}>{rotulo}</Link></li>)}</ul>
+              </nav>
+            ))}
+          </div>
+        </div>
+        <div className="rodape-base">
+          <div className="container d-flex flex-wrap gap-2 justify-content-between py-3">
+            <span>© {new Date().getFullYear()} WeLoc BR · Palmas-TO</span>
+            <span>Projeto acadêmico · IFTO</span>
+          </div>
         </div>
       </footer>
     </>

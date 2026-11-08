@@ -26,7 +26,10 @@ small, .corpo-sm, table { font-weight: 400; }
 .barra-nav { background: #fff; border-bottom: 1px solid $fio; .nav-link { font-weight: 700; font-size: .875rem; color: $tinta; } }
 .logo { font-weight: 700; color: $tinta; text-decoration: none; font-size: 1.25rem;
   span { color: $lima-logo; } }
-.rodape { background: $fundo-suave; font-size: .875rem; font-weight: 400; a { color: $corpo; } }
+.rodape { background: $fundo-suave; font-size: .875rem; font-weight: 400; border-top: 1px solid $fio;
+  li { margin-bottom: .5rem; } li a { color: $corpo; text-decoration: none; &:hover { color: $primaria; } } }
+.rodape-titulo { font-size: .875rem; font-weight: 700; margin-bottom: 1rem; color: $tinta; }
+.rodape-base { border-top: 1px solid $fio-forte; color: $apagado; font-size: .8125rem; }
 
 .hero { background: linear-gradient(90deg, $primaria, $floresta); color: #fff;
   h1 { color: #fff; } em { color: $lima-destaque; font-style: normal; }
