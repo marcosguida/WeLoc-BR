@@ -124,3 +124,6 @@ EAP 1.3.1 a 1.3.4 e as telas de 1.5.1 e 1.8.1. O pagamento (#11) fica para depoi
 | Baixa manual de fatura pelo admin | Até o gateway da #11 confirmar sozinho, o admin registra o pagamento; a assinatura vira `ativa`. |
 | Contratação de plano direta pelo gestor | Troca na hora se o uso couber no plano novo; faturas futuras passam ao preço novo; assinatura cancelada volta ativa com cobrança a partir do dia (`cobranca_desde`). Os admins recebem um aviso. |
 | Encerrar conta da empresa (`status_empresa = encerrada`) | Apaga assinatura e faturas, desativa os espaços e anonimiza os membros. Não encerra com reserva futura ativa; reservas passadas ficam para o histórico dos clientes. |
+| Tabela `documento_empresa` e bucket privado `documentos` | O gestor envia cartão CNPJ, contrato social e outros; o admin abre por link assinado de 5 min e aprova ou recusa com motivo. O bucket precisa ser criado no Supabase como **privado**. |
+| Admin vê CPF mascarado | Minimização (LGPD): a lista e a ficha de pessoas físicas mostram só os dígitos do meio. |
+| Financeiro gera as faturas devidas ao abrir | Sem job agendado, o resumo do admin gera as faturas de todas as assinaturas em andamento antes de somar. Com muitas empresas, vira um job diário. |

@@ -11,7 +11,10 @@ const cnpj = (c) => c.replace(/^(\w{2})(\w{3})(\w{3})(\w{4})(\w{2})$/, '$1.$2.$3
 
 /** Administração geral: aprovar empresas (escolhendo o plano na primeira vez), suspender e reativar. */
 export const AreaAdministracao = () => (
-  <AreaAdmin subtitulo="Administração geral" notificacoes="/admin/notificacoes" menu={[{ grupo: 'Plataforma', itens: [['/admin', 'Empresas', 'empresa', true]] }]} />
+  <AreaAdmin subtitulo="Administração geral" notificacoes="/admin/notificacoes" menu={[
+    { grupo: 'Plataforma', itens: [['/admin', 'Visão geral', 'painel', true], ['/admin/financeiro', 'Financeiro', 'financeiro']] },
+    { grupo: 'Cadastros', itens: [['/admin/empresas', 'Empresas', 'empresa'], ['/admin/clientes', 'Pessoas físicas', 'cliente'], ['/admin/documentos', 'Documentos', 'documento']] },
+  ]} />
 );
 
 export default function Admin() {

@@ -22,6 +22,10 @@ import Faturas from './paginas/painel/Faturas.jsx';
 import Planos from './paginas/painel/Planos.jsx';
 import Comprovante from './paginas/painel/Comprovante.jsx';
 import Admin, { AreaAdministracao } from './paginas/admin/Admin.jsx';
+import VisaoAdmin from './paginas/admin/Visao.jsx';
+import FinanceiroAdmin from './paginas/admin/Financeiro.jsx';
+import ClientesAdmin from './paginas/admin/Clientes.jsx';
+import DocumentosAdmin from './paginas/admin/Documentos.jsx';
 import Privacidade from './paginas/Privacidade.jsx';
 import { ComoFunciona, Contato, NaoEncontrada, QuemSomos } from './paginas/Institucionais.jsx';
 
@@ -71,8 +75,13 @@ createRoot(document.getElementById('raiz')).render(
           </Route>
           <Route element={<ExigirLogin tipo="admin" />}>
             <Route path="admin" element={<AreaAdministracao />}>
-              <Route index element={<Admin />} />
+              <Route index element={<VisaoAdmin />} />
+              <Route path="financeiro" element={<FinanceiroAdmin />} />
+              <Route path="empresas" element={<Admin />} />
               <Route path="empresas/:id" element={<Admin />} />
+              <Route path="clientes" element={<ClientesAdmin />} />
+              <Route path="clientes/:id" element={<ClientesAdmin />} />
+              <Route path="documentos" element={<DocumentosAdmin />} />
               <Route path="notificacoes" element={<Notificacoes />} />
             </Route>
           </Route>
