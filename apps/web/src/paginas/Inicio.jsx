@@ -71,13 +71,13 @@ export default function Inicio() {
           <section aria-labelledby="t-dest">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 id="t-dest" className="h3 m-0">Espaços em Palmas</h2>
-              <div className="d-flex gap-2">
-                <button type="button" className="btn btn-contorno" aria-label="Anteriores" onClick={() => rolar(-1)}>‹</button>
-                <button type="button" className="btn btn-contorno" aria-label="Próximos" onClick={() => rolar(1)}>›</button>
-                <Link to="/buscar" className="btn btn-contorno">Ver todos</Link>
-              </div>
+              <Link to="/buscar" className="btn btn-contorno">Ver todos</Link>
             </div>
-            <div className="carrossel" ref={trilho}>{destaques.map((e) => <div key={e.id}><CardEspaco espaco={e} /></div>)}</div>
+            <div className="position-relative">
+              <div className="carrossel" ref={trilho}>{destaques.map((e) => <div key={e.id}><CardEspaco espaco={e} /></div>)}</div>
+              <button type="button" className="seta-carrossel anterior" aria-label="Espaços anteriores" onClick={() => rolar(-1)}>‹</button>
+              <button type="button" className="seta-carrossel proxima" aria-label="Próximos espaços" onClick={() => rolar(1)}>›</button>
+            </div>
           </section>
         )}
       </div>
