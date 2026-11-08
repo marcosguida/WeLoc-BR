@@ -76,6 +76,8 @@ function BarraNav() {
               <li className="nav-item"><Sino /></li>
               <Suspenso rotulo={usuario.nome.split(' ')[0]}>
                 {usuario.tipo === 'cliente' && <Item to="/minhas-reservas">Minhas reservas</Item>}
+                {usuario.tipo === 'membro' && <Item to="/painel">Painel da empresa</Item>}
+                {usuario.tipo === 'admin' && <Item to="/admin">Administração</Item>}
                 <Item to="/perfil">Meu perfil</Item>
                 <li><hr className="dropdown-divider" /></li>
                 <li><button type="button" className="dropdown-item" onClick={sair}>Sair</button></li>

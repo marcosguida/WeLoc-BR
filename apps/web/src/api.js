@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 const BASE = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export class ErroApi extends Error {
@@ -34,3 +35,18 @@ export async function api(caminho, { metodo = 'GET', corpo, consulta } = {}) {
 }
 
 export const urlApi = (caminho) => BASE + caminho;
+
+/** Carrega `caminho` ao montar e quando `chave` muda. `recarregar()` busca de novo (depois de salvar algo). */
+export function useApi(caminho, consulta, chave = '') {
+  const [estado, setEstado] = useState({ dados: null, meta: null, erro: null });
+  const [versao, setVersao] = useState(0);
+  useEffect(() => {
+    if (!caminho) return;
+    let vivo = true;
+    api(caminho, { consulta })
+      .then((r) => vivo && setEstado({ dados: r.data, meta: r.meta, erro: null }))
+      .catch((e) => vivo && setEstado({ dados: null, meta: null, erro: e.message }));
+    return () => { vivo = false; };
+  }, [caminho, chave, versao]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { ...estado, recarregar: () => setVersao((v) => v + 1) };
+}

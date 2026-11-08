@@ -14,6 +14,11 @@ import DetalheReserva from './paginas/DetalheReserva.jsx';
 import Notificacoes from './paginas/Notificacoes.jsx';
 import Perfil from './paginas/Perfil.jsx';
 import { ConfirmarEmail, Entrar, EsqueciSenha, RedefinirSenha } from './paginas/Conta.jsx';
+import { Painel, VisaoGeral } from './paginas/painel/Painel.jsx';
+import Reservas from './paginas/painel/Reservas.jsx';
+import Espacos, { EditarEspaco } from './paginas/painel/Espacos.jsx';
+import { Empresa, Equipe } from './paginas/painel/Gestao.jsx';
+import Admin from './paginas/admin/Admin.jsx';
 import { ComoFunciona, Contato, NaoEncontrada, QuemSomos } from './paginas/Institucionais.jsx';
 
 createRoot(document.getElementById('raiz')).render(
@@ -41,6 +46,20 @@ createRoot(document.getElementById('raiz')).render(
             <Route element={<ExigirLogin tipo="cliente" />}>
               <Route path="minhas-reservas" element={<MinhasReservas />} />
               <Route path="minhas-reservas/:codigo" element={<DetalheReserva />} />
+            </Route>
+            <Route element={<ExigirLogin tipo="membro" />}>
+              <Route path="painel" element={<Painel />}>
+                <Route index element={<VisaoGeral />} />
+                <Route path="reservas" element={<Reservas />} />
+                <Route path="reservas/:id" element={<Reservas />} />
+                <Route path="espacos" element={<Espacos />} />
+                <Route path="espacos/:id" element={<EditarEspaco />} />
+                <Route path="equipe" element={<Equipe />} />
+                <Route path="empresa" element={<Empresa />} />
+              </Route>
+            </Route>
+            <Route element={<ExigirLogin tipo="admin" />}>
+              <Route path="admin" element={<Admin />} />
             </Route>
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
