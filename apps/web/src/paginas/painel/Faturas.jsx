@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { api, useApi } from '../../api.js';
 import { Alerta } from '../../componentes/Formulario.jsx';
 import { Icone } from '../../componentes/AreaAdmin.jsx';
@@ -24,6 +25,46 @@ const Uso = ({ rotulo, usado, limite }) => (
 );
 
 /** Assinatura do sistema: plano, uso dos limites, faturas e cancelamento (só gestor). */
+/** Planos lado a lado; o gestor pede a troca e a equipe confirma (a contratação é feita pelo comercial). */
+function Planos({ atual }) {
+  const planos = useApi('/assinatura/planos').dados ?? [];
+  const [pedido, setPedido] = useState({ id: null, erro: null });
+  const pedir = (p) => api('/assinatura/upgrade', { metodo: 'POST', corpo: { plano_id: p.id } })
+    .then(() => setPedido({ id: p.id, erro: null }), (e) => setPedido({ id: null, erro: e.message }));
+  const precoAtual = planos.find((p) => p.nome === atual)?.preco_mensal_centavos ?? 0;
+  const { hash } = useLocation();
+  useEffect(() => { if (hash === '#planos' && planos.length) document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' }); }, [hash, planos.length]);
+  return (
+    <section id="planos" className="mb-3">
+      <h2 className="h6 mb-3">Planos</h2>
+      <Alerta>{pedido.erro}</Alerta>
+      <div className="row g-3">
+        {planos.map((p) => {
+          const meu = p.nome === atual;
+          return (
+            <div key={p.id} className="col-md-6 col-xl-4">
+              <div className={`plano${meu ? ' plano-atual' : ''}`}>
+                <div className="d-flex justify-content-between align-items-start">
+                  <div className="h5 m-0">{p.nome}</div>{meu && <span className="selo selo-uso">Plano atual</span>}
+                </div>
+                <div className="my-2"><span className="h3 tabular">{dinheiro(p.preco_mensal_centavos)}</span><span className="apagado">/mês</span></div>
+                <ul className="lista-check lista-check-escura small mb-3">
+                  <li>{p.limite_espacos ?? 'Espaços ilimitados'}{p.limite_espacos ? ' espaços ativos' : ''}</li>
+                  <li>{p.limite_membros ?? 'Equipe ilimitada'}{p.limite_membros ? ' pessoas na equipe' : ''}</li>
+                </ul>
+                {meu ? <button type="button" className="btn btn-secondary w-100" disabled>Seu plano</button>
+                  : pedido.id === p.id ? <p role="status" className="small text-success m-0">Pedido enviado. A equipe confirma a troca em até 1 dia útil.</p>
+                  : <button type="button" className={`btn w-100 ${p.preco_mensal_centavos > precoAtual ? 'btn-primary' : 'btn-contorno'}`} onClick={() => pedir(p)}>
+                      {p.preco_mensal_centavos > precoAtual ? 'Fazer upgrade' : 'Mudar para este plano'}</button>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function Faturas() {
   const { dados: a, erro, recarregar } = useApi('/assinatura');
   const [cancelando, setCancelando] = useState(false);
@@ -51,7 +92,7 @@ export default function Faturas() {
             <span className={`selo ${selo}`}>{rotulo}</span>
           </div>
           <p className="small mt-3 mb-0">{explicacao}</p>
-          <a className="small mt-auto pt-3" href="mailto:contato@weloc.com.br?subject=Mudan%C3%A7a%20de%20plano">Mudar de plano: fale com a equipe comercial</a>
+          <div className="mt-auto pt-3"><a href="#planos" className="btn btn-upgrade btn-sm">Fazer upgrade de plano</a></div>
         </div></div>
         <div className="col-xl-4"><div className="painel-cartao h-100">
           <div className="sobretitulo mb-3">Uso do plano</div>
@@ -96,6 +137,8 @@ export default function Faturas() {
           </div>
         )}
       </section>
+
+      {a.status !== 'cancelada' && <Planos atual={a.plano.nome} />}
 
       <section className="painel-cartao zona-perigo">
         <Alerta>{falha}</Alerta>

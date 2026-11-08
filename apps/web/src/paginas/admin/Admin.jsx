@@ -37,9 +37,9 @@ export default function Admin() {
   return (
     <>
       <div className="row g-3 mb-4">
-        {FILTROS.slice(0, 3).map(([s, t]) => (
-          <div key={s} className="col-12 col-md-4"><div className="kpi"><span className="kpi-icone"><Icone nome="empresa" /></span>
-            <div><div className="kpi-valor tabular">{contagem[s] ?? '–'}</div><div className="small fw-semibold text-dark">Empresas {t.toLowerCase()}</div></div></div></div>
+        {FILTROS.slice(0, 3).map(([s, t], i) => (
+          <div key={s} className="col-12 col-md-4"><div className={`kpi-cor kpi-cor-${[2, 0, 1][i]}`}><span className="kpi-cor-icone"><Icone nome="empresa" tamanho={22} /></span>
+            <div className="kpi-cor-corpo"><div className="small">Empresas {t.toLowerCase()}</div><div className="kpi-valor tabular">{contagem[s] ?? '–'}</div></div></div></div>
         ))}
       </div>
       <div className="abas-conta mb-3" style={{ gridTemplateColumns: 'repeat(4, 1fr)', maxWidth: 520 }} role="tablist" aria-label="Situação">
@@ -70,6 +70,15 @@ export default function Admin() {
             {e.status !== 'aprovada' && (
               <button type="button" className="btn btn-sm btn-primary" disabled={!e.assinatura && !plano[e.id]}
                 onClick={() => mudar(e, { status: 'aprovada', ...(!e.assinatura && { plano_id: plano[e.id] }) })}>{e.assinatura ? 'Reativar' : 'Aprovar'}</button>
+            )}
+            {e.status === 'aprovada' && e.assinatura && (
+              <div className="d-flex gap-2 align-items-center">
+                <div style={{ width: 200 }}>
+                  <Seletor value={plano[e.id] ?? ''} onChange={(v) => setPlano({ ...plano, [e.id]: v })} placeholder="Trocar plano" aria-label={`Trocar plano de ${e.nome_fantasia}`}
+                    opcoes={planos.filter((p) => p.nome !== e.assinatura.plano.nome).map((p) => ({ valor: p.id, rotulo: `${p.nome} · ${dinheiro(p.preco_mensal_centavos)}` }))} />
+                </div>
+                <button type="button" className="btn btn-sm btn-contorno" disabled={!plano[e.id]} onClick={() => mudar(e, { status: 'aprovada', plano_id: plano[e.id] })}>Trocar</button>
+              </div>
             )}
             {e.status === 'aprovada' && <button type="button" className="btn btn-sm btn-perigo" onClick={() => mudar(e, { status: 'suspensa' })}>Suspender</button>}
           </li>

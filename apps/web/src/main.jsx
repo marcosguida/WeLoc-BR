@@ -68,6 +68,7 @@ createRoot(document.getElementById('raiz')).render(
           <Route element={<ExigirLogin tipo="admin" />}>
             <Route path="admin" element={<AreaAdministracao />}>
               <Route index element={<Admin />} />
+              <Route path="empresas/:id" element={<Admin />} />
               <Route path="notificacoes" element={<Notificacoes />} />
             </Route>
           </Route>
