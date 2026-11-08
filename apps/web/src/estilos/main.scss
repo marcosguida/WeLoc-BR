@@ -266,3 +266,7 @@ small, .corpo-sm, table { font-weight: 400; }
 .sumario { position: sticky; top: 1.5rem; list-style: none; padding: 0; border-left: 2px solid $fio;
   a { display: block; padding: .375rem 1rem; color: $apagado; text-decoration: none; font-size: .875rem; font-weight: 500;
     &:hover { color: $primaria; } } }
+
+.tabela-painel { font-size: .875rem; th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: $apagado; font-weight: 600;
+  background: $fundo-suave; border-bottom: 1px solid $fio; } td, th { padding: .75rem 1rem; } }
+.zona-perigo { border-color: $erro-fundo; }

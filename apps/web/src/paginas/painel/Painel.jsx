@@ -11,7 +11,7 @@ export function Painel() {
   const gestor = usuario.perfil === 'gestor';
   const menu = [
     { grupo: 'Operação', itens: [['/painel', 'Visão geral', 'painel', true], ['/painel/reservas', 'Reservas', 'agenda'], ['/painel/espacos', 'Espaços', 'espaco']] },
-    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa']] }] : []),
+    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Assinatura e faturas', 'fatura']] }] : []),
   ];
   return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" />;
 }
