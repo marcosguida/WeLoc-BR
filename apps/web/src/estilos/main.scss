@@ -260,3 +260,9 @@ small, .corpo-sm, table { font-weight: 400; }
 .barra-nav .dropdown-item.item-sair:hover, .barra-nav .dropdown-item.item-sair:focus { background: $erro-fundo; color: $erro-forte; }
 .btn-sair { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid $fio; background: #fff; border-radius: 8px; padding: .4375rem .75rem;
   color: $corpo; font-weight: 600; font-size: .875rem; &:hover { background: $erro-fundo; border-color: $erro-fundo; color: $erro-forte; } }
+
+// textos longos (política de privacidade): coluna de leitura e sumário fixo
+.texto-legal { max-width: 720px; strong { font-weight: 700; color: $tinta; } section { padding-top: 1.5rem; margin-bottom: 1rem; scroll-margin-top: 1rem; } li { margin-bottom: .375rem; } }
+.sumario { position: sticky; top: 1.5rem; list-style: none; padding: 0; border-left: 2px solid $fio;
+  a { display: block; padding: .375rem 1rem; color: $apagado; text-decoration: none; font-size: .875rem; font-weight: 500;
+    &:hover { color: $primaria; } } }
