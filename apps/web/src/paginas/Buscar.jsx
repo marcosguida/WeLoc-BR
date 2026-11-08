@@ -5,7 +5,7 @@ import { CardEspaco } from '../componentes/CardEspaco.jsx';
 import { Mapa } from '../componentes/Mapa.jsx';
 import { FormBusca } from './Inicio.jsx';
 
-const FILTROS = ['categoria_id', 'regiao', 'capacidade', 'preco_max', 'data', 'inicio', 'fim', 'pagina'];
+const FILTROS = ['q', 'categoria_id', 'regiao', 'capacidade', 'preco_max', 'data', 'inicio', 'fim', 'pagina'];
 
 /** RF07 / EAP 1.3.3: busca com filtros na URL (dá para compartilhar o link) e mapa. */
 export default function Buscar() {

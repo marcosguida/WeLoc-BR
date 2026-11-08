@@ -12,9 +12,10 @@ import { publicavel } from './publicavel.js';
 export const categorias = () =>
   prisma.categoria.findMany({ where: { ativo: true }, select: { id: true, nome: true, icone: true }, orderBy: { nome: 'asc' } });
 
-export async function listar({ categoria_id, regiao, capacidade, preco_max, comodidades, data, inicio, fim, ...pag }) {
+export async function listar({ q, categoria_id, regiao, capacidade, preco_max, comodidades, data, inicio, fim, ...pag }) {
   const where = {
     ...publicavel(),
+    ...(q && { OR: [{ nome: { contains: q, mode: 'insensitive' } }, { regiao: { contains: q, mode: 'insensitive' } }] }),
     ...(categoria_id && { categoria_id }),
     ...(regiao && { regiao: { equals: regiao, mode: 'insensitive' } }),
     ...(capacidade && { capacidade: { gte: capacidade } }),
@@ -55,6 +56,7 @@ export async function listar({ categoria_id, regiao, capacidade, preco_max, como
 const s = {
   listar: z
     .strictObject({
+      q: z.string().trim().min(2).max(60).optional().meta({ description: 'trecho do nome ou da região' }),
       categoria_id: z.uuid().optional(),
       regiao: z.string().trim().min(2).max(60).optional(),
       capacidade: z.coerce.number().int().min(1).optional().meta({ description: 'número de pessoas' }),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
@@ -20,11 +20,36 @@ function Sino() {
   );
 }
 
+/** Dropdown do Bootstrap sem o JS dele: fecha ao trocar de página, clicar fora ou apertar Esc. */
+function Suspenso({ rotulo, children }) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef(null);
+  const { pathname } = useLocation();
+  useEffect(() => setAberto(false), [pathname]);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (ev) => (ev.key === 'Escape' || (ev.type === 'click' && !caixa.current.contains(ev.target))) && setAberto(false);
+    document.addEventListener('click', fora);
+    document.addEventListener('keydown', fora);
+    return () => { document.removeEventListener('click', fora); document.removeEventListener('keydown', fora); };
+  }, [aberto]);
+  return (
+    <li className="nav-item dropdown" ref={caixa}>
+      <button type="button" className="nav-link dropdown-toggle border-0 bg-transparent" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>{rotulo}</button>
+      <ul className={`dropdown-menu${aberto ? ' show' : ''}`}>{children}</ul>
+    </li>
+  );
+}
+
+const Item = ({ to, children }) => <li><Link to={to} className="dropdown-item">{children}</Link></li>;
+
 function BarraNav() {
   const { usuario, sair } = useSessao();
   const [aberto, setAberto] = useState(false);
+  const [categorias, setCategorias] = useState([]);
   const { pathname } = useLocation();
   useEffect(() => setAberto(false), [pathname]);
+  useEffect(() => { api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {}); }, []);
 
   return (
     <nav className="barra-nav navbar navbar-expand-lg" aria-label="Principal">
@@ -35,16 +60,23 @@ function BarraNav() {
         </button>
         <div id="menu" className={`collapse navbar-collapse${aberto ? ' show' : ''}`}>
           <ul className="navbar-nav me-auto">
-            <li className="nav-item"><NavLink to="/buscar" className="nav-link">Espaços</NavLink></li>
+            <Suspenso rotulo="Espaços">
+              <Item to="/buscar">Todos os espaços</Item>
+              <li><hr className="dropdown-divider" /></li>
+              {categorias.map((c) => <Item key={c.id} to={`/buscar?categoria_id=${c.id}`}>{c.nome}</Item>)}
+            </Suspenso>
             <li className="nav-item"><NavLink to="/para-empresas" className="nav-link">Para empresas</NavLink></li>
             <li className="nav-item"><NavLink to="/como-funciona" className="nav-link">Como funciona</NavLink></li>
           </ul>
           {usuario ? (
             <ul className="navbar-nav align-items-lg-center gap-lg-2">
-              {usuario.tipo === 'cliente' && <li className="nav-item"><NavLink to="/minhas-reservas" className="nav-link">Minhas reservas</NavLink></li>}
               <li className="nav-item"><Sino /></li>
-              <li className="nav-item"><NavLink to="/perfil" className="nav-link">{usuario.nome.split(' ')[0]}</NavLink></li>
-              <li className="nav-item"><button className="btn btn-contorno" onClick={sair}>Sair</button></li>
+              <Suspenso rotulo={usuario.nome.split(' ')[0]}>
+                {usuario.tipo === 'cliente' && <Item to="/minhas-reservas">Minhas reservas</Item>}
+                <Item to="/perfil">Meu perfil</Item>
+                <li><hr className="dropdown-divider" /></li>
+                <li><button type="button" className="dropdown-item" onClick={sair}>Sair</button></li>
+              </Suspenso>
             </ul>
           ) : usuario === null && (
             <div className="d-flex gap-2 py-2 py-lg-0">
