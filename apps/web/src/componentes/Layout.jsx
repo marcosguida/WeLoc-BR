@@ -69,6 +69,7 @@ function BarraNav() {
             </Suspenso>
             <li className="nav-item"><NavLink to="/para-empresas" className="nav-link">Para empresas</NavLink></li>
             <li className="nav-item"><NavLink to="/como-funciona" className="nav-link">Como funciona</NavLink></li>
+            <li className="nav-item"><NavLink to="/quem-somos" className="nav-link">Quem somos</NavLink></li>
           </ul>
           {usuario ? (
             <ul className="navbar-nav align-items-lg-center gap-lg-2">
@@ -96,7 +97,7 @@ const RODAPE = [
   ['Espaços', [['/buscar', 'Buscar espaços'], ['/como-funciona', 'Como funciona']]],
   ['Para empresas', [['/para-empresas', 'Cadastrar empresa'], ['/entrar', 'Entrar no painel']]],
   ['Conta', [['/cadastro', 'Criar conta'], ['/minhas-reservas', 'Minhas reservas'], ['/perfil', 'Meu perfil']]],
-  ['Ajuda', [['/contato', 'Contato e dúvidas'], ['/esqueci-senha', 'Esqueci a senha']]],
+  ['Ajuda', [['/quem-somos', 'Quem somos'], ['/contato', 'Contato e dúvidas'], ['/esqueci-senha', 'Esqueci a senha']]],
 ];
 
 export function Layout() {

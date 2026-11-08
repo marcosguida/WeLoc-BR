@@ -59,3 +59,50 @@ export function NaoEncontrada() {
     </section>
   );
 }
+
+const VALORES = [
+  ['Horário de verdade', 'O que aparece livre está livre. O banco de dados impede duas reservas no mesmo horário.'],
+  ['Preço sem surpresa', 'O valor sai fechado antes de pagar, com taxa de limpeza e política de cancelamento à vista.'],
+  ['Feito para Palmas', 'Começamos pelos bairros, quadras e salões da capital, com o fuso e o jeito de reservar daqui.'],
+  ['Dados protegidos', 'Seguimos a LGPD: você exporta ou exclui sua conta quando quiser.'],
+];
+
+export function QuemSomos() {
+  return (
+    <>
+      <section className="hero py-5"><div className="container py-md-4" style={{ maxWidth: 820 }}>
+        <p className="sobretitulo text-white-50 mb-2">Quem somos</p>
+        <h1 className="display-xl mb-3">Conectamos quem tem espaço a quem <em>precisa</em> dele</h1>
+        <p className="fs-5 mb-0">O WeLoc BR reúne quadras, salões de festa, salas e auditórios de Palmas num só lugar, com agenda em tempo real.</p>
+      </div></section>
+
+      <div className="container py-5">
+        <div className="row g-5 align-items-center mb-5">
+          <div className="col-lg-6">
+            <h2 className="h3">Nossa história</h2>
+            <p>Reservar uma quadra ou um salão ainda depende de ligação, mensagem sem resposta e planilha. Do outro lado, quem administra o espaço perde horário com cliente que não aparece.</p>
+            <p className="mb-0">O WeLoc BR nasceu como projeto acadêmico no Instituto Federal do Tocantins (IFTO) para resolver isso: o cliente vê o horário livre e reserva na hora, e a empresa organiza agenda, equipe e sinal num painel só.</p>
+          </div>
+          <div className="col-lg-6"><div className="secao-menta p-4 p-md-5">
+            <div className="sobretitulo">Missão</div>
+            <p className="fs-5 fw-semibold text-dark mb-0">Fazer a reserva de qualquer espaço em Palmas ser tão simples quanto escolher um horário.</p>
+          </div></div>
+        </div>
+
+        <h2 className="h3 mb-4">No que acreditamos</h2>
+        <div className="row g-4 mb-5">
+          {VALORES.map(([t, d]) => (
+            <div key={t} className="col-12 col-md-6 col-lg-3"><div className="border rounded-4 p-4 h-100">
+              <h3 className="h6">{t}</h3><p className="small mb-0">{d}</p>
+            </div></div>
+          ))}
+        </div>
+
+        <div className="d-flex flex-wrap gap-2">
+          <Link to="/buscar" className="btn btn-primary">Buscar espaços</Link>
+          <Link to="/para-empresas" className="btn btn-secondary">Tenho um espaço</Link>
+        </div>
+      </div>
+    </>
+  );
+}

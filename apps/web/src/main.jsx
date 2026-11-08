@@ -14,7 +14,7 @@ import DetalheReserva from './paginas/DetalheReserva.jsx';
 import Notificacoes from './paginas/Notificacoes.jsx';
 import Perfil from './paginas/Perfil.jsx';
 import { ConfirmarEmail, Entrar, EsqueciSenha, RedefinirSenha } from './paginas/Conta.jsx';
-import { ComoFunciona, Contato, NaoEncontrada } from './paginas/Institucionais.jsx';
+import { ComoFunciona, Contato, NaoEncontrada, QuemSomos } from './paginas/Institucionais.jsx';
 
 createRoot(document.getElementById('raiz')).render(
   <StrictMode>
@@ -27,6 +27,7 @@ createRoot(document.getElementById('raiz')).render(
             <Route path="espacos/:id" element={<Espaco />} />
             <Route path="para-empresas" element={<ParaEmpresas />} />
             <Route path="como-funciona" element={<ComoFunciona />} />
+            <Route path="quem-somos" element={<QuemSomos />} />
             <Route path="contato" element={<Contato />} />
             <Route path="entrar" element={<Entrar />} />
             <Route path="cadastro" element={<Cadastro />} />
