@@ -24,6 +24,11 @@ export default function Admin() {
   const [erro, setErro] = useState(null);
   const total = lista.meta?.total ?? 0;
 
+  async function darBaixa(id) {
+    setErro(null);
+    try { await api(`/admin/faturas/${id}`, { metodo: 'PATCH', corpo: { status: 'paga' } }); lista.recarregar(); } catch (x) { setErro(x.message); }
+  }
+
   async function mudar(e, corpo) {
     setErro(null);
     try { await api(`/admin/empresas/${e.id}`, { metodo: 'PATCH', corpo }); lista.recarregar(); } catch (x) { setErro(x.message); }
@@ -53,6 +58,8 @@ export default function Admin() {
               <div className="apagado small">{e.razao_social} · CNPJ {cnpj(e.cnpj)} · cadastro em {dataCurta(e.criado_em)}</div>
               {e.assinatura && <div className="apagado small">Plano {e.assinatura.plano.nome} · {e.assinatura.status.replace('_', ' ')}
                 {e.assinatura.teste_ate && ` até ${dataCurta(e.assinatura.teste_ate)}`}</div>}
+              {e.assinatura?.faturas[0] && <div className="small">Fatura em aberto: <strong className="tabular">{dinheiro(e.assinatura.faturas[0].valor_centavos)}</strong>, vence {dataCurta(e.assinatura.faturas[0].vencimento)}
+                {' '}<button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={() => darBaixa(e.assinatura.faturas[0].id)}>registrar pagamento</button></div>}
             </div>
             {e.status !== 'aprovada' && !e.assinatura && (
               <div style={{ width: 220 }}>
