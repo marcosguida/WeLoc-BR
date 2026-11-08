@@ -12,6 +12,7 @@ const TRACOS = {
   empresa: 'M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2',
   sino: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
   menu: 'M3 6h18M3 12h18M3 18h18',
+  sair: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
   site: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
 };
 export const Icone = ({ nome, tamanho = 18 }) => (
@@ -62,8 +63,9 @@ export function AreaAdmin({ menu, subtitulo, notificacoes }) {
               <li className="px-3 py-2 small apagado">{usuario.email}</li>
               <Item to="/perfil">Meu perfil</Item>
               <li><hr className="dropdown-divider" /></li>
-              <li><button type="button" className="dropdown-item" onClick={sair}>Sair</button></li>
+              <li><button type="button" className="dropdown-item item-sair" onClick={sair}>Sair</button></li>
             </Suspenso>
+            <li className="nav-item"><button type="button" className="btn-sair" onClick={sair}><Icone nome="sair" /> <span className="d-none d-md-inline">Sair</span></button></li>
           </ul>
         </header>
         <main id="conteudo" className="area-principal"><Outlet /></main>
