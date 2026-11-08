@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
+import { Seletor } from '../componentes/Seletor.jsx';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
 import { hojeLocal } from '../formatos.js';
 
@@ -17,9 +18,8 @@ export function FormBusca({ categorias, inicial = {} }) {
         <input id="b-q" name="q" type="search" minLength={2} maxLength={60} className="form-control" defaultValue={inicial.q}
           placeholder="Nome do espaço ou bairro, ex.: quadra, Taquaralto" /></div>
       <div className="col-12 col-md-3"><label className="form-label" htmlFor="b-cat">Categoria</label>
-        <select id="b-cat" name="categoria_id" className="form-select" defaultValue={inicial.categoria_id}>
-          <option value="">Todas</option>{categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-        </select></div>
+        <Seletor id="b-cat" nome="categoria_id" valorInicial={inicial.categoria_id}
+          opcoes={[{ valor: '', rotulo: 'Todas' }, ...categorias.map((c) => ({ valor: c.id, rotulo: c.nome }))]} /></div>
       <div className="col-12 col-md-2"><label className="form-label" htmlFor="b-data">Data</label>
         <input id="b-data" name="data" type="date" min={hojeLocal()} className="form-control" defaultValue={inicial.data} /></div>
       <div className="col-6 col-md-2"><label className="form-label" htmlFor="b-ini">Das</label>
