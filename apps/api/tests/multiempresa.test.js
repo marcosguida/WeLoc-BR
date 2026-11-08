@@ -61,6 +61,7 @@ describe('perfil atendente', () => {
 
   it('gestor não acessa a administração e cliente não acessa o painel', async () => {
     expect((await api().get('/api/v1/admin/empresas').set(bearer(A.gestor.token))).status).toBe(403);
+    expect((await api().get('/api/v1/admin/planos').set(bearer(A.gestor.token))).status).toBe(403);
     const cliente = await usuario('cliente');
     expect((await api().get('/api/v1/espacos').set(bearer(cliente.token))).status).toBe(403);
   });

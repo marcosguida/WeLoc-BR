@@ -70,7 +70,17 @@ export async function alterarStatus(adminId, id, { status, plano_id }) {
   return atualizada;
 }
 
+/** Planos ativos, para o admin escolher na primeira aprovação. */
+export const planos = () =>
+  prisma.plano.findMany({
+    where: { ativo: true },
+    select: { id: true, nome: true, preco_mensal_centavos: true, limite_espacos: true, limite_membros: true },
+    orderBy: { preco_mensal_centavos: 'asc' },
+  });
+
 const r = criarRotas('/admin', 'Administração');
+
+r.get('/planos', { resumo: 'Planos ativos (para a aprovação de empresas)', perfis: ['admin'] }, async () => ({ data: await planos() }));
 
 r.get('/empresas', { resumo: 'Lista empresas (filtro por status)', perfis: ['admin'], query: s.listar }, (req) => listar(req.consulta));
 
