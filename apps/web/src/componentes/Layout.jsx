@@ -55,12 +55,12 @@ function BarraNav() {
   return (
     <nav className="barra-nav navbar navbar-expand-lg" aria-label="Principal">
       <div className="container">
-        <Link to="/" className="logo">We<span>Loc</span> BR</Link>
+        <Link to="/" className="logo me-lg-5">We<span>Loc</span> BR</Link>
         <button className="navbar-toggler" type="button" aria-expanded={aberto} aria-controls="menu" onClick={() => setAberto(!aberto)}>
           <span className="navbar-toggler-icon" /><span className="visually-hidden">Menu</span>
         </button>
         <div id="menu" className={`collapse navbar-collapse${aberto ? ' show' : ''}`}>
-          <ul className="navbar-nav me-auto">
+          <ul className="navbar-nav mx-lg-auto gap-lg-3">
             <Suspenso rotulo="Espaços">
               <Item to="/buscar">Todos os espaços</Item>
               <li><hr className="dropdown-divider" /></li>
@@ -80,9 +80,9 @@ function BarraNav() {
               </Suspenso>
             </ul>
           ) : usuario === null && (
-            <div className="d-flex gap-2 py-2 py-lg-0">
-              <Link to="/entrar" className="btn btn-secondary">Entrar</Link>
-              <Link to="/cadastro" className="btn btn-primary">Cadastrar</Link>
+            <div className="d-flex align-items-center gap-3 py-2 py-lg-0">
+              <NavLink to="/entrar" className="nav-link">Entrar</NavLink>
+              <Link to="/cadastro" className="btn btn-primary btn-nav">Criar conta</Link>
             </div>
           )}
         </div>
