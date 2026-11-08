@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
-import { Seletor } from '../componentes/Seletor.jsx';
+import { Calendario, Seletor, SeletorHora } from '../componentes/Seletor.jsx';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
-import { hojeLocal } from '../formatos.js';
 
 export function FormBusca({ categorias, inicial = {} }) {
   const navegar = useNavigate();
@@ -18,14 +17,14 @@ export function FormBusca({ categorias, inicial = {} }) {
         <input id="b-q" name="q" type="search" minLength={2} maxLength={60} className="form-control" defaultValue={inicial.q}
           placeholder="Nome do espaço ou bairro, ex.: quadra, Taquaralto" /></div>
       <div className="col-12 col-md-3"><label className="form-label" htmlFor="b-cat">Categoria</label>
-        <Seletor id="b-cat" nome="categoria_id" valorInicial={inicial.categoria_id}
+        <Seletor id="b-cat" name="categoria_id" defaultValue={inicial.categoria_id ?? ''}
           opcoes={[{ valor: '', rotulo: 'Todas' }, ...categorias.map((c) => ({ valor: c.id, rotulo: c.nome }))]} /></div>
       <div className="col-12 col-md-2"><label className="form-label" htmlFor="b-data">Data</label>
-        <input id="b-data" name="data" type="date" min={hojeLocal()} className="form-control" defaultValue={inicial.data} /></div>
+        <Calendario id="b-data" name="data" defaultValue={inicial.data} /></div>
       <div className="col-6 col-md-2"><label className="form-label" htmlFor="b-ini">Das</label>
-        <input id="b-ini" name="inicio" type="time" step="1800" className="form-control" defaultValue={inicial.inicio} /></div>
+        <SeletorHora id="b-ini" name="inicio" defaultValue={inicial.inicio} /></div>
       <div className="col-6 col-md-2"><label className="form-label" htmlFor="b-fim">Até</label>
-        <input id="b-fim" name="fim" type="time" step="1800" className="form-control" defaultValue={inicial.fim} /></div>
+        <SeletorHora id="b-fim" name="fim" defaultValue={inicial.fim} /></div>
       <div className="col-6 col-md-1"><label className="form-label" htmlFor="b-cap">Pessoas</label>
         <input id="b-cap" name="capacidade" type="number" min="1" inputMode="numeric" className="form-control" defaultValue={inicial.capacidade} /></div>
       <div className="col-6 col-md-2"><button className="btn btn-primary w-100">Buscar</button></div>

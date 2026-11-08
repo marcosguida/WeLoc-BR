@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
 import { Alerta, Campo, dadosDe, useEnvio } from '../componentes/Formulario.jsx';
 import { Cartao } from './Conta.jsx';
+import { DataNascimento } from '../componentes/Seletor.jsx';
 
 /** RF04/RN10: cadastro de cliente pessoa física. Termos e WhatsApp são caixas separadas e desmarcadas (LGPD). */
 export default function Cadastro() {
@@ -24,7 +25,7 @@ export default function Cadastro() {
         <Campo rotulo="Nome completo" nome="nome" autoComplete="name" erros={campos} required />
         <div className="row g-2">
           <div className="col-sm-6"><Campo rotulo="CPF" nome="cpf" inputMode="numeric" placeholder="000.000.000-00" erros={campos} required /></div>
-          <div className="col-sm-6"><Campo rotulo="Nascimento" nome="data_nascimento" type="date" ajuda="18 anos ou mais" erros={campos} required /></div>
+          <div className="col-sm-6"><Campo as={DataNascimento} rotulo="Nascimento" nome="data_nascimento" ajuda="18 anos ou mais" erros={campos} /></div>
           <div className="col-sm-6"><Campo rotulo="E-mail" nome="email" type="email" autoComplete="email" erros={campos} required /></div>
           <div className="col-sm-6"><Campo rotulo="Celular" nome="telefone" type="tel" inputMode="numeric" placeholder="(63) 90000-0000" autoComplete="tel" erros={campos} required /></div>
         </div>

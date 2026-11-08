@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
 import { Alerta, Campo, useEnvio } from './Formulario.jsx';
+import { SeletorHora } from './Seletor.jsx';
 import { MODALIDADE, dia, hojeLocal, somarDias } from '../formatos.js';
 
 const MODOS = { hora: 'Por hora', periodo: 'Por período', diaria: 'Diária' };
@@ -76,8 +77,8 @@ export function Reservar({ espaco: e }) {
             ))}
           </div>
           <div className="row g-2">
-            <div className="col"><Campo rotulo="Início" nome="inicio" type="time" step="1800" erros={campos} value={faixa.inicio} onChange={(x) => setFaixa({ ...faixa, inicio: x.target.value })} required /></div>
-            <div className="col"><Campo rotulo="Fim" nome="fim" type="time" step="1800" erros={campos} value={faixa.fim} onChange={(x) => setFaixa({ ...faixa, fim: x.target.value })} required /></div>
+            <div className="col"><Campo as={SeletorHora} rotulo="Início" nome="inicio" erros={campos} value={faixa.inicio} onChange={(inicio) => setFaixa({ ...faixa, inicio })} /></div>
+            <div className="col"><Campo as={SeletorHora} rotulo="Fim" nome="fim" erros={campos} value={faixa.fim} onChange={(fim) => setFaixa({ ...faixa, fim })} /></div>
           </div>
         </>
       )}
