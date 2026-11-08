@@ -60,20 +60,34 @@ describe('assinatura e faturas', () => {
     expect(depois.faturas.find((x) => x.id === f.id).situacao).toBe('paga');
   });
 
-  it('upgrade: gestor pede, admins recebem o aviso e o admin troca o plano', async () => {
+  it('contratar: troca na hora, respeita limites, reativa cancelada e avisa o admin', async () => {
     const e = await empresa();
     const admin = await usuario('admin', { cpf: null });
     const maior = await prisma.plano.upsert({ where: { nome: 'Profissional' }, update: {}, create: { nome: 'Profissional', preco_mensal_centavos: 11900, comissao_percentual: 6 } });
-    const lista = await api().get('/api/v1/assinatura/planos').set(bearer(e.gestor.token));
-    expect(lista.body.data.map((p) => p.id)).toContain(maior.id);
+    const mini = await prisma.plano.upsert({ where: { nome: 'Mini' }, update: {}, create: { nome: 'Mini', preco_mensal_centavos: 1900, comissao_percentual: 9, limite_espacos: 0 } });
+    await espacoPublicavel(e.id);
+    await ver(e.gestor.token);
+    const contratar = (plano_id) => api().post('/api/v1/assinatura/contratar').set(bearer(e.gestor.token)).send({ plano_id });
 
-    const pedido = await api().post('/api/v1/assinatura/upgrade').set(bearer(e.gestor.token)).send({ plano_id: maior.id });
-    expect(pedido.status).toBe(200);
+    expect((await contratar(mini.id)).body.erro.codigo).toBe('limite_excedido');
+    const ok = await contratar(maior.id);
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.plano.nome).toBe('Profissional');
+    expect(ok.body.data.faturas[0]).toMatchObject({ valor_centavos: 11900, plano_nome: 'Profissional' });
+    expect((await contratar(maior.id)).status).toBe(409);
     const avisos = await api().get('/api/v1/notificacoes').set(bearer(admin.token));
-    expect(avisos.body.data.some((n) => n.tipo === 'upgrade_solicitado' && n.link === `/admin/empresas/${e.id}`)).toBe(true);
+    expect(avisos.body.data.some((n) => n.tipo === 'plano_contratado' && n.link === `/admin/empresas/${e.id}`)).toBe(true);
 
-    const troca = await api().patch(`/api/v1/admin/empresas/${e.id}`).set(bearer(admin.token)).send({ status: 'aprovada', plano_id: maior.id });
-    expect(troca.body.data.assinatura.plano.nome).toBe('Profissional');
-    expect((await api().post('/api/v1/assinatura/upgrade').set(bearer(e.gestor.token)).send({ plano_id: maior.id })).status).toBe(409);
+    await prisma.assinatura_empresa.update({ where: { empresa_id: e.id }, data: { status: 'cancelada' } });
+    const volta = await contratar(maior.id);
+    expect(volta.body.data.status).toBe('ativa');
+  });
+
+  it('comprovante: só da própria empresa', async () => {
+    const [a, b] = await Promise.all([empresa(), empresa()]);
+    const [f] = (await ver(a.gestor.token)).body.data.faturas;
+    const doc = await api().get(`/api/v1/assinatura/faturas/${f.id}`).set(bearer(a.gestor.token));
+    expect(doc.body.data).toMatchObject({ id: f.id, empresa: { cnpj: expect.any(String) } });
+    expect((await api().get(`/api/v1/assinatura/faturas/${f.id}`).set(bearer(b.gestor.token))).status).toBe(404);
   });
 });

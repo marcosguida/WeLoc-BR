@@ -8,7 +8,7 @@ import { params } from '../lib/campos.js';
 
 const s = {
   listar: z.strictObject({
-    status: z.enum(['pendente', 'aprovada', 'suspensa']).optional(),
+    status: z.enum(['pendente', 'aprovada', 'suspensa', 'encerrada']).optional(),
     ...paginacao,
   }),
   baixa: z.strictObject({ status: z.literal('paga') }),
@@ -45,9 +45,10 @@ export async function listar({ status, ...pag }) {
 export async function alterarStatus(adminId, id, { status, plano_id }) {
   const empresa = await prisma.empresa.findUnique({
     where: { id },
-    select: { id: true, email: true, nome_fantasia: true, aprovada_em: true, assinatura: { select: { id: true } } },
+    select: { id: true, email: true, nome_fantasia: true, status: true, aprovada_em: true, assinatura: { select: { id: true } } },
   });
   if (!empresa) throw naoEncontrado('Empresa');
+  if (empresa.status === 'encerrada') throw invalido('empresa_encerrada', 'A conta desta empresa foi encerrada pelo gestor');
 
   const agora = new Date();
   const registro = { status, status_alterado_por: adminId, status_alterado_em: agora };
