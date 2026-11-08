@@ -256,3 +256,7 @@ small, .corpo-sm, table { font-weight: 400; }
   .grade { stroke: $fio; stroke-width: .15; } }
 .barra-progresso { height: 6px; border-radius: 999px; background: $fio; margin-top: .375rem; overflow: hidden; span { display: block; height: 100%; background: $primaria; border-radius: inherit; } }
 .area-principal .abas-conta { background: #fff; border: 1px solid $fio; a.active { background: $menta-50; color: $primaria-escura; box-shadow: none; } }
+
+.barra-nav .dropdown-item.item-sair:hover, .barra-nav .dropdown-item.item-sair:focus { background: $erro-fundo; color: $erro-forte; }
+.btn-sair { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid $fio; background: #fff; border-radius: 8px; padding: .4375rem .75rem;
+  color: $corpo; font-weight: 600; font-size: .875rem; &:hover { background: $erro-fundo; border-color: $erro-fundo; color: $erro-forte; } }

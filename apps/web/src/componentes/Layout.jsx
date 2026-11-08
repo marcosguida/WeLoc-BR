@@ -80,7 +80,7 @@ function BarraNav() {
                 {usuario.tipo === 'admin' && <Item to="/admin">Administração</Item>}
                 <Item to="/perfil">Meu perfil</Item>
                 <li><hr className="dropdown-divider" /></li>
-                <li><button type="button" className="dropdown-item" onClick={sair}>Sair</button></li>
+                <li><button type="button" className="dropdown-item item-sair" onClick={sair}>Sair</button></li>
               </Suspenso>
             </ul>
           ) : usuario === null && (
