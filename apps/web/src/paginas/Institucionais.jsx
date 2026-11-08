@@ -71,14 +71,20 @@ const VALORES = [
 export function QuemSomos() {
   return (
     <>
-      <section className="hero-claro text-center"><div className="container py-5" style={{ maxWidth: 880 }}>
-        <span className="etiqueta mb-3">Quem somos</span>
-        <h1 className="display-xl mb-3">Conectamos quem tem espaço a quem <em>precisa</em> dele</h1>
-        <p className="fs-5 mb-4">O WeLoc BR reúne os espaços de Palmas num só lugar, com agenda em tempo real.</p>
-        <ul className="mosaico-tipos">
-          {[['Quadras', 'q'], ['Salões de festa', 's'], ['Salas de reunião', 'r'], ['Auditórios', 'a']].map(([t, c]) => <li key={c} className={`tipo-${c}`}>{t}</li>)}
+      <section className="hero-foto hero-onda-base" style={{ '--foto': 'url(/fotos/auditorio.jpg)' }}>
+        <div className="container py-5">
+          <p className="sobretitulo-claro mb-3">Quem somos</p>
+          <h1 className="display-xl mb-3" style={{ maxWidth: 720 }}>Conectamos quem tem espaço a quem <em>precisa</em> dele</h1>
+          <p className="fs-5 mb-0" style={{ maxWidth: 600 }}>O WeLoc BR reúne os espaços de Palmas num só lugar, com agenda em tempo real.</p>
+        </div>
+      </section>
+      <div className="container">
+        <ul className="mosaico-fotos">
+          {[['Quadras', 'quadra'], ['Salões de festa', 'salao-p'], ['Salas de reunião', 'sala-reuniao'], ['Auditórios', 'auditorio-p']].map(([t, f]) => (
+            <li key={f} style={{ '--foto': `url(/fotos/${f}.jpg)` }}><span>{t}</span></li>
+          ))}
         </ul>
-      </div></section>
+      </div>
 
       <div className="container py-5">
         <div className="row g-5 align-items-center mb-5">

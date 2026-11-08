@@ -164,40 +164,27 @@ small, .corpo-sm, table { font-weight: 400; }
     .sobretitulo { margin-top: 0 !important; } } }
 
 // topo claro: fundo menta suave com um brilho verde, texto escuro
-.hero-claro { background: radial-gradient(60rem 30rem at 85% 10%, rgba($lima-destaque, .18), transparent 60%), $menta-50;
-  h1 { color: $tinta; } em { color: $primaria; font-style: normal; } }
-.etiqueta { display: inline-block; background: #fff; border: 1px solid $menta-200; color: $primaria-escura; border-radius: 999px;
-  padding: .375rem .875rem; font-size: .8125rem; font-weight: 600; }
 .btn-pilula { border-radius: 999px; padding-inline: 1.5rem; }
-.hero-claro + .container .busca-flutuante { margin-top: -2rem; }
 
-.mock { position: relative; min-height: 380px; }
-.mock-card { width: 300px; margin-left: auto; margin-right: 3rem; background: #fff; border-radius: 16px; overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 72, 47, .15); transform: rotate(2deg); }
-.mock-foto { height: 170px; position: relative; background: linear-gradient(135deg, $primaria, $lima-logo);
-  &::after { content: ''; position: absolute; inset: 22px 30px; border: 3px solid rgba(255, 255, 255, .7); border-radius: 4px;
-    background: linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(255, 255, 255, .7) 0 calc(50% + 1.5px), transparent 0); } }
-.mock-selo { position: absolute; top: .75rem; left: .75rem; z-index: 1; background: #fff; color: $primaria-escura; border-radius: 999px;
-  padding: .125rem .625rem; font-size: .75rem; font-weight: 700; }
-.mock-hora { border: 1px solid $menta-200; background: $menta-50; color: $primaria-escura; border-radius: 6px; padding: .25rem .5rem;
-  font-size: .75rem; font-weight: 600; &.ativa { background: $primaria; border-color: $primaria; color: #fff; } }
-.mock-aviso { position: absolute; left: 0; bottom: 2.5rem; display: flex; gap: .75rem; align-items: center; background: #fff; border-radius: 12px;
+.mock-aviso { position: absolute; left: -1.5rem; bottom: 2rem; display: flex; gap: .75rem; align-items: center; background: #fff; border-radius: 12px;
   padding: .875rem 1.125rem; box-shadow: 0 16px 40px rgba(0, 72, 47, .14); font-size: .875rem; color: $tinta; }
-.mock-aviso-topo { left: auto; right: 0; top: 0; bottom: auto; }
 .mock-check { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: $lima-destaque; color: $floresta; font-weight: 700; }
-.mock-pino { position: absolute; top: 1rem; left: 2rem; background: $floresta; color: #fff; border-radius: 999px; padding: .375rem .875rem;
-  font-size: .8125rem; font-weight: 600; }
-
-.mock-painel { padding-top: 2.5rem; }
-.mock-janela { background: #fff; border-radius: 16px; padding: 1.25rem; max-width: 440px; box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
-  i { width: 10px; height: 10px; border-radius: 50%; background: $fio-forte; } }
-.mock-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; height: 200px; border-top: 1px solid $fio; padding-top: .5rem; }
-.mock-coluna { display: flex; flex-direction: column; align-items: stretch; small { color: $apagado; text-align: center; font-size: .6875rem; }
-  .bloco { border-radius: 6px; display: block; &.ok { background: $menta-200; } &.uso { background: $primaria; } &.aviso { background: $aviso-fundo; border: 1px solid #f0d58a; } } }
-
-.mosaico-tipos { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; max-width: 720px;
-  @include media-breakpoint-up(md) { grid-template-columns: repeat(4, 1fr); }
-  li { border-radius: 16px; padding: 2.25rem 1rem 1rem; font-weight: 700; text-align: left; color: #fff; min-height: 120px; display: flex; align-items: flex-end; }
-  .tipo-q { background: $primaria; } .tipo-s { background: $floresta; } .tipo-r { background: $lima-destaque; color: $floresta; }
-  .tipo-a { background: #fff; color: $primaria-escura; border: 1px solid $menta-200; } }
 .pipeline-4 { @include media-breakpoint-up(lg) { grid-template-columns: repeat(4, 1fr); } @include media-breakpoint-only(md) { grid-template-columns: repeat(2, 1fr); li:nth-child(2)::before { display: none; } } }
+
+// identidade institucional: foto do espaço com véu verde-floresta, texto branco
+.hero-foto { position: relative; color: #fff; background: linear-gradient(100deg, rgba($floresta, .92) 0%, rgba($floresta, .78) 45%, rgba($floresta, .45) 100%),
+  var(--foto) center / cover no-repeat; min-height: 520px; display: flex; align-items: center;
+  h1 { color: #fff; } em { color: $lima-destaque; font-style: normal; } .container { position: relative; } }
+.sobretitulo-claro { font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(#fff, .8); font-weight: 600;
+  strong { color: $lima-destaque; } }
+.hero-foto + .container .busca-flutuante { margin-top: -3.5rem; }
+.hero-onda-base { padding-bottom: 4rem; clip-path: ellipse(120% 100% at 50% 0%); }
+
+// para empresas: texto no branco e foto grande com cantos arredondados
+.hero-dividido { background: #fff; h1 em { color: $primaria; font-style: normal; } }
+.foto-destaque { position: relative; img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; display: block; } }
+
+.mosaico-fotos { list-style: none; padding: 0; margin: -3rem 0 0; position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;
+  @include media-breakpoint-up(md) { grid-template-columns: repeat(4, 1fr); }
+  li { aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; display: flex; align-items: flex-end; padding: 1rem; color: #fff; font-weight: 700;
+    background: linear-gradient(to top, rgba($floresta, .85), transparent 55%), var(--foto) center / cover; box-shadow: $box-shadow; } }

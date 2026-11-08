@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { MockPainel } from '../componentes/Mockups.jsx';
 import { useSessao } from '../sessao.jsx';
 import { Alerta, Campo, dadosDe, useEnvio } from '../componentes/Formulario.jsx';
 
@@ -38,20 +37,27 @@ export default function ParaEmpresas() {
 
   return (
     <>
-      <section className="hero py-5"><div className="container py-md-4">
-        <div className="row align-items-center g-5">
-          <div className="col-lg-6 order-lg-2">
-            <p className="sobretitulo text-white-50 mb-2">Para empresas</p>
-            <h1 className="display-xl">Seu espaço <em>cheio</em>, sem planilha</h1>
-            <p className="fs-5 mb-4">Calendário, reservas, sinal e clientes num só lugar, para quadras, salões e salas de Palmas.</p>
-            <div className="d-flex flex-wrap gap-2">
-              <a href="#solicitar" className="btn btn-lima">Falar com a equipe comercial →</a>
-              <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-vazado text-lowercase">contato@weloc.com.br</a>
+      <section className="hero-dividido">
+        <div className="container py-5">
+          <div className="row align-items-center g-5">
+            <div className="col-lg-5">
+              <p className="sobretitulo mb-2">Para empresas</p>
+              <h1 className="display-xl mb-3">Seu espaço <em>cheio</em>, sem planilha</h1>
+              <p className="fs-5 mb-4">Calendário, reservas, sinal e clientes num só lugar, para quadras, salões e salas de Palmas.</p>
+              <div className="d-flex flex-wrap gap-2">
+                <a href="#solicitar" className="btn btn-primary btn-pilula">Falar com a equipe comercial →</a>
+                <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-contorno btn-pilula">contato@weloc.com.br</a>
+              </div>
+            </div>
+            <div className="col-lg-7">
+              <div className="foto-destaque">
+                <img src="/fotos/salao.jpg" alt="Salão de eventos com mesas redondas preparadas para uma festa" />
+                <div className="mock-aviso" aria-hidden="true"><span className="mock-check">+</span><div><strong>Nova reserva</strong><small className="d-block apagado">Salão de festas · sábado, 19:00</small></div></div>
+              </div>
             </div>
           </div>
-          <div className="col-lg-6 order-lg-1 d-none d-md-block"><MockPainel /></div>
         </div>
-      </div></section>
+      </section>
 
       <div className="container py-5">
         <div className="row g-4 mb-5">{VANTAGENS.map(([t, d]) => <div key={t} className="col-12 col-md-4"><h2 className="h5">{t}</h2><p className="mb-0">{d}</p></div>)}</div>

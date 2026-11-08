@@ -117,3 +117,5 @@ EAP 1.3.1 a 1.3.4 e as telas de 1.5.1 e 1.8.1. O pagamento (#11) fica para depoi
 | Token no `localStorage` | A API autentica por `Authorization: Bearer`. Um 401 limpa o token e volta para Entrar. |
 | Depois da reserva, o cliente vai direto ao detalhe dela | A tela "Reserva confirmada" depende do pagamento (#11); até lá, o detalhe mostra o prazo da pré-reserva e o contato da empresa. |
 | Painel da empresa e administração ficam para a próxima sprint | Esta sprint cobre os pacotes 1.3 e a área do cliente. |
+| Fotos institucionais do Unsplash em `apps/web/public/fotos` | Licença Unsplash (uso livre, inclusive comercial, sem exigir crédito). Ficam no próprio site, sem pedido a terceiros. Origem: unsplash.com/photos/ IDs 1683033316972-62d7eac88bec, 1519167758481-83f550bb49b3, 1511578314322-379afb476865, 1431540015161-0bf868a2d407 e 1521217078329-f8fc1becab68. |
+| Faixa de parceiros só com empresas reais | `GET /publico/parceiros` lista empresas com espaço publicado; nada de logos de marcas que não usam o sistema. |
