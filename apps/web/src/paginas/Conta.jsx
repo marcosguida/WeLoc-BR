@@ -1,11 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
+import { Ilustracao } from '../componentes/Ilustracao.jsx';
 import { Alerta, Campo, dadosDe, useEnvio } from '../componentes/Formulario.jsx';
 
-export const Cartao = ({ titulo, children }) => (
-  <div className="container py-5" style={{ maxWidth: 480 }}><h1 className="h3 mb-4">{titulo}</h1>{children}</div>
+/** Telas de conta: formulário à esquerda e painel verde com a ilustração à direita (some no celular). */
+export const Cartao = ({ titulo, abas, children }) => (
+  <div className="container py-4 py-md-5">
+    <div className="cartao-conta">
+      <div className="formulario">
+        <h1 className="h3 mb-3">{titulo}</h1>
+        {abas && (
+          <nav className="abas-conta mb-4" aria-label="Conta">
+            <NavLink to="/cadastro">Criar conta</NavLink><NavLink to="/entrar">Acessar conta</NavLink>
+          </nav>
+        )}
+        {children}
+      </div>
+      <aside className="painel d-none d-lg-flex">
+        <p className="display-lg fw-light">Comece a <strong>reservar</strong> com a gente</p>
+        <p className="mb-0">Horário livre na hora, preço fechado e confirmação no celular.</p>
+        <Ilustracao className="mt-auto" />
+      </aside>
+    </div>
+  </div>
 );
 
 /** Para onde ir depois de entrar: o `voltar` da URL, só se for caminho interno. */
@@ -26,7 +45,7 @@ export function Entrar() {
     if (r) { await entrar(r.data.token); navegar(destino(params, r.data.usuario), { replace: true }); }
   }
   return (
-    <Cartao titulo="Entrar">
+    <Cartao titulo="Entrar" abas>
       <form onSubmit={aoEnviar} noValidate>
         <Campo rotulo="E-mail" nome="email" type="email" autoComplete="email" erros={campos} required />
         <Campo rotulo="Senha" nome="senha" type="password" autoComplete="current-password" erros={campos} required />

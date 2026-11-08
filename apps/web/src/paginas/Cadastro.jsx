@@ -19,7 +19,7 @@ export default function Cadastro() {
   }
 
   return (
-    <Cartao titulo="Criar conta">
+    <Cartao titulo="Criar conta" abas>
       <form onSubmit={aoEnviar} noValidate>
         <Campo rotulo="Nome completo" nome="nome" autoComplete="name" erros={campos} required />
         <Campo rotulo="CPF" nome="cpf" inputMode="numeric" placeholder="000.000.000-00" erros={campos} required />

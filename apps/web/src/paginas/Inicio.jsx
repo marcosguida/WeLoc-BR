@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
+import { Ilustracao } from '../componentes/Ilustracao.jsx';
 import { hojeLocal } from '../formatos.js';
 
 export function FormBusca({ categorias, inicial = {} }) {
@@ -45,13 +46,27 @@ export default function Inicio() {
 
   return (
     <>
-      <section className="hero py-5">
-        <div className="container py-md-4">
-          <h1 className="display-xl mb-3">Reserve o espaço <em>certo</em> em Palmas</h1>
-          <p className="fs-5 mb-4">Quadras, salões e salas com horário livre na hora e preço fechado antes de pagar.</p>
-          <FormBusca categorias={categorias} />
+      <section className="hero">
+        <div className="container pt-5 pb-0">
+          <div className="row align-items-center g-4">
+            <div className="col-lg-6">
+              <p className="sobretitulo text-white-50 mb-2">Palmas-TO</p>
+              <h1 className="display-xl mb-3">Reserve o espaço <em>certo</em> em poucos cliques</h1>
+              <p className="fs-5 mb-4">Quadras, salões e salas com horário livre na hora e preço fechado antes de pagar.</p>
+              <div className="d-flex flex-wrap gap-2">
+                <Link to="/buscar" className="btn btn-lima">Ver espaços →</Link>
+                <Link to="/para-empresas" className="btn btn-vazado">Tenho um espaço</Link>
+              </div>
+            </div>
+            <div className="col-lg-6 d-none d-md-block"><Ilustracao className="hero-ilustracao" /></div>
+          </div>
         </div>
+        <svg className="hero-onda" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 60c240 60 480 60 720 20s480-60 720 0v40H0z" fill="#b7ecda" opacity=".6" />
+          <path d="M0 80c260 50 520 40 760 10s440-30 680 10v20H0z" fill="#fff" />
+        </svg>
       </section>
+      <div className="container"><div className="busca-flutuante"><FormBusca categorias={categorias} /></div></div>
 
       <div className="container py-5">
         <section className="secao-menta p-4 p-md-5 mb-5" aria-labelledby="t-cat">
