@@ -45,5 +45,17 @@ export function Contato() {
 }
 
 export function NaoEncontrada() {
-  return <div className="container py-5"><div className="estado-vazio"><p>Página não encontrada.</p><Link to="/" className="btn btn-contorno">Voltar ao início</Link></div></div>;
+  return (
+    <section className="pagina-404 container">
+      <span className="numero" aria-hidden="true">404</span>
+      <div className="conteudo">
+        <h1 className="display-lg mb-3">Página não encontrada</h1>
+        <p className="mb-4">O endereço pode ter mudado ou o espaço não está mais disponível.</p>
+        <div className="d-flex flex-wrap gap-2 justify-content-center">
+          <Link to="/" className="btn btn-primary">Voltar ao início →</Link>
+          <Link to="/buscar" className="btn btn-secondary">Buscar espaços</Link>
+        </div>
+      </div>
+    </section>
+  );
 }

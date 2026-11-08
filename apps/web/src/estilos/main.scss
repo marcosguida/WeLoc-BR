@@ -73,3 +73,9 @@ small, .corpo-sm, table { font-weight: 400; }
   @include media-breakpoint-up(lg) { grid-auto-columns: calc((100% - 2rem) / 3); } }
 .barra-nav .dropdown-menu { border-color: $fio-forte; border-radius: 8px; box-shadow: $box-shadow; font-size: .875rem;
   .dropdown-item { font-weight: 500; padding: .5rem 1rem; &:active, &.active { background: $menta-50; color: $primaria-escura; } } }
+
+// 404: número grande ao fundo, conteúdo centralizado por cima
+.pagina-404 { display: grid; place-items: center; min-height: 60vh; text-align: center; padding: 3rem 1rem;
+  > * { grid-area: 1 / 1; }
+  .numero { font-size: clamp(9rem, 35vw, 22rem); font-weight: 700; line-height: 1; color: $menta-100; user-select: none; }
+  .conteudo { position: relative; max-width: 28rem; } }
