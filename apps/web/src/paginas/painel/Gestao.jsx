@@ -23,7 +23,7 @@ export function Equipe() {
 
   return (
     <>
-      <h1 className="h3 mb-4">Equipe</h1>
+      
       <Alerta>{erroLista ?? falha}</Alerta>
       <ul className="lista-painel mb-4">
         {dados?.membros.map((m) => (
@@ -73,8 +73,7 @@ export function Empresa() {
   }
   return (
     <>
-      <h1 className="h3 mb-1">Empresa</h1>
-      <p className="apagado mb-4">CNPJ {dados.cnpj} · <span className="selo selo-ok">{dados.status}</span></p>
+      <p className="apagado mb-3">CNPJ {dados.cnpj} · <span className="selo selo-ok">{dados.status}</span></p>
       <form onSubmit={salvar} noValidate className="painel-cartao" style={{ maxWidth: 760 }}>
         <div className="row g-2">
           <div className="col-md-6"><Campo rotulo="Nome fantasia" nome="nome_fantasia" defaultValue={dados.nome_fantasia} erros={campos} /></div>

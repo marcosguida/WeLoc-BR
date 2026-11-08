@@ -52,7 +52,7 @@ export default function Reservas() {
   const espacos = useApi('/espacos', { limite: 50 }).dados ?? [];
   return (
     <>
-      <h1 className="h3 mb-4">Reservas</h1>
+      
       <div className="row g-2 align-items-end mb-3">
         <div className="col-6 col-md-3"><label className="form-label" htmlFor="r-de">De</label>
           <Calendario id="r-de" min="2000-01-01" value={f.de} onChange={(de) => de && setF({ ...f, de, ate: f.ate < de ? de : f.ate })} /></div>

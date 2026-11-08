@@ -215,14 +215,7 @@ small, .corpo-sm, table { font-weight: 400; }
 .seletor:has(.is-invalid) ~ .invalid-feedback, .d-flex:has(.is-invalid) ~ .invalid-feedback { display: block; }
 
 // painel da empresa e administração
-.painel-area { background: $fundo-suave; min-height: 70vh; }
-.painel-menu { background: #fff; border-right: 1px solid $fio; padding: 1.5rem .75rem; display: flex; flex-direction: column; gap: .125rem;
-  @include media-breakpoint-down(lg) { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid $fio; padding: .75rem; .sobretitulo { display: none; } }
-  a { padding: .5rem .75rem; border-radius: 8px; color: $corpo; font-weight: 600; font-size: .875rem; text-decoration: none; white-space: nowrap;
-    &:hover { background: $menta-50; color: $primaria; } &.active { background: $menta-50; color: $primaria-escura; } } }
 .painel-cartao { background: #fff; border: 1px solid $fio; border-radius: 12px; padding: 1.25rem; }
-.indicador { background: #fff; border: 1px solid $fio; border-radius: 12px; padding: 1rem 1.25rem; display: flex; flex-direction: column;
-  strong { font-size: 1.75rem; color: $tinta; line-height: 1.2; } }
 .lista-painel { list-style: none; padding: 0; margin: 0; background: #fff; border: 1px solid $fio; border-radius: 12px;
   li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .875rem 1.25rem; border-bottom: 1px solid $fio; &:last-child { border-bottom: 0; } }
   .quando { display: flex; flex-direction: column; min-width: 7.5rem; }
@@ -233,5 +226,33 @@ small, .corpo-sm, table { font-weight: 400; }
   &[aria-pressed='true'] { background: $primaria; border-color: $primaria; color: #fff; } }
 .grade-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .75rem;
   img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: $menta-100; } }
-.painel-area > .row { min-height: inherit; }
 .lista-painel:empty { display: none; }
+
+// casca administrativa: menu lateral fixo, barra superior e conteúdo em fundo cinza
+.area-admin { display: flex; min-height: 100vh; background: $fundo-suave; }
+.area-lateral { width: 248px; flex-shrink: 0; background: #fff; border-right: 1px solid $fio; padding: 1.5rem .75rem; position: sticky; top: 0; height: 100vh;
+  overflow-y: auto; display: flex; flex-direction: column;
+  nav a, .ver-site { display: flex; align-items: center; gap: .75rem; padding: .5625rem .75rem; border-radius: 8px; color: $corpo; font-weight: 500;
+    font-size: .875rem; text-decoration: none; &:hover { background: $menta-50; color: $primaria; } }
+  nav a.active { background: $menta-50; color: $primaria-escura; font-weight: 700; svg { color: $primaria; } }
+  svg { color: $apagado; flex-shrink: 0; }
+  .ver-site { margin-top: auto; border-top: 1px solid $fio; border-radius: 0; padding-top: 1rem; }
+  @include media-breakpoint-down(lg) { position: fixed; z-index: 1050; left: 0; transform: translateX(-100%); transition: transform .2s;
+    &.aberta { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .15); } } }
+.rotulo-grupo { font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: $fraco; padding: 0 .75rem .375rem; }
+.area-veu { position: fixed; inset: 0; z-index: 1040; background: rgba(0, 0, 0, .3); border: 0; }
+.area-conteudo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.area-topo { position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: 1rem; background: rgba(#fff, .92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid $fio; padding: .75rem 1.5rem; @include media-breakpoint-up(lg) { padding-inline: 2rem; } }
+.area-principal { padding: 1.5rem; @include media-breakpoint-up(lg) { padding: 2rem; } }
+.btn-icone { border: 1px solid $fio; background: #fff; border-radius: 8px; width: 40px; height: 40px; display: grid; place-items: center; color: $corpo; }
+.avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: $primaria; color: #fff; font-weight: 700; font-size: .8125rem; }
+
+.kpi { background: #fff; border: 1px solid $fio; border-radius: 12px; padding: 1.125rem 1.25rem; display: flex; gap: 1rem; align-items: flex-start; height: 100%; }
+.kpi-icone { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 10px; background: $menta-50; color: $primaria; flex-shrink: 0; }
+.kpi-valor { font-size: 1.5rem; font-weight: 700; color: $tinta; line-height: 1.2; }
+.grafico { width: 100%; height: 220px; display: block;
+  rect { fill: $menta-200; } rect.passado { fill: rgba($primaria, .55); } rect.hoje { fill: $primaria; }
+  .grade { stroke: $fio; stroke-width: .15; } }
+.barra-progresso { height: 6px; border-radius: 999px; background: $fio; margin-top: .375rem; overflow: hidden; span { display: block; height: 100%; background: $primaria; border-radius: inherit; } }
+.area-principal .abas-conta { background: #fff; border: 1px solid $fio; a.active { background: $menta-50; color: $primaria-escura; box-shadow: none; } }

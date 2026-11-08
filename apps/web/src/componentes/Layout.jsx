@@ -5,7 +5,7 @@ import { useSessao } from '../sessao.jsx';
 import { AvisoCookies, abrirCookies } from './Cookies.jsx';
 
 /** RF17: o sino consulta a API a cada 30 s, assim o aviso aparece em até 1 minuto sem recarregar. */
-function Sino() {
+export function Sino({ para = '/notificacoes', rotulo = 'Notificações' }) {
   const [nao, setNao] = useState(0);
   useEffect(() => {
     const ler = () => api('/notificacoes', { consulta: { limite: 1 } }).then((r) => setNao(r.meta.nao_lidas)).catch(() => {});
@@ -15,14 +15,14 @@ function Sino() {
     return () => { clearInterval(t); window.removeEventListener('weloc:lidas', ler); };
   }, []);
   return (
-    <NavLink to="/notificacoes" className="nav-link position-relative" aria-label={`Notificações, ${nao} não lidas`}>
-      Notificações {nao > 0 && <span className="badge rounded-pill bg-primary contador">{nao}</span>}
+    <NavLink to={para} className="nav-link position-relative" aria-label={`Notificações, ${nao} não lidas`}>
+      {rotulo} {nao > 0 && <span className="badge rounded-pill bg-primary contador">{nao}</span>}
     </NavLink>
   );
 }
 
 /** Dropdown do Bootstrap sem o JS dele: fecha ao trocar de página, clicar fora ou apertar Esc. */
-function Suspenso({ rotulo, children }) {
+export function Suspenso({ rotulo, children }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef(null);
   const { pathname } = useLocation();
@@ -43,7 +43,7 @@ function Suspenso({ rotulo, children }) {
   );
 }
 
-const Item = ({ to, children }) => <li><Link to={to} className="dropdown-item">{children}</Link></li>;
+export const Item = ({ to, children }) => <li><Link to={to} className="dropdown-item">{children}</Link></li>;
 
 function BarraNav() {
   const { usuario, sair } = useSessao();

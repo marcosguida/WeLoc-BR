@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, useApi } from '../../api.js';
 import { Alerta } from '../../componentes/Formulario.jsx';
+import { AreaAdmin, Icone } from '../../componentes/AreaAdmin.jsx';
 import { Seletor } from '../../componentes/Seletor.jsx';
 import { dataCurta, dinheiro } from '../../formatos.js';
 
@@ -9,6 +10,10 @@ const SELO = { pendente: 'selo-aviso', aprovada: 'selo-ok', suspensa: 'selo-erro
 const cnpj = (c) => c.replace(/^(\w{2})(\w{3})(\w{3})(\w{4})(\w{2})$/, '$1.$2.$3/$4-$5');
 
 /** Administração geral: aprovar empresas (escolhendo o plano na primeira vez), suspender e reativar. */
+export const AreaAdministracao = () => (
+  <AreaAdmin subtitulo="Administração geral" notificacoes="/admin/notificacoes" menu={[{ grupo: 'Plataforma', itens: [['/admin', 'Empresas', 'empresa', true]] }]} />
+);
+
 export default function Admin() {
   const [status, setStatus] = useState('pendente');
   const [pagina, setPagina] = useState(1);
@@ -25,11 +30,11 @@ export default function Admin() {
   }
 
   return (
-    <div className="container py-4">
-      <h1 className="h3 mb-4">Administração</h1>
+    <>
       <div className="row g-3 mb-4">
         {FILTROS.slice(0, 3).map(([s, t]) => (
-          <div key={s} className="col-4"><div className="indicador"><span className="apagado small">{t}</span><strong className="tabular">{contagem[s] ?? '–'}</strong></div></div>
+          <div key={s} className="col-12 col-md-4"><div className="kpi"><span className="kpi-icone"><Icone nome="empresa" /></span>
+            <div><div className="kpi-valor tabular">{contagem[s] ?? '–'}</div><div className="small fw-semibold text-dark">Empresas {t.toLowerCase()}</div></div></div></div>
         ))}
       </div>
       <div className="abas-conta mb-3" style={{ gridTemplateColumns: 'repeat(4, 1fr)', maxWidth: 520 }} role="tablist" aria-label="Situação">
@@ -70,6 +75,6 @@ export default function Admin() {
           <button type="button" className="btn btn-sm btn-contorno" disabled={pagina * 20 >= total} onClick={() => setPagina(pagina + 1)}>Próxima</button>
         </nav>
       )}
-    </div>
+    </>
   );
 }
