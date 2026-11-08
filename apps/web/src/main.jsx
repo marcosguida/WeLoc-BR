@@ -19,6 +19,8 @@ import Reservas from './paginas/painel/Reservas.jsx';
 import Espacos, { EditarEspaco } from './paginas/painel/Espacos.jsx';
 import { Empresa, Equipe } from './paginas/painel/Gestao.jsx';
 import Faturas from './paginas/painel/Faturas.jsx';
+import Planos from './paginas/painel/Planos.jsx';
+import Comprovante from './paginas/painel/Comprovante.jsx';
 import Admin, { AreaAdministracao } from './paginas/admin/Admin.jsx';
 import Privacidade from './paginas/Privacidade.jsx';
 import { ComoFunciona, Contato, NaoEncontrada, QuemSomos } from './paginas/Institucionais.jsx';
@@ -62,6 +64,8 @@ createRoot(document.getElementById('raiz')).render(
               <Route path="equipe" element={<Equipe />} />
               <Route path="empresa" element={<Empresa />} />
               <Route path="faturas" element={<Faturas />} />
+              <Route path="faturas/:id" element={<Comprovante />} />
+              <Route path="planos" element={<Planos />} />
               <Route path="notificacoes" element={<Notificacoes />} />
             </Route>
           </Route>

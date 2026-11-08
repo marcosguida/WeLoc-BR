@@ -11,6 +11,7 @@ const TRACOS = {
   espaco: 'M3 21V8l9-5 9 5v13M9 21v-6h6v6',
   equipe: 'M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M2 21v-2a4 4 0 0 1 3-3.9',
   empresa: 'M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2',
+  plano: 'M12 2 3 7l9 5 9-5zM3 17l9 5 9-5M3 12l9 5 9-5',
   fatura: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h5',
   sino: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
   menu: 'M3 6h18M3 12h18M3 18h18',
@@ -40,7 +41,7 @@ export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
     <div className="area-admin">
       <RolarAoTopo />
       <aside className={`area-lateral${gaveta ? ' aberta' : ''}`}>
-        <Link to={itens[0][0]} className="logo logo-claro d-block px-3 mb-1">We<span>Loc</span> BR</Link>
+        <Link to={itens[0][0]} className="logo d-block px-3 mb-1">We<span>Loc</span> BR</Link>
         <div className="small apagado px-3 mb-4">{subtitulo}</div>
         {menu.map((g) => (
           <nav key={g.grupo} aria-label={g.grupo} className="mb-3">
@@ -50,13 +51,6 @@ export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
             ))}
           </nav>
         ))}
-        {upgrade && (
-          <div className="cartao-upgrade">
-            <strong>Precisa de mais espaços?</strong>
-            <p>Troque de plano e libere mais espaços e pessoas na equipe.</p>
-            <Link to={upgrade} className="btn btn-upgrade btn-sm w-100">Fazer upgrade</Link>
-          </div>
-        )}
         <Link to="/" className="ver-site"><Icone nome="site" /> Ver o site</Link>
       </aside>
       {gaveta && <button type="button" className="area-veu" aria-label="Fechar menu" onClick={() => setGaveta(false)} />}
@@ -69,7 +63,7 @@ export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
             <div className="small apagado">{subtitulo} <span aria-hidden="true">›</span> {atual?.[1] ?? 'Notificações'}</div>
           </div>
           <ul className="navbar-nav flex-row align-items-center gap-3 barra-nav border-0 p-0 bg-transparent">
-            {upgrade && <li className="nav-item d-none d-md-block"><Link to={upgrade} className="btn btn-upgrade btn-sm">Upgrade de plano</Link></li>}
+            {upgrade && <li className="nav-item d-none d-md-block"><Link to={upgrade} className="link-upgrade"><Icone nome="plano" /> Fazer upgrade</Link></li>}
             <li className="nav-item"><Sino para={notificacoes} rotulo={<Icone nome="sino" tamanho={20} />} /></li>
             <Suspenso rotulo={<span className="d-inline-flex align-items-center gap-2"><span className="avatar">{usuario.nome[0]}</span><span className="d-none d-md-inline">{usuario.nome.split(' ')[0]}</span></span>}>
               <li className="px-3 py-2 small apagado">{usuario.email}</li>
