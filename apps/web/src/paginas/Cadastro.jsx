@@ -19,13 +19,15 @@ export default function Cadastro() {
   }
 
   return (
-    <Cartao titulo="Criar conta" abas>
+    <Cartao titulo="Crie sua conta" subtitulo="Leva menos de um minuto." abas>
       <form onSubmit={aoEnviar} noValidate>
         <Campo rotulo="Nome completo" nome="nome" autoComplete="name" erros={campos} required />
-        <Campo rotulo="CPF" nome="cpf" inputMode="numeric" placeholder="000.000.000-00" erros={campos} required />
-        <Campo rotulo="Data de nascimento" nome="data_nascimento" type="date" ajuda="É preciso ter 18 anos ou mais" erros={campos} required />
-        <Campo rotulo="E-mail" nome="email" type="email" autoComplete="email" erros={campos} required />
-        <Campo rotulo="Celular" nome="telefone" type="tel" inputMode="numeric" placeholder="(63) 90000-0000" autoComplete="tel" erros={campos} required />
+        <div className="row g-2">
+          <div className="col-sm-6"><Campo rotulo="CPF" nome="cpf" inputMode="numeric" placeholder="000.000.000-00" erros={campos} required /></div>
+          <div className="col-sm-6"><Campo rotulo="Nascimento" nome="data_nascimento" type="date" ajuda="18 anos ou mais" erros={campos} required /></div>
+          <div className="col-sm-6"><Campo rotulo="E-mail" nome="email" type="email" autoComplete="email" erros={campos} required /></div>
+          <div className="col-sm-6"><Campo rotulo="Celular" nome="telefone" type="tel" inputMode="numeric" placeholder="(63) 90000-0000" autoComplete="tel" erros={campos} required /></div>
+        </div>
         <Campo rotulo="Senha" nome="senha" type="password" autoComplete="new-password" minLength="8" ajuda="Ao menos 8 caracteres" erros={campos} required />
         <div className="form-check mb-2">
           <input className={`form-check-input${campos.aceite_termos ? ' is-invalid' : ''}`} type="checkbox" id="termos" name="aceite_termos" />
