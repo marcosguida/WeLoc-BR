@@ -10,7 +10,11 @@ export const publicavel = () => ({
   tarifas: { some: {} },
   empresa: {
     status: 'aprovada',
-    assinatura: { OR: [{ status: 'ativa' }, { status: 'em_teste', teste_ate: { gt: new Date() } }] },
+    // cancelamento agendado: o espaço sai da vitrine quando o período coberto acaba
+    assinatura: {
+      OR: [{ status: 'ativa' }, { status: 'em_teste', teste_ate: { gt: new Date() } }],
+      AND: [{ OR: [{ cancela_em: null }, { cancela_em: { gt: new Date() } }] }],
+    },
   },
 });
 

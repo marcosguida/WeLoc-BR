@@ -7,7 +7,11 @@ import { log } from './lib/log.js';
 import { prisma } from './lib/prisma.js';
 import { documentoOpenApi, paginaDocs } from './lib/rota.js';
 import { rotaNaoEncontrada, tratarErros } from './lib/erros.js';
-import admin from './modulos/admin.js';
+import adminEmpresas from './modulos/admin/empresas.js';
+import adminFinanceiro from './modulos/admin/financeiro.js';
+import adminClientes from './modulos/admin/clientes.js';
+import adminDocumentos from './modulos/admin/documentos.js';
+import documentosEmpresa from './modulos/empresas/documentos.js';
 import bloqueios from './modulos/bloqueios.js';
 import eu from './modulos/eu.js';
 import politicas from './modulos/politicas.js';
@@ -35,6 +39,10 @@ import calendario from './modulos/reservas/calendario.js';
 import agenda from './modulos/reservas/agenda.js';
 import recorrencias from './modulos/reservas/recorrencias.js';
 import notificacoes from './modulos/notificacoes.js';
+import assinaturaResumo from './modulos/assinatura/resumo.js';
+import assinaturaPlano from './modulos/assinatura/plano.js';
+import comprovante from './modulos/assinatura/comprovante.js';
+import encerrarEmpresa from './modulos/empresas/encerrar.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -62,11 +70,13 @@ app.get('/api/v1/docs', (_req, res) => {
 });
 
 const rotas = [
-  admin, bloqueios, eu, politicas, cadastroCliente, login,
+  adminEmpresas, bloqueios, eu, politicas, cadastroCliente, login,
   senha, cadastroEmpresa, empresa, convites, membros, cadastroEspaco,
   consultaEspacos, horarios, tarifas, fotos, busca, paginaEspaco,
   horariosLivres, reservas, minhasReservas, andamento, clientes, balcao,
-  calendario, agenda, recorrencias, notificacoes,
+  calendario, agenda, recorrencias, notificacoes, assinaturaResumo, assinaturaPlano,
+  comprovante, encerrarEmpresa, adminFinanceiro, adminClientes, adminDocumentos,
+  documentosEmpresa,
 ];
 for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 
