@@ -152,3 +152,16 @@ small, .corpo-sm, table { font-weight: 400; }
 .linha-acordeao[open] summary::after { transform: rotate(45deg); }
 .btn-whats { text-transform: none; --bs-btn-bg: #25d366; --bs-btn-border-color: #25d366; --bs-btn-color: #0b3d1f;
   --bs-btn-hover-bg: #1ebe5b; --bs-btn-hover-border-color: #1ebe5b; --bs-btn-hover-color: #0b3d1f; }
+
+// etapas em linha: círculos numerados ligados por um fio; no celular vira vertical
+.pipeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem;
+  li { position: relative; padding-left: 3.5rem; }
+  .marco { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    background: $primaria; color: #fff; font-weight: 700; box-shadow: 0 0 0 6px $menta-50; z-index: 1; }
+  li:not(:last-child)::before { content: ''; position: absolute; left: 1.25rem; top: 2.5rem; bottom: -1.5rem; border-left: 2px dashed rgba($primaria, .35); }
+  .sobretitulo { margin-top: .5rem !important; }
+  @include media-breakpoint-up(md) {
+    grid-template-columns: repeat(3, 1fr); gap: 2rem;
+    li { padding-left: 0; padding-top: 3.25rem; }
+    li:not(:last-child)::before { left: 2.5rem; right: -2rem; top: 1.25rem; bottom: auto; border-left: 0; border-top: 2px dashed rgba($primaria, .35); }
+    .sobretitulo { margin-top: 0 !important; } } }
