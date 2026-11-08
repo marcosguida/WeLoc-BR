@@ -229,17 +229,20 @@ small, .corpo-sm, table { font-weight: 400; }
 .lista-painel:empty { display: none; }
 
 // casca administrativa: menu lateral fixo, barra superior e conteúdo em fundo cinza
-.area-admin { display: flex; min-height: 100vh; background: $fundo-suave; }
-.area-lateral { width: 248px; flex-shrink: 0; background: #fff; border-right: 1px solid $fio; padding: 1.5rem .75rem; position: sticky; top: 0; height: 100vh;
-  overflow-y: auto; display: flex; flex-direction: column;
-  nav a, .ver-site { display: flex; align-items: center; gap: .75rem; padding: .5625rem .75rem; border-radius: 8px; color: $corpo; font-weight: 500;
-    font-size: .875rem; text-decoration: none; &:hover { background: $menta-50; color: $primaria; } }
-  nav a.active { background: $menta-50; color: $primaria-escura; font-weight: 700; svg { color: $primaria; } }
-  svg { color: $apagado; flex-shrink: 0; }
-  .ver-site { margin-top: auto; border-top: 1px solid $fio; border-radius: 0; padding-top: 1rem; }
+.area-admin { display: flex; min-height: 100vh; background: #f3f6f5; }
+.area-lateral { width: 256px; flex-shrink: 0; background: $floresta; color: rgba(#fff, .75); padding: 1.5rem .875rem; position: sticky; top: 0; height: 100vh;
+  overflow-y: auto; display: flex; flex-direction: column; .apagado { color: rgba(#fff, .6); }
+  nav a, .ver-site { display: flex; align-items: center; gap: .75rem; padding: .625rem .875rem; border-radius: 10px; color: rgba(#fff, .78); font-weight: 500;
+    font-size: .875rem; text-decoration: none; &:hover { background: rgba(#fff, .08); color: #fff; } }
+  nav a.active { background: $primaria; color: #fff; font-weight: 700; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); svg { color: $lima-destaque; } }
+  svg { color: rgba(#fff, .6); flex-shrink: 0; }
+  .ver-site { margin-top: auto; border-top: 1px solid rgba(#fff, .12); border-radius: 0; padding-top: 1rem; }
   @include media-breakpoint-down(lg) { position: fixed; z-index: 1050; left: 0; transform: translateX(-100%); transition: transform .2s;
-    &.aberta { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .15); } } }
-.rotulo-grupo { font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: $fraco; padding: 0 .75rem .375rem; }
+    &.aberta { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .25); } } }
+.logo-claro { color: #fff; &:hover { color: #fff; } }
+.cartao-upgrade { margin: 1rem 0; padding: 1rem; border-radius: 12px; background: rgba(#fff, .08); color: #fff; font-size: .8125rem;
+  strong { display: block; margin-bottom: .25rem; } p { color: rgba(#fff, .7); margin-bottom: .75rem; } }
+.rotulo-grupo { font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(#fff, .45); padding: 0 .75rem .375rem; }
 .area-veu { position: fixed; inset: 0; z-index: 1040; background: rgba(0, 0, 0, .3); border: 0; }
 .area-conteudo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .area-topo { position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: 1rem; background: rgba(#fff, .92); backdrop-filter: blur(8px);
@@ -270,3 +273,27 @@ small, .corpo-sm, table { font-weight: 400; }
 .tabela-painel { font-size: .875rem; th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: $apagado; font-weight: 600;
   background: $fundo-suave; border-bottom: 1px solid $fio; } td, th { padding: .75rem 1rem; } }
 .zona-perigo { border-color: $erro-fundo; }
+
+// cartões coloridos de indicador (paleta do DESIGN.md)
+.kpi-cor { position: relative; border-radius: 14px; overflow: hidden; color: #fff; display: grid; grid-template-columns: auto 1fr; height: 100%;
+  box-shadow: 0 8px 24px rgba(0, 72, 47, .12);
+  .kpi-cor-icone { display: grid; place-items: center; width: 4.25rem; background: rgba(0, 0, 0, .12); }
+  .kpi-cor-corpo { padding: 1rem 1.125rem .5rem; text-align: right; .kpi-valor { color: inherit; font-size: 1.625rem; } }
+  .kpi-cor-rodape { grid-column: 1 / -1; padding: .4rem 1rem; background: rgba(0, 0, 0, .08); }
+  &.kpi-cor-0 { background: $primaria; } &.kpi-cor-1 { background: $floresta; }
+  &.kpi-cor-2 { background: $lima-destaque; color: $floresta; } &.kpi-cor-3 { background: #3a9d7a; } }
+.grafico .linha { fill: none; stroke: $lima-logo; stroke-width: 2; }
+.legenda::before { content: ''; display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .375rem; vertical-align: -1px; }
+.legenda-barra::before { background: $primaria; } .legenda-linha::before { background: $lima-logo; height: 3px; vertical-align: 3px; }
+.rosca-centro { font-size: 8px; font-weight: 700; fill: $tinta; }
+.ponto { width: .625rem; height: .625rem; border-radius: 50%; display: inline-block; }
+.tabela-painel thead th { background: $primaria; color: #fff; border: 0; }
+.tabela-painel thead th:first-child { border-top-left-radius: 0; }
+.area-principal .painel-cartao { border: 0; box-shadow: 0 4px 16px rgba(0, 72, 47, .06); border-radius: 14px; }
+.area-principal .lista-painel { border: 0; box-shadow: 0 4px 16px rgba(0, 72, 47, .06); border-radius: 14px; }
+.plano { background: #fff; border-radius: 14px; padding: 1.25rem; height: 100%; box-shadow: 0 4px 16px rgba(0, 72, 47, .06); border: 2px solid transparent; }
+.plano-atual { border-color: $primaria; }
+.lista-check-escura li { color: $corpo; }
+.btn-upgrade { --bs-btn-bg: #{$lima-destaque}; --bs-btn-color: #{$floresta}; --bs-btn-border-color: #{$lima-destaque};
+  --bs-btn-hover-bg: #{$lima-logo}; --bs-btn-hover-color: #{$floresta}; --bs-btn-hover-border-color: #{$lima-logo};
+  text-transform: none; border-radius: 999px; min-height: 36px; padding-inline: 1rem; box-shadow: none; }

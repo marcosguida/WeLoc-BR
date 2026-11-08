@@ -26,7 +26,7 @@ export const Icone = ({ nome, tamanho = 18 }) => (
  * Casca das áreas administrativas: sem cabeçalho nem rodapé do site, menu lateral (vira gaveta no celular),
  * barra superior com o título da seção, sino e menu da conta. `menu`: [{ grupo, itens: [[to, rotulo, icone, fim?]] }].
  */
-export function AreaAdmin({ menu, subtitulo, notificacoes }) {
+export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
   const { usuario, sair } = useSessao();
   const { pathname } = useLocation();
   const [gaveta, setGaveta] = useState(false);
@@ -37,7 +37,7 @@ export function AreaAdmin({ menu, subtitulo, notificacoes }) {
   return (
     <div className="area-admin">
       <aside className={`area-lateral${gaveta ? ' aberta' : ''}`}>
-        <Link to={itens[0][0]} className="logo d-block px-3 mb-1">We<span>Loc</span> BR</Link>
+        <Link to={itens[0][0]} className="logo logo-claro d-block px-3 mb-1">We<span>Loc</span> BR</Link>
         <div className="small apagado px-3 mb-4">{subtitulo}</div>
         {menu.map((g) => (
           <nav key={g.grupo} aria-label={g.grupo} className="mb-3">
@@ -47,6 +47,13 @@ export function AreaAdmin({ menu, subtitulo, notificacoes }) {
             ))}
           </nav>
         ))}
+        {upgrade && (
+          <div className="cartao-upgrade">
+            <strong>Precisa de mais espaços?</strong>
+            <p>Troque de plano e libere mais espaços e pessoas na equipe.</p>
+            <Link to={upgrade} className="btn btn-upgrade btn-sm w-100">Fazer upgrade</Link>
+          </div>
+        )}
         <Link to="/" className="ver-site"><Icone nome="site" /> Ver o site</Link>
       </aside>
       {gaveta && <button type="button" className="area-veu" aria-label="Fechar menu" onClick={() => setGaveta(false)} />}
@@ -55,10 +62,11 @@ export function AreaAdmin({ menu, subtitulo, notificacoes }) {
         <header className="area-topo">
           <button type="button" className="btn-icone d-lg-none" aria-label="Abrir menu" aria-expanded={gaveta} onClick={() => setGaveta(true)}><Icone nome="menu" /></button>
           <div className="me-auto">
-            <div className="fw-bold text-dark">{atual?.[1] ?? 'Notificações'}</div>
+            <div className="fw-bold text-dark">{atual?.[3] === true ? `Olá, ${usuario.nome.split(' ')[0]}!` : atual?.[1] ?? 'Notificações'}</div>
             <div className="small apagado">{subtitulo} <span aria-hidden="true">›</span> {atual?.[1] ?? 'Notificações'}</div>
           </div>
           <ul className="navbar-nav flex-row align-items-center gap-3 barra-nav border-0 p-0 bg-transparent">
+            {upgrade && <li className="nav-item d-none d-md-block"><Link to={upgrade} className="btn btn-upgrade btn-sm">Upgrade de plano</Link></li>}
             <li className="nav-item"><Sino para={notificacoes} rotulo={<Icone nome="sino" tamanho={20} />} /></li>
             <Suspenso rotulo={<span className="d-inline-flex align-items-center gap-2"><span className="avatar">{usuario.nome[0]}</span><span className="d-none d-md-inline">{usuario.nome.split(' ')[0]}</span></span>}>
               <li className="px-3 py-2 small apagado">{usuario.email}</li>

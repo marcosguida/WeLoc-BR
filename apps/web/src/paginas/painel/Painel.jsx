@@ -4,6 +4,7 @@ import { useSessao } from '../../sessao.jsx';
 import { AreaAdmin, Icone } from '../../componentes/AreaAdmin.jsx';
 import { dinheiro, hojeLocal, somarDias } from '../../formatos.js';
 import { ListaReservas } from './Reservas.jsx';
+import { GraficoDias, Rosca } from '../../componentes/Graficos.jsx';
 
 /** Área da empresa. O atendente não vê equipe nem dados da empresa. */
 export function Painel() {
@@ -13,32 +14,11 @@ export function Painel() {
     { grupo: 'Operação', itens: [['/painel', 'Visão geral', 'painel', true], ['/painel/reservas', 'Reservas', 'agenda'], ['/painel/espacos', 'Espaços', 'espaco']] },
     ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Assinatura e faturas', 'fatura']] }] : []),
   ];
-  return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" />;
+  return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" upgrade={gestor ? '/painel/faturas#planos' : undefined} />;
 }
 
 const VALIDAS = ['pre_reserva', 'aguardando_aprovacao', 'confirmada', 'em_uso', 'concluida', 'nao_compareceu'];
 const PAGAS = ['confirmada', 'em_uso', 'concluida', 'nao_compareceu'];
-
-/** Barras por dia: altura = reservas do dia; hoje em destaque. SVG puro, sem biblioteca de gráfico. */
-function GraficoDias({ dias, hoje }) {
-  const max = Math.max(1, ...dias.map((d) => d.n));
-  const L = 100 / dias.length;
-  return (
-    <figure className="m-0">
-      <svg viewBox="0 0 100 42" preserveAspectRatio="none" className="grafico" role="img"
-        aria-label={`Reservas por dia: ${dias.map((d) => `${d.dia.slice(8)}/${d.dia.slice(5, 7)} ${d.n}`).join(', ')}`}>
-        {[0.25, 0.5, 0.75].map((y) => <line key={y} x1="0" x2="100" y1={40 * y} y2={40 * y} className="grade" />)}
-        {dias.map((d, i) => (
-          <rect key={d.dia} x={i * L + L * 0.2} width={L * 0.6} y={40 - (d.n / max) * 38} height={(d.n / max) * 38 || 0.4} rx="0.6"
-            className={d.dia === hoje ? 'hoje' : d.dia < hoje ? 'passado' : undefined} />
-        ))}
-      </svg>
-      <figcaption className="d-flex justify-content-between small apagado mt-1">
-        <span>{dias[0].dia.split('-').reverse().slice(0, 2).join('/')}</span><span>hoje</span><span>{dias.at(-1).dia.split('-').reverse().slice(0, 2).join('/')}</span>
-      </figcaption>
-    </figure>
-  );
-}
 
 /** Visão geral analítica: 14 dias para trás e 14 para frente. */
 export function VisaoGeral() {
@@ -55,7 +35,12 @@ export function VisaoGeral() {
   const receita = passadas.filter((r) => PAGAS.includes(r.status)).reduce((s, r) => s + r.valor_total_centavos, 0);
   const faltas = passadas.filter((r) => r.status === 'nao_compareceu').length;
   const pendentes = dados.reservas.filter((r) => r.status === 'aguardando_aprovacao');
-  const dias = Array.from({ length: 28 }, (_, i) => { const dia = somarDias(de, i); return { dia, n: validas.filter((r) => diaDe(r) === dia).length }; });
+  const dias = Array.from({ length: 28 }, (_, i) => {
+    const dia = somarDias(de, i);
+    const doDia = validas.filter((r) => diaDe(r) === dia);
+    return { dia, n: doDia.length, receita: doDia.filter((r) => PAGAS.includes(r.status)).reduce((s, r) => s + r.valor_total_centavos, 0) };
+  });
+  const conta = (...st) => dados.reservas.filter((r) => st.includes(r.status)).length;
   const porEspaco = dados.espacos.map((e) => ({ ...e, n: validas.filter((r) => r.espaco_id === e.id).length })).sort((a, b) => b.n - a.n);
   const hojeLista = { ...dados, reservas: dados.reservas.filter((r) => diaDe(r) === hoje) };
 
@@ -69,10 +54,12 @@ export function VisaoGeral() {
   return (
     <>
       <div className="row g-3 mb-3">
-        {kpis.map(([icone, t, v, sub]) => (
+        {kpis.map(([icone, t, v, sub], i) => (
           <div key={t} className="col-6 col-xl-3">
-            <div className="kpi"><span className="kpi-icone"><Icone nome={icone} /></span>
-              <div><div className="kpi-valor tabular">{v}</div><div className="small fw-semibold text-dark">{t}</div><div className="small apagado">{sub}</div></div>
+            <div className={`kpi-cor kpi-cor-${i}`}>
+              <span className="kpi-cor-icone"><Icone nome={icone} tamanho={22} /></span>
+              <div className="kpi-cor-corpo"><div className="small">{t}</div><div className="kpi-valor tabular">{v}</div></div>
+              <div className="kpi-cor-rodape small">{sub}</div>
             </div>
           </div>
         ))}
@@ -83,9 +70,16 @@ export function VisaoGeral() {
           <GraficoDias dias={dias} hoje={hoje} />
         </div></section>
         <section className="col-xl-4"><div className="painel-cartao h-100">
-          <h2 className="h6 mb-3">Por espaço</h2>
+          <h2 className="h6 mb-3">Situação das reservas</h2>
+          <Rosca fatias={[
+            { rotulo: 'Confirmadas', valor: conta('confirmada', 'em_uso'), cor: '#008254' },
+            { rotulo: 'Concluídas', valor: conta('concluida'), cor: '#00482f' },
+            { rotulo: 'Pendentes', valor: conta('pre_reserva', 'aguardando_aprovacao'), cor: '#9ae600' },
+            { rotulo: 'Canceladas e faltas', valor: conta('cancelada', 'nao_compareceu'), cor: '#b7ecda' },
+          ]} />
+          <h3 className="h6 mt-4 mb-2">Por espaço</h3>
           {porEspaco.map((e) => (
-            <div key={e.id} className="mb-3">
+            <div key={e.id} className="mb-2">
               <div className="d-flex justify-content-between small"><span className="text-dark fw-semibold">{e.nome}</span><span className="tabular">{e.n}</span></div>
               <div className="barra-progresso"><span style={{ width: `${(e.n / Math.max(1, validas.length)) * 100}%` }} /></div>
             </div>
