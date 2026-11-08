@@ -23,7 +23,9 @@ small, .corpo-sm, table { font-weight: 400; }
   &:hover { background: $menta-50; color: $primaria-escura; } }
 .btn-perigo { text-transform: none; border: 1px solid $erro; color: $erro-forte; background: none; &:hover { background: $erro-fundo; } }
 
-.barra-nav { background: #fff; border-bottom: 1px solid $fio; .nav-link { font-weight: 700; font-size: .875rem; color: $tinta; } }
+.barra-nav { background: #fff; border-bottom: 1px solid $fio; padding-block: .75rem;
+  .nav-link { font-weight: 600; font-size: .875rem; color: $corpo; &:hover, &.active { color: $primaria; } } }
+.btn-nav { text-transform: none; min-height: 40px; padding: .5rem 1.25rem; border-radius: 8px; box-shadow: none; }
 .logo { font-weight: 700; color: $tinta; text-decoration: none; font-size: 1.25rem;
   span { color: $lima-logo; } }
 .rodape { background: $fundo-suave; font-size: .875rem; font-weight: 400; border-top: 1px solid $fio;
