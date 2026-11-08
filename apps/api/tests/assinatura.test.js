@@ -59,4 +59,21 @@ describe('assinatura e faturas', () => {
     expect(depois.status).toBe('ativa');
     expect(depois.faturas.find((x) => x.id === f.id).situacao).toBe('paga');
   });
+
+  it('upgrade: gestor pede, admins recebem o aviso e o admin troca o plano', async () => {
+    const e = await empresa();
+    const admin = await usuario('admin', { cpf: null });
+    const maior = await prisma.plano.upsert({ where: { nome: 'Profissional' }, update: {}, create: { nome: 'Profissional', preco_mensal_centavos: 11900, comissao_percentual: 6 } });
+    const lista = await api().get('/api/v1/assinatura/planos').set(bearer(e.gestor.token));
+    expect(lista.body.data.map((p) => p.id)).toContain(maior.id);
+
+    const pedido = await api().post('/api/v1/assinatura/upgrade').set(bearer(e.gestor.token)).send({ plano_id: maior.id });
+    expect(pedido.status).toBe(200);
+    const avisos = await api().get('/api/v1/notificacoes').set(bearer(admin.token));
+    expect(avisos.body.data.some((n) => n.tipo === 'upgrade_solicitado' && n.link === `/admin/empresas/${e.id}`)).toBe(true);
+
+    const troca = await api().patch(`/api/v1/admin/empresas/${e.id}`).set(bearer(admin.token)).send({ status: 'aprovada', plano_id: maior.id });
+    expect(troca.body.data.assinatura.plano.nome).toBe('Profissional');
+    expect((await api().post('/api/v1/assinatura/upgrade').set(bearer(e.gestor.token)).send({ plano_id: maior.id })).status).toBe(409);
+  });
 });
