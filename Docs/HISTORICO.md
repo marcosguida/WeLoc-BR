@@ -119,3 +119,6 @@ EAP 1.3.1 a 1.3.4 e as telas de 1.5.1 e 1.8.1. O pagamento (#11) fica para depoi
 | Painel da empresa e administração ficam para a próxima sprint | Esta sprint cobre os pacotes 1.3 e a área do cliente. |
 | Fotos institucionais do Unsplash em `apps/web/public/fotos` | Licença Unsplash (uso livre, inclusive comercial, sem exigir crédito). Ficam no próprio site, sem pedido a terceiros. Origem: unsplash.com/photos/ IDs 1683033316972-62d7eac88bec, 1519167758481-83f550bb49b3, 1511578314322-379afb476865, 1431540015161-0bf868a2d407 e 1521217078329-f8fc1becab68. |
 | Faixa de parceiros só com empresas reais | `GET /publico/parceiros` lista empresas com espaço publicado; nada de logos de marcas que não usam o sistema. |
+| Tabela `fatura_assinatura` (fora das 22 da especificação) | A mensalidade do plano precisa de histórico próprio; `pagamento` é ligado a reserva. Faturas são geradas sob demanda (a vencida e a próxima), com unique (assinatura, vencimento) contra duplicação. |
+| Cancelamento da assinatura no fim do período coberto | O gestor cancela em Assinatura e faturas; vale até o fim do teste ou da última fatura paga, e pode ser desfeito até lá. Depois, os espaços saem da vitrine. |
+| Baixa manual de fatura pelo admin | Até o gateway da #11 confirmar sozinho, o admin registra o pagamento; a assinatura vira `ativa`. |

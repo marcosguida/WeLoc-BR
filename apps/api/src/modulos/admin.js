@@ -11,6 +11,7 @@ const s = {
     status: z.enum(['pendente', 'aprovada', 'suspensa']).optional(),
     ...paginacao,
   }),
+  baixa: z.strictObject({ status: z.literal('paga') }),
   alterarStatus: z.discriminatedUnion('status', [
     // plano_id é obrigatório na primeira aprovação; numa reativação a assinatura existente é mantida
     z.strictObject({ status: z.literal('aprovada'), plano_id: z.uuid().optional() }),
@@ -23,7 +24,12 @@ const DIAS_TESTE = 14;
 const campos = {
   id: true, cnpj: true, razao_social: true, nome_fantasia: true, status: true, aprovada_em: true,
   status_alterado_em: true, criado_em: true,
-  assinatura: { select: { status: true, teste_ate: true, plano: { select: { nome: true } } } },
+  assinatura: {
+    select: {
+      status: true, teste_ate: true, cancela_em: true, plano: { select: { nome: true } },
+      faturas: { where: { status: 'aberta' }, orderBy: { vencimento: 'asc' }, take: 1, select: { id: true, valor_centavos: true, vencimento: true } },
+    },
+  },
 };
 
 export async function listar({ status, ...pag }) {
@@ -78,7 +84,23 @@ export const planos = () =>
     orderBy: { preco_mensal_centavos: 'asc' },
   });
 
+/** Baixa manual de fatura (até o gateway da #11 confirmar sozinho): ativa a assinatura até o fim do período pago. */
+export async function darBaixa(id) {
+  const f = await prisma.fatura_assinatura.findUnique({ where: { id }, select: { status: true, assinatura_id: true, periodo_fim: true } });
+  if (!f) throw naoEncontrado('Fatura');
+  if (f.status !== 'aberta') throw invalido('fatura_fechada', 'Só fatura em aberto recebe baixa');
+  const [fatura] = await prisma.$transaction([
+    prisma.fatura_assinatura.update({ where: { id }, data: { status: 'paga', pago_em: new Date() }, select: { id: true, status: true, pago_em: true } }),
+    prisma.assinatura_empresa.update({ where: { id: f.assinatura_id }, data: { status: 'ativa', proximo_vencimento: f.periodo_fim } }),
+  ]);
+  return fatura;
+}
+
 const r = criarRotas('/admin', 'Administração');
+
+r.patch('/faturas/:id', { resumo: 'Registra o pagamento de uma fatura de assinatura (baixa manual)', perfis: ['admin'], params, corpo: s.baixa }, async (req) => ({
+  data: await darBaixa(req.parametros.id),
+}));
 
 r.get('/planos', { resumo: 'Planos ativos (para a aprovação de empresas)', perfis: ['admin'] }, async () => ({ data: await planos() }));
 
