@@ -34,13 +34,34 @@ export function FormBusca({ categorias, inicial = {} }) {
   );
 }
 
+const iniciais = (nome) => nome.split(' ').filter((p) => p.length > 2).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+/** Faixa contínua com as empresas reais da vitrine. A lista é repetida para o loop não ter emenda. */
+function FaixaParceiros({ parceiros }) {
+  if (!parceiros.length) return null;
+  const volta = Array.from({ length: Math.ceil(8 / parceiros.length) }, () => parceiros).flat();
+  return (
+    <section className="faixa-parceiros container" aria-labelledby="t-parc">
+      <h2 id="t-parc" className="sobretitulo text-center mb-3">Quem já recebe reservas pelo WeLoc</h2>
+      <ul className="visually-hidden">{parceiros.map((p) => <li key={p.id}>{p.nome_fantasia}</li>)}</ul>
+      <div className="trilho" aria-hidden="true">
+        {[...volta, ...volta].map((p, i) => (
+          <span key={i} className="marca"><span className="monograma">{iniciais(p.nome_fantasia)}</span>{p.nome_fantasia}</span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Inicio() {
   const [categorias, setCategorias] = useState([]);
   const [destaques, setDestaques] = useState([]);
+  const [parceiros, setParceiros] = useState([]);
   const trilho = useRef(null);
   const rolar = (dir) => trilho.current.scrollBy({ left: dir * trilho.current.clientWidth, behavior: 'smooth' });
   useEffect(() => {
     api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {});
+    api('/publico/parceiros').then((r) => setParceiros(r.data)).catch(() => {});
     api('/publico/espacos', { consulta: { limite: 9 } }).then((r) => setDestaques(r.data)).catch(() => {});
   }, []);
 
@@ -67,6 +88,7 @@ export default function Inicio() {
         </svg>
       </section>
       <div className="container"><div className="busca-flutuante"><FormBusca categorias={categorias} /></div></div>
+      <FaixaParceiros parceiros={parceiros} />
 
       <div className="container py-5">
         <section className="secao-menta p-4 p-md-5 mb-5" aria-labelledby="t-cat">
