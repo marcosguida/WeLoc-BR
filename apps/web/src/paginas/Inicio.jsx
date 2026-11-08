@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
@@ -13,6 +13,9 @@ export function FormBusca({ categorias, inicial = {} }) {
   }
   return (
     <form className="busca p-3 row g-2 align-items-end" onSubmit={buscar} role="search">
+      <div className="col-12"><label className="form-label" htmlFor="b-q">O que você procura?</label>
+        <input id="b-q" name="q" type="search" minLength={2} maxLength={60} className="form-control" defaultValue={inicial.q}
+          placeholder="Nome do espaço ou bairro, ex.: quadra, Taquaralto" /></div>
       <div className="col-12 col-md-3"><label className="form-label" htmlFor="b-cat">Categoria</label>
         <select id="b-cat" name="categoria_id" className="form-select" defaultValue={inicial.categoria_id}>
           <option value="">Todas</option>{categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
@@ -33,9 +36,11 @@ export function FormBusca({ categorias, inicial = {} }) {
 export default function Inicio() {
   const [categorias, setCategorias] = useState([]);
   const [destaques, setDestaques] = useState([]);
+  const trilho = useRef(null);
+  const rolar = (dir) => trilho.current.scrollBy({ left: dir * trilho.current.clientWidth, behavior: 'smooth' });
   useEffect(() => {
     api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {});
-    api('/publico/espacos', { consulta: { limite: 3 } }).then((r) => setDestaques(r.data)).catch(() => {});
+    api('/publico/espacos', { consulta: { limite: 9 } }).then((r) => setDestaques(r.data)).catch(() => {});
   }, []);
 
   return (
@@ -66,9 +71,13 @@ export default function Inicio() {
           <section aria-labelledby="t-dest">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h2 id="t-dest" className="h3 m-0">Espaços em Palmas</h2>
-              <Link to="/buscar" className="btn btn-contorno">Ver todos</Link>
+              <div className="d-flex gap-2">
+                <button type="button" className="btn btn-contorno" aria-label="Anteriores" onClick={() => rolar(-1)}>‹</button>
+                <button type="button" className="btn btn-contorno" aria-label="Próximos" onClick={() => rolar(1)}>›</button>
+                <Link to="/buscar" className="btn btn-contorno">Ver todos</Link>
+              </div>
             </div>
-            <div className="row g-3">{destaques.map((e) => <div key={e.id} className="col-12 col-sm-6 col-lg-4"><CardEspaco espaco={e} /></div>)}</div>
+            <div className="carrossel" ref={trilho}>{destaques.map((e) => <div key={e.id}><CardEspaco espaco={e} /></div>)}</div>
           </section>
         )}
       </div>

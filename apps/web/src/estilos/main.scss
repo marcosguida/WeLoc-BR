@@ -65,3 +65,11 @@ small, .corpo-sm, table { font-weight: 400; }
 .contador { font-size: .6875rem; min-width: 1.25rem; }
 .cartao-reserva { position: sticky; top: 1rem; box-shadow: $box-shadow; }
 .lista-linhas > * { border-bottom: 1px solid $fio; }
+
+// carrossel: rolagem nativa com encaixe; os botões só rolam uma tela
+.carrossel { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: .5rem; > * { scroll-snap-align: start; }
+  @include media-breakpoint-up(sm) { grid-auto-columns: calc((100% - 1rem) / 2); }
+  @include media-breakpoint-up(lg) { grid-auto-columns: calc((100% - 2rem) / 3); } }
+.barra-nav .dropdown-menu { border-color: $fio-forte; border-radius: 8px; box-shadow: $box-shadow; font-size: .875rem;
+  .dropdown-item { font-weight: 500; padding: .5rem 1rem; &:active, &.active { background: $menta-50; color: $primaria-escura; } } }
