@@ -1,7 +1,7 @@
 import { prisma } from '../../lib/prisma.js';
 import { naoEncontrado } from '../../lib/erros.js';
 import { criarRotas } from '../../lib/rota.js';
-import { planos } from '../admin.js';
+import { planos } from '../admin/empresas.js';
 
 const MAX_FATURAS = 120; // 10 anos: trava contra laço em data inválida
 export const maisUmMes = (d) => { const x = new Date(d); x.setUTCMonth(x.getUTCMonth() + 1); return x; };
@@ -14,7 +14,7 @@ export const incluir = {
  * Gera as faturas que já venceram e a próxima a vencer. A cobrança começa na recontratação, no fim do teste
  * ou na criação da assinatura, repete todo mês e para no cancelamento. O unique (assinatura, vencimento) evita duplicar.
  */
-async function gerarFaturas(a) {
+export async function gerarFaturas(a) {
   if (a.status === 'cancelada') return;
   const agora = new Date();
   const novas = [];

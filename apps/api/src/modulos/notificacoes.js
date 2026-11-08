@@ -7,7 +7,7 @@ import { params } from '../lib/campos.js';
 import { meta, paginacao, pular } from '../lib/paginacao.js';
 
 /** Eventos que geram aviso hoje (RF17). Cada um pode ser desligado no sistema em preferencias.avisos. */
-export const TIPOS = ['nova_reserva', 'aprovacao_pendente', 'reserva_aprovada', 'reserva_cancelada', 'empresa_pendente', 'plano_contratado'];
+export const TIPOS = ['nova_reserva', 'aprovacao_pendente', 'reserva_aprovada', 'reserva_cancelada', 'empresa_pendente', 'plano_contratado', 'documento_enviado', 'documento_analisado'];
 
 const s = {
   listar: z.strictObject(paginacao),

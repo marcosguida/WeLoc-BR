@@ -1,17 +1,16 @@
 import { z } from 'zod';
-import { paginacao, meta, pular } from '../lib/paginacao.js';
-import { prisma } from '../lib/prisma.js';
-import { invalido, naoEncontrado } from '../lib/erros.js';
-import { enviarEmail } from '../lib/email.js';
-import { criarRotas } from '../lib/rota.js';
-import { params } from '../lib/campos.js';
+import { paginacao, meta, pular } from '../../lib/paginacao.js';
+import { prisma } from '../../lib/prisma.js';
+import { invalido, naoEncontrado } from '../../lib/erros.js';
+import { enviarEmail } from '../../lib/email.js';
+import { criarRotas } from '../../lib/rota.js';
+import { params } from '../../lib/campos.js';
 
 const s = {
   listar: z.strictObject({
     status: z.enum(['pendente', 'aprovada', 'suspensa', 'encerrada']).optional(),
     ...paginacao,
   }),
-  baixa: z.strictObject({ status: z.literal('paga') }),
   alterarStatus: z.discriminatedUnion('status', [
     // plano_id é obrigatório na primeira aprovação; numa reativação a assinatura existente é mantida
     // plano_id: obrigatório na primeira aprovação; depois, troca o plano da assinatura
@@ -90,23 +89,7 @@ export const planos = () =>
     orderBy: { preco_mensal_centavos: 'asc' },
   });
 
-/** Baixa manual de fatura (até o gateway da #11 confirmar sozinho): ativa a assinatura até o fim do período pago. */
-export async function darBaixa(id) {
-  const f = await prisma.fatura_assinatura.findUnique({ where: { id }, select: { status: true, assinatura_id: true, periodo_fim: true } });
-  if (!f) throw naoEncontrado('Fatura');
-  if (f.status !== 'aberta') throw invalido('fatura_fechada', 'Só fatura em aberto recebe baixa');
-  const [fatura] = await prisma.$transaction([
-    prisma.fatura_assinatura.update({ where: { id }, data: { status: 'paga', pago_em: new Date() }, select: { id: true, status: true, pago_em: true } }),
-    prisma.assinatura_empresa.update({ where: { id: f.assinatura_id }, data: { status: 'ativa', proximo_vencimento: f.periodo_fim } }),
-  ]);
-  return fatura;
-}
-
 const r = criarRotas('/admin', 'Administração');
-
-r.patch('/faturas/:id', { resumo: 'Registra o pagamento de uma fatura de assinatura (baixa manual)', perfis: ['admin'], params, corpo: s.baixa }, async (req) => ({
-  data: await darBaixa(req.parametros.id),
-}));
 
 r.get('/planos', { resumo: 'Planos ativos (para a aprovação de empresas)', perfis: ['admin'] }, async () => ({ data: await planos() }));
 
