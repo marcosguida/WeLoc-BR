@@ -32,7 +32,7 @@ export const Cartao = ({ titulo, subtitulo, abas, children }) => (
 const destino = (params, usuario) => {
   const v = params.get('voltar');
   if (v?.startsWith('/') && !v.startsWith('//')) return v;
-  return usuario.tipo === 'cliente' ? '/minhas-reservas' : '/';
+  return { cliente: '/minhas-reservas', membro: '/painel', admin: '/admin' }[usuario.tipo] ?? '/';
 };
 
 export function Entrar() {
