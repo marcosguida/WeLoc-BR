@@ -16,6 +16,8 @@ const TRACOS = {
   sino: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
   menu: 'M3 6h18M3 12h18M3 18h18',
   sair: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  recolher: 'M15 18l-6-6 6-6',
+  expandir: 'M9 18l6-6-6-6',
   site: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
 };
 export const Icone = ({ nome, tamanho = 18 }) => (
@@ -32,6 +34,8 @@ export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
   const { usuario, sair } = useSessao();
   const { pathname } = useLocation();
   const [gaveta, setGaveta] = useState(false);
+  const [recolhido, setRecolhido] = useState(() => { try { return localStorage.getItem('weloc_menu') === 'recolhido'; } catch { return false; } });
+  const alternar = () => setRecolhido((v) => { try { localStorage.setItem('weloc_menu', v ? 'aberto' : 'recolhido'); } catch { /* sem storage */ } return !v; });
   useEffect(() => setGaveta(false), [pathname]);
   const itens = menu.flatMap((g) => g.itens);
   const atual = [...itens].sort((a, b) => b[0].length - a[0].length).find(([to]) => pathname.startsWith(to));
@@ -40,18 +44,23 @@ export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
   return (
     <div className="area-admin">
       <RolarAoTopo />
-      <aside className={`area-lateral${gaveta ? ' aberta' : ''}`}>
-        <Link to={itens[0][0]} className="logo d-block px-3 mb-1">We<span>Loc</span> BR</Link>
-        <div className="small apagado px-3 mb-4">{subtitulo}</div>
+      <aside className={`area-lateral${gaveta ? ' aberta' : ''}${recolhido ? ' recolhido' : ''}`}>
+        <div className="d-flex align-items-center justify-content-between mb-1">
+          <Link to={itens[0][0]} className="logo px-3" aria-label="WeLoc BR, início do painel">{recolhido ? <>W<span>L</span></> : <>We<span>Loc</span> BR</>}</Link>
+          <button type="button" className="btn-recolher d-none d-lg-grid" aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!recolhido} onClick={alternar}>
+            <Icone nome={recolhido ? 'expandir' : 'recolher'} />
+          </button>
+        </div>
+        <div className="small apagado px-3 mb-4 rotulo-texto">{subtitulo}</div>
         {menu.map((g) => (
           <nav key={g.grupo} aria-label={g.grupo} className="mb-3">
             <div className="rotulo-grupo">{g.grupo}</div>
             {g.itens.map(([to, rotulo, icone, fim]) => (
-              <NavLink key={to} to={to} end={fim}><Icone nome={icone} /> {rotulo}</NavLink>
+              <NavLink key={to} to={to} end={fim} title={recolhido ? rotulo : undefined}><Icone nome={icone} /> <span className="rotulo-texto">{rotulo}</span></NavLink>
             ))}
           </nav>
         ))}
-        <Link to="/" className="ver-site"><Icone nome="site" /> Ver o site</Link>
+        <Link to="/" className="ver-site" title={recolhido ? 'Ver o site' : undefined}><Icone nome="site" /> <span className="rotulo-texto">Ver o site</span></Link>
       </aside>
       {gaveta && <button type="button" className="area-veu" aria-label="Fechar menu" onClick={() => setGaveta(false)} />}
 
