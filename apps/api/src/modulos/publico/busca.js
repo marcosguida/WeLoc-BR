@@ -12,6 +12,15 @@ import { publicavel } from './publicavel.js';
 export const categorias = () =>
   prisma.categoria.findMany({ where: { ativo: true }, select: { id: true, nome: true, icone: true }, orderBy: { nome: 'asc' } });
 
+/** Empresas com ao menos um espaço na vitrine: a faixa "quem já usa" mostra só clientes reais. */
+export const parceiros = () =>
+  prisma.empresa.findMany({
+    where: { espacos: { some: publicavel() } },
+    select: { id: true, nome_fantasia: true, _count: { select: { espacos: { where: publicavel() } } } },
+    orderBy: { nome_fantasia: 'asc' },
+    take: 24,
+  }).then((l) => l.map(({ _count, ...e }) => ({ ...e, espacos: _count.espacos })));
+
 export async function listar({ q, categoria_id, regiao, capacidade, preco_max, comodidades, data, inicio, fim, ...pag }) {
   const where = {
     ...publicavel(),
@@ -81,6 +90,8 @@ const s = {
 const r = criarRotas('/publico', 'Vitrine pública');
 
 r.get('/categorias', { resumo: 'Categorias de espaço' }, async () => ({ data: await categorias() }));
+
+r.get('/parceiros', { resumo: 'Empresas com espaços publicados na vitrine' }, async () => ({ data: await parceiros() }));
 
 r.get('/espacos', { resumo: 'Busca na vitrine (com data e horário, só espaços livres)', query: s.listar }, (req) => listar(req.consulta));
 
