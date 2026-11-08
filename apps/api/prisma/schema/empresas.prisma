@@ -66,11 +66,15 @@ model assinatura_empresa {
   teste_ate             DateTime?         @db.Timestamptz(3)
   proximo_vencimento    DateTime?         @db.Timestamptz(3)
   gateway_assinatura_id String?
+  /// cancelamento pedido pelo gestor: vale até o fim do período já coberto
+  cancela_em            DateTime?         @db.Timestamptz(3)
+  cancelamento_motivo   String?
   criado_em             DateTime          @default(now()) @db.Timestamptz(3)
   atualizado_em         DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
 
-  empresa empresa @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
-  plano   plano   @relation(fields: [plano_id], references: [id])
+  empresa empresa             @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  plano   plano               @relation(fields: [plano_id], references: [id])
+  faturas fatura_assinatura[]
 
   @@index([plano_id])
   @@index([status])
@@ -91,5 +95,30 @@ enum status_assinatura {
   em_teste
   ativa
   inadimplente
+  cancelada
+}
+
+/// Mensalidade da assinatura. Gerada sob demanda a cada vencimento; o pagamento pelo gateway entra com a #11.
+model fatura_assinatura {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assinatura_id       String             @db.Uuid
+  plano_nome          String
+  valor_centavos      Int
+  vencimento          DateTime           @db.Timestamptz(3)
+  periodo_fim         DateTime           @db.Timestamptz(3)
+  status              status_fatura      @default(aberta)
+  pago_em             DateTime?          @db.Timestamptz(3)
+  gateway_cobranca_id String?            @unique
+  criado_em           DateTime           @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+
+  assinatura assinatura_empresa @relation(fields: [assinatura_id], references: [id], onDelete: Cascade)
+
+  @@unique([assinatura_id, vencimento])
+}
+
+enum status_fatura {
+  aberta
+  paga
   cancelada
 }
