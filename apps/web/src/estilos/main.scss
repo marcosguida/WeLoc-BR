@@ -82,3 +82,7 @@ small, .corpo-sm, table { font-weight: 400; }
   > * { grid-area: 1 / 1; }
   .numero { font-size: clamp(9rem, 35vw, 22rem); font-weight: 700; line-height: 1; color: $menta-100; user-select: none; }
   .conteudo { position: relative; max-width: 28rem; } }
+
+.aviso-cookies { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 2000; background: #fff; border: 1px solid $fio-forte;
+  border-radius: 8px; box-shadow: $box-shadow; padding: 1rem 1.25rem; @include media-breakpoint-up(md) { left: auto; max-width: 440px; } }
+.btn-link-rodape { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; }
