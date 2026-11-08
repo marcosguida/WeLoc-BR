@@ -6,7 +6,13 @@ import { Alerta, Campo, dadosDe, useEnvio } from '../componentes/Formulario.jsx'
 const VANTAGENS = [
   ['Agenda sem conflito', 'O sistema não deixa dois clientes reservarem o mesmo horário.'],
   ['Sinal garantido', 'O cliente paga o sinal para confirmar; menos falta e menos ligação.'],
-  ['14 dias de teste', 'Depois da aprovação, use tudo por 14 dias antes de escolher o plano.'],
+  ['Clientes na vitrine', 'Seus espaços aparecem na busca de Palmas com fotos, mapa e horários livres.'],
+];
+
+const ETAPAS = [
+  ['Envie a solicitação', 'Preencha os dados da empresa e do responsável. Leva poucos minutos.'],
+  ['Conversa com a equipe', 'Nossa equipe comercial liga ou chama no WhatsApp para entender seus espaços e apresentar o plano.'],
+  ['Aprovação e início', 'Com o plano definido, a empresa é aprovada e você já cadastra espaços, horários e equipe.'],
 ];
 
 /** RF01: cadastro da empresa e do gestor principal; a empresa fica pendente até a aprovação. */
@@ -27,18 +33,40 @@ export default function ParaEmpresas() {
 
   return (
     <>
-      <section className="hero py-5"><div className="container">
+      <section className="hero py-5"><div className="container py-md-4">
+        <p className="sobretitulo text-white-50 mb-2">Para empresas</p>
         <h1 className="display-xl">Seu espaço <em>cheio</em>, sem planilha</h1>
-        <p className="fs-5 mb-0">Calendário, reservas, sinal e clientes num só lugar, para quadras, salões e salas de Palmas.</p>
+        <p className="fs-5 mb-4">Calendário, reservas, sinal e clientes num só lugar, para quadras, salões e salas de Palmas.</p>
+        <div className="d-flex flex-wrap gap-2">
+          <a href="#solicitar" className="btn btn-lima">Falar com a equipe comercial →</a>
+          <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-vazado">contato@weloc.com.br</a>
+        </div>
       </div></section>
 
       <div className="container py-5">
         <div className="row g-4 mb-5">{VANTAGENS.map(([t, d]) => <div key={t} className="col-12 col-md-4"><h2 className="h5">{t}</h2><p className="mb-0">{d}</p></div>)}</div>
 
-        <section className="row" aria-labelledby="t-cad"><div className="col-12 col-lg-8">
-          <h2 id="t-cad" className="h3 mb-3">Cadastre sua empresa</h2>
+        <section className="secao-menta p-4 p-md-5 mb-5" aria-labelledby="t-como">
+          <div className="row g-4 align-items-center">
+            <div className="col-lg-4">
+              <h2 id="t-como" className="h3">Plano sob medida</h2>
+              <p className="mb-0">O valor depende de quantos espaços e pessoas da equipe sua empresa usa. Por isso a contratação é feita direto com a nossa equipe, sem preço de prateleira.</p>
+            </div>
+            <ol className="col-lg-8 row g-3 list-unstyled m-0">
+              {ETAPAS.map(([t, d], i) => (
+                <li key={t} className="col-md-4"><div className="bg-white rounded-4 p-3 h-100">
+                  <div className="sobretitulo">Etapa {i + 1}</div><h3 className="h6 mt-1">{t}</h3><p className="small mb-0">{d}</p>
+                </div></li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="solicitar" className="row g-4" aria-labelledby="t-cad"><div className="col-12 col-lg-8">
+          <h2 id="t-cad" className="h3 mb-1">Solicite o contato da equipe comercial</h2>
+          <p className="apagado mb-4">Respondemos em até 1 dia útil, pelo e-mail ou WhatsApp informados.</p>
           {criada ? (
-            <div className="painel-dica" role="status"><strong>Cadastro enviado.</strong> A {criada.nome_fantasia} está em análise. Você recebe um e-mail quando for aprovada; confirme também seu e-mail pelo link que enviamos.</div>
+            <div className="painel-dica" role="status"><strong>Solicitação enviada.</strong> Nossa equipe comercial vai entrar em contato com a {criada.nome_fantasia} para apresentar o plano. Enquanto isso, confirme seu e-mail pelo link que enviamos.</div>
           ) : (
             <form onSubmit={aoEnviar} noValidate>
               <fieldset className="mb-3"><legend className="sobretitulo mb-3">Empresa</legend>
@@ -67,10 +95,15 @@ export default function ParaEmpresas() {
                 <label className="form-check-label" htmlFor="termos-emp">Li e aceito os termos de uso e a política de privacidade</label>
               </div>
               <Alerta>{erro}</Alerta>
-              <button className="btn btn-primary" disabled={enviando}>Enviar cadastro</button>
+              <button className="btn btn-primary" disabled={enviando}>Solicitar contato</button>
             </form>
           )}
-        </div></section>
+        </div>
+        <aside className="col-12 col-lg-4"><div className="border rounded-4 p-4 cartao-reserva">
+          <h2 className="h5">Prefere falar agora?</h2>
+          <p className="small">Escreva para a equipe comercial e conte quantos espaços você tem.</p>
+          <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-contorno w-100">contato@weloc.com.br</a>
+        </div></aside></section>
       </div>
     </>
   );
