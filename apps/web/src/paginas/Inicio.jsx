@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
-import { MockReserva } from '../componentes/Mockups.jsx';
 import { hojeLocal } from '../formatos.js';
 
 export function FormBusca({ categorias, inicial = {} }) {
@@ -67,19 +66,14 @@ export default function Inicio() {
 
   return (
     <>
-      <section className="hero-claro">
-        <div className="container py-5">
-          <div className="row align-items-center g-5">
-            <div className="col-lg-6">
-              <span className="etiqueta mb-3">Palmas-TO · agenda em tempo real</span>
-              <h1 className="display-xl mb-3">Reserve o espaço <em>certo</em> em poucos cliques</h1>
-              <p className="fs-5 mb-4">Quadras, salões e salas com horário livre na hora e preço fechado antes de pagar.</p>
-              <div className="d-flex flex-wrap gap-2">
-                <Link to="/buscar" className="btn btn-primary btn-pilula">Ver espaços →</Link>
-                <Link to="/para-empresas" className="btn btn-contorno btn-pilula">Tenho um espaço</Link>
-              </div>
-            </div>
-            <div className="col-lg-6 d-none d-md-block"><MockReserva /></div>
+      <section className="hero-foto" style={{ '--foto': 'url(/fotos/futsal.jpg)' }}>
+        <div className="container text-center py-5">
+          <p className="sobretitulo-claro mb-3">Bem-vindo ao <strong>WeLoc BR</strong></p>
+          <h1 className="display-xl mb-3 mx-auto" style={{ maxWidth: 820 }}>Reserve o espaço <em>certo</em> em Palmas, em poucos cliques</h1>
+          <p className="fs-5 mb-4 mx-auto" style={{ maxWidth: 640 }}>Quadras, salões e salas com horário livre na hora e preço fechado antes de pagar.</p>
+          <div className="d-flex flex-wrap gap-2 justify-content-center">
+            <Link to="/buscar" className="btn btn-lima">Ver espaços →</Link>
+            <Link to="/para-empresas" className="btn btn-vazado">Tenho um espaço</Link>
           </div>
         </div>
       </section>
