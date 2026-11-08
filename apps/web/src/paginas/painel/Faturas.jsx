@@ -66,9 +66,10 @@ export default function Faturas() {
           ['fatura', 'Próxima fatura', proxima ? dinheiro(proxima.valor_centavos) : '–', proxima ? `vence em ${data(proxima.vencimento)}` : 'nenhuma em aberto'],
           ['sino', 'Vencidas', emAberto.length, emAberto.length ? dinheiro(emAberto.reduce((s, f) => s + f.valor_centavos, 0)) : 'tudo em dia'],
           ['empresa', 'Total pago', dinheiro(pago), `${a.faturas.filter((f) => f.situacao === 'paga').length} fatura(s)`],
-        ].map(([icone, t, v, sub]) => (
-          <div key={t} className="col-md-4"><div className="kpi"><span className="kpi-icone"><Icone nome={icone} /></span>
-            <div><div className="kpi-valor tabular">{v}</div><div className="small fw-semibold text-dark">{t}</div><div className="small apagado">{sub}</div></div></div></div>
+        ].map(([icone, t, v, sub], i) => (
+          <div key={t} className="col-md-4"><div className={`kpi-cor kpi-cor-${[0, 2, 1][i]}`}><span className="kpi-cor-icone"><Icone nome={icone} /></span>
+            <div className="kpi-cor-corpo"><div className="small">{t}</div><div className="kpi-valor tabular">{v}</div></div>
+            <div className="kpi-cor-rodape">{sub}</div></div></div>
         ))}
       </div>
 
