@@ -82,9 +82,9 @@ function BarraNav() {
               </Suspenso>
             </ul>
           ) : usuario === null && (
-            <div className="d-flex align-items-center gap-3 py-2 py-lg-0">
-              <NavLink to="/entrar" className="nav-link">Entrar</NavLink>
-              <Link to="/cadastro" className="btn btn-primary btn-nav">Criar conta</Link>
+            <div className="d-flex gap-2 py-2 py-lg-0">
+              <Link to="/entrar" className="btn btn-secondary">Entrar</Link>
+              <Link to="/cadastro" className="btn btn-primary">Cadastrar</Link>
             </div>
           )}
         </div>
