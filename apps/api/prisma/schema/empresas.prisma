@@ -12,6 +12,7 @@ model empresa {
   aprovada_em         DateTime?      @db.Timestamptz(3)
   status_alterado_por String?        @db.Uuid
   status_alterado_em  DateTime?      @db.Timestamptz(3)
+  encerrada_em        DateTime?      @db.Timestamptz(3)
   criado_em           DateTime       @default(now()) @db.Timestamptz(3)
   atualizado_em       DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
 
@@ -68,6 +69,8 @@ model assinatura_empresa {
   gateway_assinatura_id String?
   /// cancelamento pedido pelo gestor: vale até o fim do período já coberto
   cancela_em            DateTime?         @db.Timestamptz(3)
+  /// recontratação depois de cancelada: a cobrança recomeça nesta data
+  cobranca_desde        DateTime?         @db.Timestamptz(3)
   cancelamento_motivo   String?
   criado_em             DateTime          @default(now()) @db.Timestamptz(3)
   atualizado_em         DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
@@ -84,6 +87,8 @@ enum status_empresa {
   pendente
   aprovada
   suspensa
+  /// conta encerrada pelo gestor: sem assinatura, sem espaços na vitrine e sem membros
+  encerrada
 }
 
 enum perfil_membro {

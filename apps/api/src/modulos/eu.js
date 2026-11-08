@@ -59,6 +59,19 @@ export async function atualizar(usuarioId, { preferencias, whatsapp_optin, ...da
   });
 }
 
+/** Apaga os dados pessoais do usuário e o vínculo com empresa; o id continua nas reservas e lançamentos. */
+export async function anonimizar(tx, id) {
+  await tx.membro_empresa.deleteMany({ where: { usuario_id: id } });
+  await tx.token.deleteMany({ where: { usuario_id: id } });
+  await tx.usuario.update({
+    where: { id },
+    data: {
+      nome: 'Usuário excluído', cpf: null, email: `excluido-${id}@anonimo.invalid`, telefone: null, data_nascimento: null,
+      senha_hash: randomBytes(32).toString('hex'), whatsapp_optin: false, preferencias: {}, excluido_em: new Date(),
+    },
+  });
+}
+
 /**
  * LGPD: anonimiza em vez de apagar. Reservas, pagamentos e lançamentos continuam ligados ao id,
  * mas sem nenhum dado que identifique a pessoa.
@@ -73,22 +86,7 @@ export async function excluir(usuarioLogado, { senha }) {
       const gestores = await tx.membro_empresa.count({ where: { empresa_id: usuarioLogado.empresaId, perfil: 'gestor' } });
       if (gestores <= 1) throw conflito('unico_gestor', 'Você é o único gestor da empresa. Promova outro membro antes de excluir a conta.');
     }
-    await tx.membro_empresa.deleteMany({ where: { usuario_id: usuarioLogado.id } });
-    await tx.token.deleteMany({ where: { usuario_id: usuarioLogado.id } });
-    await tx.usuario.update({
-      where: { id: usuarioLogado.id },
-      data: {
-        nome: 'Usuário excluído',
-        cpf: null,
-        email: `excluido-${usuarioLogado.id}@anonimo.invalid`,
-        telefone: null,
-        data_nascimento: null,
-        senha_hash: randomBytes(32).toString('hex'),
-        whatsapp_optin: false,
-        preferencias: {},
-        excluido_em: new Date(),
-      },
-    });
+    await anonimizar(tx, usuarioLogado.id);
   });
 }
 

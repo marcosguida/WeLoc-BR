@@ -35,7 +35,10 @@ import calendario from './modulos/reservas/calendario.js';
 import agenda from './modulos/reservas/agenda.js';
 import recorrencias from './modulos/reservas/recorrencias.js';
 import notificacoes from './modulos/notificacoes.js';
-import assinatura from './modulos/assinatura.js';
+import assinaturaResumo from './modulos/assinatura/resumo.js';
+import assinaturaPlano from './modulos/assinatura/plano.js';
+import comprovante from './modulos/assinatura/comprovante.js';
+import encerrarEmpresa from './modulos/empresas/encerrar.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -67,7 +70,8 @@ const rotas = [
   senha, cadastroEmpresa, empresa, convites, membros, cadastroEspaco,
   consultaEspacos, horarios, tarifas, fotos, busca, paginaEspaco,
   horariosLivres, reservas, minhasReservas, andamento, clientes, balcao,
-  calendario, agenda, recorrencias, notificacoes, assinatura,
+  calendario, agenda, recorrencias, notificacoes, assinaturaResumo, assinaturaPlano,
+  comprovante, encerrarEmpresa,
 ];
 for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 
