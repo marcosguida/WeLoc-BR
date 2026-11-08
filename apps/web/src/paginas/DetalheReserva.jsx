@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Trilha } from '../componentes/Navegacao.jsx';
+import { useLocation, useParams } from 'react-router';
 import { api, token, urlApi } from '../api.js';
 import { SeloStatus } from '../componentes/SeloStatus.jsx';
 import { dataCurta, dataHora, dinheiro, hora } from '../formatos.js';
@@ -31,7 +32,7 @@ export default function DetalheReserva() {
         <strong>{r.status === 'aguardando_aprovacao' ? 'Pedido enviado' : 'Horário guardado'}</strong>{' '}
         {r.status === 'aguardando_aprovacao' ? 'A empresa responde em até 24 h; você recebe um aviso no sino.' : `até ${hora(r.expira_em)}. O pagamento on-line chega em breve; combine com a empresa pelo WhatsApp.`}
       </div>}
-      <Link to="/minhas-reservas" className="small">← Minhas reservas</Link>
+      <Trilha itens={[['Minhas reservas', '/minhas-reservas'], [`Reserva ${r.codigo}`]]} />
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2">
         <div><div className="sobretitulo">Reserva {r.codigo}</div><h1 className="h2 mb-1">{r.espaco.nome}</h1><p className="apagado">{r.espaco.endereco}</p></div>
         <SeloStatus status={r.status} />

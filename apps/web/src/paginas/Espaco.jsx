@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import { Trilha } from '../componentes/Navegacao.jsx';
 import { api } from '../api.js';
 import { MapaPonto } from '../componentes/Mapa.jsx';
 import { Reservar } from '../componentes/Reservar.jsx';
@@ -36,6 +37,7 @@ export default function Espaco() {
 
   return (
     <div className="container py-4">
+      <Trilha itens={[['Buscar espaços', '/buscar'], [e.nome]]} />
       <div className="sobretitulo">{e.categoria} · {e.regiao}</div>
       <h1 className="display-lg mb-1">{e.nome}</h1>
       <p className="apagado">{e.endereco} · {e.empresa.nome_fantasia}

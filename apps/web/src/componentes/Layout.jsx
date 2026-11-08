@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
 import { AvisoCookies, abrirCookies } from './Cookies.jsx';
+import { BarraInferior, BotaoTopo, RolarAoTopo, TrilhaAutomatica } from './Navegacao.jsx';
 
 /** RF17: o sino consulta a API a cada 30 s, assim o aviso aparece em até 1 minuto sem recarregar. */
 export function Sino({ para = '/notificacoes', rotulo = 'Notificações' }) {
@@ -107,7 +108,8 @@ export function Layout() {
     <>
       <a href="#conteudo" className="visually-hidden-focusable">Pular para o conteúdo</a>
       <BarraNav />
-      <main id="conteudo"><Outlet /></main>
+      <RolarAoTopo />
+      <main id="conteudo"><TrilhaAutomatica /><Outlet /></main>
       <footer className="rodape mt-5">
         <div className="container py-5">
           <div className="row g-4">
@@ -131,6 +133,8 @@ export function Layout() {
         </div>
       </footer>
       <AvisoCookies />
+      <BotaoTopo />
+      <BarraInferior />
     </>
   );
 }

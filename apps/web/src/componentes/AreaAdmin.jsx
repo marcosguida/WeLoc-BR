@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useSessao } from '../sessao.jsx';
 import { Item, Sino, Suspenso } from './Layout.jsx';
+import { RolarAoTopo, useTitulo } from './Navegacao.jsx';
 
 // ícones de traço (24×24), só os usados no menu
 const TRACOS = {
@@ -34,8 +35,10 @@ export function AreaAdmin({ menu, subtitulo, notificacoes, upgrade }) {
   const itens = menu.flatMap((g) => g.itens);
   const atual = [...itens].sort((a, b) => b[0].length - a[0].length).find(([to]) => pathname.startsWith(to));
 
+  useTitulo(`${atual?.[1] ?? 'Notificações'} · ${subtitulo}`);
   return (
     <div className="area-admin">
+      <RolarAoTopo />
       <aside className={`area-lateral${gaveta ? ' aberta' : ''}`}>
         <Link to={itens[0][0]} className="logo logo-claro d-block px-3 mb-1">We<span>Loc</span> BR</Link>
         <div className="small apagado px-3 mb-4">{subtitulo}</div>
