@@ -37,7 +37,7 @@ export function AvisoCookies() {
       <h2 id="t-cookies" className="h6 mb-2">Cookies e privacidade</h2>
       <p className="small mb-3">
         Usamos armazenamento essencial para manter você conectado. Com o seu aceite, também carregamos a fonte do site pelo Google Fonts,
-        que recebe o seu endereço IP. Recusar não muda nenhuma função. <Link to="/contato">Saiba mais</Link>.
+        que recebe o seu endereço IP. Recusar não muda nenhuma função. <Link to="/privacidade#cookies">Saiba mais</Link>.
         {escolha && <> Escolha atual: <strong>{escolha}</strong>.</>}
       </p>
       <div className="d-flex gap-2 justify-content-end">
