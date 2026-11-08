@@ -7,6 +7,21 @@ import { DIAS, MODALIDADE, dinheiro } from '../formatos.js';
 
 const Ficha = ({ rotulo, children }) => <div className="col-6 col-md-3 ficha-item mb-3"><div className="rotulo">{rotulo}</div><div className="valor tabular">{children}</div></div>;
 
+/** Junta dias seguidos com o mesmo horário e as mesmas faixas de preço ("Segunda a Sexta"). Tarifa sem dia vale todos. */
+function semana(horarios, tarifas) {
+  const grupos = [];
+  for (let d = 0; d < 7; d++) {
+    const h = horarios.find((x) => x.dia_semana === d);
+    const faixas = tarifas.filter((t) => t.dia_semana === d || t.dia_semana == null)
+      .sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? ''));
+    const chave = JSON.stringify([h?.abre, h?.fecha, faixas.map((t) => [t.inicio, t.fim, t.valor_centavos, t.modalidade])]);
+    const ultimo = grupos.at(-1);
+    if (ultimo?.chave === chave) ultimo.ate = d;
+    else grupos.push({ chave, de: d, ate: d, h, faixas });
+  }
+  return grupos;
+}
+
 /** RF08: página do espaço com fotos, ficha, regras, política e o card de reserva. */
 export default function Espaco() {
   const { id } = useParams();
@@ -47,17 +62,35 @@ export default function Espaco() {
           {e.descricao && <p className="fs-6">{e.descricao}</p>}
           {e.exige_aprovacao && <div className="painel-dica mb-3"><strong>Esta reserva precisa de aprovação</strong> da empresa, em até 24 h.</div>}
 
-          {e.comodidades.length > 0 && <details className="linha-acordeao" open><summary>Comodidades</summary><p>{e.comodidades.join(' · ')}</p></details>}
+          {e.comodidades.length > 0 && <details className="linha-acordeao" open><summary>Comodidades</summary>
+            <ul className="lista-chips">{e.comodidades.map((c) => <li key={c}>{c}</li>)}</ul></details>}
           {e.regras && <details className="linha-acordeao"><summary>Regras de uso</summary><p style={{ whiteSpace: 'pre-line' }}>{e.regras}</p></details>}
           <details className="linha-acordeao"><summary>Política de cancelamento</summary>
             {e.politica ? (
-              <ul>{e.politica.faixas.map((f) => <li key={f.dias_antecedencia}>Até {f.dias_antecedencia} dia(s) antes: {f.percentual_reembolso}% de reembolso</li>)}
-                <li>Sinal {e.politica.sinal_reembolsavel ? 'reembolsável' : 'não reembolsável'}</li></ul>
+              <>
+                <dl className="tabela-info tabular">
+                  {[...e.politica.faixas].sort((a, b) => b.dias_antecedencia - a.dias_antecedencia).map((f) => (
+                    <div key={f.dias_antecedencia}>
+                      <dt>{f.dias_antecedencia ? `Até ${f.dias_antecedencia} ${f.dias_antecedencia > 1 ? 'dias' : 'dia'} antes` : 'No dia da reserva'}</dt>
+                      <dd><span className={`selo ${f.percentual_reembolso ? 'selo-ok' : 'selo-apagado'}`}>{f.percentual_reembolso}% de reembolso</span></dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="small apagado">O sinal {e.politica.sinal_reembolsavel ? 'entra no reembolso' : 'não é devolvido'}.</p>
+              </>
             ) : <p>Política padrão do WeLoc BR.</p>}
           </details>
           <details className="linha-acordeao"><summary>Funcionamento e preços</summary>
-            <ul className="tabular">{e.horarios.map((h) => <li key={`${h.dia_semana}${h.abre}`}>{DIAS[h.dia_semana]}: {h.abre}–{h.fecha}</li>)}</ul>
-            <ul className="tabular">{e.tarifas.map((t, i) => <li key={i}>{DIAS[t.dia_semana]}{t.inicio ? ` ${t.inicio}–${t.fim}` : ''}: {dinheiro(t.valor_centavos)}{MODALIDADE[t.modalidade]}</li>)}</ul>
+            <dl className="tabela-info tabular">
+              {semana(e.horarios, e.tarifas).map((g) => (
+                <div key={g.de}>
+                  <dt>{g.de === g.ate ? DIAS[g.de] : `${DIAS[g.de]} a ${DIAS[g.ate]}`}<span className="d-block small apagado fw-normal">{g.h ? `${g.h.abre}–${g.h.fecha}` : 'Fechado'}</span></dt>
+                  <dd>{g.h && g.faixas.map((t, i) => (
+                    <span key={i} className="faixa-preco">{t.inicio ? `${t.inicio}–${t.fim}` : 'Dia todo'} <strong>{dinheiro(t.valor_centavos)}{MODALIDADE[t.modalidade]}</strong></span>
+                  ))}</dd>
+                </div>
+              ))}
+            </dl>
           </details>
           {e.latitude != null && <div className="mt-4"><h2 className="h5">Localização</h2><MapaPonto lat={e.latitude} lng={e.longitude} /></div>}
         </div>
