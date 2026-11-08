@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
+import { AvisoCookies, abrirCookies } from './Cookies.jsx';
 
 /** RF17: o sino consulta a API a cada 30 s, assim o aviso aparece em até 1 minuto sem recarregar. */
 function Sino() {
@@ -121,10 +122,11 @@ export function Layout() {
         <div className="rodape-base">
           <div className="container d-flex flex-wrap gap-2 justify-content-between py-3">
             <span>© {new Date().getFullYear()} WeLoc BR · Palmas-TO</span>
-            <span>Projeto acadêmico · IFTO</span>
+            <span className="d-flex gap-3"><button type="button" className="btn-link-rodape" onClick={abrirCookies}>Preferências de cookies</button>Projeto acadêmico · IFTO</span>
           </div>
         </div>
       </footer>
+      <AvisoCookies />
     </>
   );
 }
