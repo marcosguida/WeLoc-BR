@@ -275,11 +275,14 @@ small, .corpo-sm, table { font-weight: 400; }
 .zona-perigo { border-color: $erro-fundo; }
 
 // cartões coloridos de indicador (paleta do DESIGN.md)
-.kpi-cor { position: relative; border-radius: 14px; overflow: hidden; color: #fff; display: grid; grid-template-columns: auto 1fr; height: 100%;
-  box-shadow: 0 8px 24px rgba(0, 72, 47, .12);
-  .kpi-cor-icone { display: grid; place-items: center; width: 4.25rem; background: rgba(0, 0, 0, .12); }
-  .kpi-cor-corpo { padding: 1rem 1.125rem .5rem; text-align: right; .kpi-valor { color: inherit; font-size: 1.625rem; } }
-  .kpi-cor-rodape { grid-column: 1 / -1; padding: .4rem 1rem; background: rgba(0, 0, 0, .08); }
+// cartão indicador no formato "small box": valor grande à esquerda, ícone grande e apagado ao fundo, rodapé em faixa
+.kpi-cor { position: relative; overflow: hidden; border-radius: 10px; color: #fff; display: flex; flex-direction: column; height: 100%;
+  .kpi-cor-corpo { position: relative; z-index: 1; padding: 1rem 1.125rem .875rem; display: flex; flex-direction: column-reverse; gap: .125rem;
+    .kpi-valor { color: inherit; font-size: 1.875rem; font-weight: 700; line-height: 1.1; } .small { font-size: .875rem; opacity: .95; } }
+  .kpi-cor-icone { position: absolute; right: .75rem; top: .5rem; opacity: .22; transition: transform .2s;
+    svg { width: 72px; height: 72px; stroke-width: 1.4; } }
+  &:hover .kpi-cor-icone { transform: scale(1.08); }
+  .kpi-cor-rodape { margin-top: auto; text-align: center; padding: .375rem 1rem; background: rgba(0, 0, 0, .12); font-size: .8125rem; }
   &.kpi-cor-0 { background: $primaria; } &.kpi-cor-1 { background: $floresta; }
   &.kpi-cor-2 { background: $lima-destaque; color: $floresta; } &.kpi-cor-3 { background: #3a9d7a; } }
 .grafico .linha { fill: none; stroke: $lima-logo; stroke-width: 2; }
