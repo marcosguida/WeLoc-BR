@@ -15,6 +15,10 @@ const ETAPAS = [
   ['Aprovação e início', 'Com o plano definido, a empresa é aprovada e você já cadastra espaços, horários e equipe.'],
 ];
 
+// número com DDI e DDD, só dígitos (ex.: 5563999999999); sem ele o botão não aparece
+const WHATSAPP = import.meta.env.VITE_WHATSAPP_COMERCIAL;
+const linkWhats = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Tenho espaços para alugar em Palmas e quero conhecer o WeLoc BR.')}`;
+
 /** RF01: cadastro da empresa e do gestor principal; a empresa fica pendente até a aprovação. */
 export default function ParaEmpresas() {
   const { entrar } = useSessao();
@@ -102,6 +106,7 @@ export default function ParaEmpresas() {
         <aside className="col-12 col-lg-4"><div className="border rounded-4 p-4 cartao-reserva">
           <h2 className="h5">Prefere falar agora?</h2>
           <p className="small">Escreva para a equipe comercial e conte quantos espaços você tem.</p>
+          {WHATSAPP && <a href={linkWhats} target="_blank" rel="noopener noreferrer" className="btn btn-whats w-100 mb-2">Conversar no WhatsApp</a>}
           <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-contorno w-100">contato@weloc.com.br</a>
         </div></aside></section>
       </div>
