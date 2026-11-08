@@ -23,6 +23,7 @@ model empresa {
   politicas    politica_cancelamento[]
   lancamentos  lancamento[]
   tokens       token[]
+  documentos   documento_empresa[]
 
   @@index([status])
 }
@@ -126,4 +127,40 @@ enum status_fatura {
   aberta
   paga
   cancelada
+}
+
+/// Documentos da empresa para conferência pelo admin (cartão CNPJ, contrato social etc.). Arquivo no bucket privado.
+model documento_empresa {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  empresa_id    String           @db.Uuid
+  tipo          tipo_documento
+  nome_arquivo  String
+  caminho       String           @unique
+  status        status_documento @default(pendente)
+  observacao    String?
+  enviado_por   String?          @db.Uuid
+  analisado_por String?          @db.Uuid
+  analisado_em  DateTime?        @db.Timestamptz(3)
+  criado_em     DateTime         @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa empresa @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+
+  @@index([empresa_id])
+  @@index([status])
+}
+
+enum tipo_documento {
+  cartao_cnpj
+  contrato_social
+  comprovante_endereco
+  documento_responsavel
+  alvara
+  outro
+}
+
+enum status_documento {
+  pendente
+  aprovado
+  recusado
 }

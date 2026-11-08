@@ -63,7 +63,7 @@ describe('assinatura e faturas', () => {
   it('contratar: troca na hora, respeita limites, reativa cancelada e avisa o admin', async () => {
     const e = await empresa();
     const admin = await usuario('admin', { cpf: null });
-    const maior = await prisma.plano.upsert({ where: { nome: 'Profissional' }, update: {}, create: { nome: 'Profissional', preco_mensal_centavos: 11900, comissao_percentual: 6 } });
+    const maior = await prisma.plano.upsert({ where: { nome: 'Premium Teste' }, update: {}, create: { nome: 'Premium Teste', preco_mensal_centavos: 11900, comissao_percentual: 6 } });
     const mini = await prisma.plano.upsert({ where: { nome: 'Mini' }, update: {}, create: { nome: 'Mini', preco_mensal_centavos: 1900, comissao_percentual: 9, limite_espacos: 0 } });
     await espacoPublicavel(e.id);
     await ver(e.gestor.token);
@@ -72,8 +72,8 @@ describe('assinatura e faturas', () => {
     expect((await contratar(mini.id)).body.erro.codigo).toBe('limite_excedido');
     const ok = await contratar(maior.id);
     expect(ok.status).toBe(200);
-    expect(ok.body.data.plano.nome).toBe('Profissional');
-    expect(ok.body.data.faturas[0]).toMatchObject({ valor_centavos: 11900, plano_nome: 'Profissional' });
+    expect(ok.body.data.plano.nome).toBe('Premium Teste');
+    expect(ok.body.data.faturas[0]).toMatchObject({ valor_centavos: 11900, plano_nome: 'Premium Teste' });
     expect((await contratar(maior.id)).status).toBe(409);
     const avisos = await api().get('/api/v1/notificacoes').set(bearer(admin.token));
     expect(avisos.body.data.some((n) => n.tipo === 'plano_contratado' && n.link === `/admin/empresas/${e.id}`)).toBe(true);
