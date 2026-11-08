@@ -297,3 +297,17 @@ small, .corpo-sm, table { font-weight: 400; }
 .btn-upgrade { --bs-btn-bg: #{$lima-destaque}; --bs-btn-color: #{$floresta}; --bs-btn-border-color: #{$lima-destaque};
   --bs-btn-hover-bg: #{$lima-logo}; --bs-btn-hover-color: #{$floresta}; --bs-btn-hover-border-color: #{$lima-logo};
   text-transform: none; border-radius: 999px; min-height: 36px; padding-inline: 1rem; box-shadow: none; }
+
+// navegação: trilha, botão de topo e barra inferior do celular
+.trilha ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: 0 0 1rem; font-size: .8125rem; color: $apagado;
+  li + li::before { content: '›'; margin-right: .25rem; color: $fraco; }
+  a { color: $apagado; text-decoration: none; &:hover { color: $primaria; text-decoration: underline; } }
+  [aria-current='page'] { color: $tinta; font-weight: 600; } }
+.botao-topo { position: fixed; right: 1rem; bottom: 5.5rem; z-index: 1500; width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: $primaria; color: #fff; font-size: 1.25rem; box-shadow: 0 8px 20px rgba(0, 72, 47, .25); &:hover { background: $primaria-escura; }
+  @include media-breakpoint-up(lg) { bottom: 1.5rem; } }
+.barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1400; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: #fff; border-top: 1px solid $fio; padding-bottom: env(safe-area-inset-bottom);
+  a { display: flex; flex-direction: column; align-items: center; gap: .125rem; padding: .5rem 0; min-height: 56px; font-size: .6875rem; font-weight: 600;
+    color: $apagado; text-decoration: none; &.active { color: $primaria; } } }
+@include media-breakpoint-down(lg) { body:has(.barra-inferior) { padding-bottom: 64px; } .aviso-cookies { bottom: 4.5rem; } }
