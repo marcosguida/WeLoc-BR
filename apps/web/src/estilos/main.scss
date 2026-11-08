@@ -150,3 +150,5 @@ small, .corpo-sm, table { font-weight: 400; }
   &::-webkit-details-marker { display: none; }
   &::after { content: '+'; font-size: 1.25rem; font-weight: 400; color: $primaria; transition: transform .2s; } }
 .linha-acordeao[open] summary::after { transform: rotate(45deg); }
+.btn-whats { text-transform: none; --bs-btn-bg: #25d366; --bs-btn-border-color: #25d366; --bs-btn-color: #0b3d1f;
+  --bs-btn-hover-bg: #1ebe5b; --bs-btn-hover-border-color: #1ebe5b; --bs-btn-hover-color: #0b3d1f; }
