@@ -56,11 +56,12 @@ export default function ParaEmpresas() {
               <h2 id="t-como" className="h3">Plano sob medida</h2>
               <p className="mb-0">O valor depende de quantos espaços e pessoas da equipe sua empresa usa. Por isso a contratação é feita direto com a nossa equipe, sem preço de prateleira.</p>
             </div>
-            <ol className="col-lg-8 row g-3 list-unstyled m-0">
+            <ol className="col-lg-8 pipeline">
               {ETAPAS.map(([t, d], i) => (
-                <li key={t} className="col-md-4"><div className="bg-white rounded-4 p-3 h-100">
-                  <div className="sobretitulo">Etapa {i + 1}</div><h3 className="h6 mt-1">{t}</h3><p className="small mb-0">{d}</p>
-                </div></li>
+                <li key={t}>
+                  <span className="marco" aria-hidden="true">{i + 1}</span>
+                  <div className="sobretitulo mt-3">Etapa {i + 1}</div><h3 className="h6 mt-1">{t}</h3><p className="small mb-0">{d}</p>
+                </li>
               ))}
             </ol>
           </div>
