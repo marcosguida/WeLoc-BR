@@ -110,10 +110,11 @@ small, .corpo-sm, table { font-weight: 400; }
 // hero em duas colunas com onda embaixo e a busca flutuando sobre a borda
 .busca-flutuante { position: relative; margin-top: -3rem; z-index: 2; background: #fff; box-shadow: $box-shadow; border-radius: 8px; overflow: hidden;
   border: 1px solid $fio; .busca { border-radius: 0; } }
-.btn-lima { --bs-btn-bg: #{$lima-destaque}; --bs-btn-color: #{$floresta}; --bs-btn-hover-bg: #{$lima-logo}; --bs-btn-hover-color: #{$floresta};
-  --bs-btn-border-color: transparent; --bs-btn-hover-border-color: transparent; border-radius: 999px; padding-inline: 1.5rem; }
-.btn-vazado { --bs-btn-color: #fff; --bs-btn-border-color: rgba(255, 255, 255, .6); --bs-btn-hover-bg: rgba(255, 255, 255, .12);
-  --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #fff; border-radius: 999px; padding-inline: 1.5rem; }
+.btn-lima { --bs-btn-bg: #fff; --bs-btn-color: #{$floresta}; --bs-btn-hover-bg: #{$lima-destaque}; --bs-btn-hover-color: #{$floresta};
+  --bs-btn-border-color: #fff; --bs-btn-hover-border-color: #{$lima-destaque}; border-radius: 6px; padding-inline: 1.75rem; box-shadow: none;
+  border-left: 4px solid $lima-destaque; }
+.btn-vazado { --bs-btn-color: #fff; --bs-btn-bg: rgba(255, 255, 255, .1); --bs-btn-border-color: transparent; --bs-btn-hover-bg: rgba(255, 255, 255, .22);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: transparent; border-radius: 6px; padding-inline: 1.75rem; backdrop-filter: blur(6px); }
 
 // conta: cartão dividido
 .cartao-conta { display: grid; background: #fff; border-radius: 16px; overflow: hidden; .btn-primary { box-shadow: none; }
