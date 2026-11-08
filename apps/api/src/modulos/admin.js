@@ -14,6 +14,7 @@ const s = {
   baixa: z.strictObject({ status: z.literal('paga') }),
   alterarStatus: z.discriminatedUnion('status', [
     // plano_id é obrigatório na primeira aprovação; numa reativação a assinatura existente é mantida
+    // plano_id: obrigatório na primeira aprovação; depois, troca o plano da assinatura
     z.strictObject({ status: z.literal('aprovada'), plano_id: z.uuid().optional() }),
     z.strictObject({ status: z.literal('suspensa') }),
   ]),
@@ -61,14 +62,18 @@ export async function alterarStatus(adminId, id, { status, plano_id }) {
     if (!plano) throw invalido('plano_invalido', 'Plano inexistente ou inativo');
   }
 
+  // com assinatura existente, plano_id troca o plano (pedido de upgrade); as próximas faturas saem com o preço novo
+  if (empresa.assinatura && plano_id && !(await prisma.plano.findFirst({ where: { id: plano_id, ativo: true }, select: { id: true } }))) {
+    throw invalido('plano_invalido', 'Plano inexistente ou inativo');
+  }
   const atualizada = await prisma.empresa.update({
     where: { id },
     data: {
       ...registro,
       aprovada_em: empresa.aprovada_em ?? agora,
-      ...(!empresa.assinatura && {
-        assinatura: { create: { plano_id, status: 'em_teste', teste_ate: new Date(agora.getTime() + DIAS_TESTE * 864e5) } },
-      }),
+      assinatura: !empresa.assinatura
+        ? { create: { plano_id, status: 'em_teste', teste_ate: new Date(agora.getTime() + DIAS_TESTE * 864e5) } }
+        : plano_id ? { update: { plano_id } } : undefined,
     },
     select: campos,
   });

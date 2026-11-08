@@ -2,9 +2,12 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { conflito, naoEncontrado } from '../lib/erros.js';
 import { criarRotas } from '../lib/rota.js';
+import { notificar } from './notificacoes.js';
+import { planos } from './admin.js';
 
 const s = {
   cancelar: z.strictObject({ motivo: z.string().trim().max(500).optional() }),
+  upgrade: z.strictObject({ plano_id: z.uuid() }),
 };
 
 const MAX_FATURAS = 120; // 10 anos: trava contra laço em data inválida
@@ -82,7 +85,30 @@ export async function manter(empresaId) {
   return obter(empresaId);
 }
 
+/** Pedido de troca de plano: a contratação é feita pela equipe, então o pedido vira aviso para os admins. */
+export async function pedirUpgrade(empresaId, usuarioId, { plano_id }) {
+  const [a, plano, quem] = await Promise.all([
+    prisma.assinatura_empresa.findUnique({ where: { empresa_id: empresaId }, select: { plano_id: true, empresa: { select: { id: true, nome_fantasia: true } } } }),
+    prisma.plano.findFirst({ where: { id: plano_id, ativo: true }, select: { nome: true } }),
+    prisma.usuario.findUnique({ where: { id: usuarioId }, select: { nome: true } }),
+  ]);
+  if (!a) throw naoEncontrado('Assinatura');
+  if (!plano) throw naoEncontrado('Plano');
+  if (a.plano_id === plano_id) throw conflito('mesmo_plano', 'Sua empresa já está neste plano');
+  await notificar({ tipo: 'admin' }, {
+    tipo: 'upgrade_solicitado', titulo: 'Pedido de troca de plano',
+    mensagem: `${a.empresa.nome_fantasia} pediu o plano ${plano.nome} (solicitado por ${quem.nome}).`, link: `/admin/empresas/${a.empresa.id}`,
+  });
+  return { solicitado: true, plano: plano.nome };
+}
+
 const r = criarRotas('/assinatura', 'Assinatura');
+
+r.get('/planos', { resumo: 'Planos disponíveis para troca', perfis: ['gestor'] }, async () => ({ data: await planos() }));
+
+r.post('/upgrade', { resumo: 'Pede a troca de plano à equipe (avisa os admins)', perfis: ['gestor'], corpo: s.upgrade, status: 200 }, async (req) => ({
+  data: await pedirUpgrade(req.usuario.empresaId, req.usuario.id, req.corpo),
+}));
 const gestor = ['gestor'];
 
 r.get('/', { resumo: 'Plano, uso, situação e faturas da assinatura da empresa', perfis: gestor }, async (req) => ({ data: await obter(req.usuario.empresaId) }));
