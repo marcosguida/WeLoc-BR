@@ -12,10 +12,11 @@ export function ComoFunciona() {
     <div className="container py-5">
       <h1 className="h2 mb-4">Como funciona</h1>
       <section className="secao-menta p-4 p-md-5">
-        <ol className="row g-4 list-unstyled m-0">
+        <ol className="pipeline pipeline-4">
           {PASSOS.map(([t, d], i) => (
-            <li key={t} className="col-12 col-md-6 col-lg-3">
-              <div className="sobretitulo">Passo {i + 1}</div><h2 className="h5">{t}</h2><p className="mb-0">{d}</p>
+            <li key={t}>
+              <span className="marco" aria-hidden="true">{i + 1}</span>
+              <div className="sobretitulo">Passo {i + 1}</div><h2 className="h5 mt-1">{t}</h2><p className="mb-0">{d}</p>
             </li>
           ))}
         </ol>
@@ -70,10 +71,13 @@ const VALORES = [
 export function QuemSomos() {
   return (
     <>
-      <section className="hero py-5"><div className="container py-md-4" style={{ maxWidth: 820 }}>
-        <p className="sobretitulo text-white-50 mb-2">Quem somos</p>
+      <section className="hero-claro text-center"><div className="container py-5" style={{ maxWidth: 880 }}>
+        <span className="etiqueta mb-3">Quem somos</span>
         <h1 className="display-xl mb-3">Conectamos quem tem espaço a quem <em>precisa</em> dele</h1>
-        <p className="fs-5 mb-0">O WeLoc BR reúne quadras, salões de festa, salas e auditórios de Palmas num só lugar, com agenda em tempo real.</p>
+        <p className="fs-5 mb-4">O WeLoc BR reúne os espaços de Palmas num só lugar, com agenda em tempo real.</p>
+        <ul className="mosaico-tipos">
+          {[['Quadras', 'q'], ['Salões de festa', 's'], ['Salas de reunião', 'r'], ['Auditórios', 'a']].map(([t, c]) => <li key={c} className={`tipo-${c}`}>{t}</li>)}
+        </ul>
       </div></section>
 
       <div className="container py-5">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { MockPainel } from '../componentes/Mockups.jsx';
 import { useSessao } from '../sessao.jsx';
 import { Alerta, Campo, dadosDe, useEnvio } from '../componentes/Formulario.jsx';
 
@@ -38,12 +39,17 @@ export default function ParaEmpresas() {
   return (
     <>
       <section className="hero py-5"><div className="container py-md-4">
-        <p className="sobretitulo text-white-50 mb-2">Para empresas</p>
-        <h1 className="display-xl">Seu espaço <em>cheio</em>, sem planilha</h1>
-        <p className="fs-5 mb-4">Calendário, reservas, sinal e clientes num só lugar, para quadras, salões e salas de Palmas.</p>
-        <div className="d-flex flex-wrap gap-2">
-          <a href="#solicitar" className="btn btn-lima">Falar com a equipe comercial →</a>
-          <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-vazado">contato@weloc.com.br</a>
+        <div className="row align-items-center g-5">
+          <div className="col-lg-6 order-lg-2">
+            <p className="sobretitulo text-white-50 mb-2">Para empresas</p>
+            <h1 className="display-xl">Seu espaço <em>cheio</em>, sem planilha</h1>
+            <p className="fs-5 mb-4">Calendário, reservas, sinal e clientes num só lugar, para quadras, salões e salas de Palmas.</p>
+            <div className="d-flex flex-wrap gap-2">
+              <a href="#solicitar" className="btn btn-lima">Falar com a equipe comercial →</a>
+              <a href="mailto:contato@weloc.com.br?subject=WeLoc%20para%20empresas" className="btn btn-vazado text-lowercase">contato@weloc.com.br</a>
+            </div>
+          </div>
+          <div className="col-lg-6 order-lg-1 d-none d-md-block"><MockPainel /></div>
         </div>
       </div></section>
 
