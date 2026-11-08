@@ -346,3 +346,15 @@ small, .corpo-sm, table { font-weight: 400; }
     nav a.active::before { left: -.75rem; } } }
 .btn-recolher { place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: $apagado;
   transition: background .15s, color .15s; &:hover { background: $menta-50; color: $primaria; } &:active { background: $menta-100; } }
+
+// administração: gráfico mensal, atalhos e item selecionado
+.grafico-meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; height: 220px; align-items: end;
+  .coluna { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: .375rem; }
+  .barra { width: 60%; max-width: 48px; background: $primaria; border-radius: 6px 6px 2px 2px; }
+  .coluna:last-child .barra { background: $lima-destaque; }
+  .valor { font-size: .6875rem; color: $apagado; } .rotulo { font-size: .75rem; color: $apagado; font-weight: 600; } }
+.lista-atalhos { list-style: none; padding: 0; margin: 0;
+  a { display: flex; justify-content: space-between; align-items: center; padding: .625rem .75rem; border-radius: 8px; color: $corpo; text-decoration: none;
+    font-size: .875rem; &:hover { background: $menta-50; color: $primaria-escura; } }
+  strong { color: $tinta; font-variant-numeric: tabular-nums; } }
+.lista-painel li.selecionado { background: $menta-50; }

@@ -4,6 +4,7 @@ import { api, useApi } from '../../api.js';
 import { Alerta, Campo, dadosDe, useEnvio } from '../../componentes/Formulario.jsx';
 import { Seletor } from '../../componentes/Seletor.jsx';
 import { dataCurta } from '../../formatos.js';
+import { DocumentosEmpresa } from '../../componentes/Documentos.jsx';
 
 const PERFIS = [{ valor: 'atendente', rotulo: 'Atendente' }, { valor: 'gestor', rotulo: 'Gestor' }];
 
@@ -128,6 +129,7 @@ export function Empresa() {
         {salvo && <p role="status" className="text-success small">Dados salvos.</p>}
         <button className="btn btn-primary" disabled={enviando}>Salvar</button>
       </form>
+      <DocumentosEmpresa />
       <EncerrarConta nome={dados.nome_fantasia} />
     </>
   );
