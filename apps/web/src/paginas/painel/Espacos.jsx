@@ -11,8 +11,8 @@ export default function Espacos() {
   const { dados, erro } = useApi('/espacos', { limite: 50 });
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1 className="h3 m-0">Espaços</h1>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <span className="apagado small">{dados ? `${dados.length} espaço(s)` : ''}</span>
         {usuario.perfil === 'gestor' && <Link to="/painel/espacos/novo" className="btn btn-primary">Novo espaço</Link>}
       </div>
       {erro && <div role="alert" className="alert alert-danger">{erro}</div>}
