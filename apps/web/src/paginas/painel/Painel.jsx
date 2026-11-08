@@ -12,9 +12,9 @@ export function Painel() {
   const gestor = usuario.perfil === 'gestor';
   const menu = [
     { grupo: 'Operação', itens: [['/painel', 'Visão geral', 'painel', true], ['/painel/reservas', 'Reservas', 'agenda'], ['/painel/espacos', 'Espaços', 'espaco']] },
-    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Assinatura e faturas', 'fatura']] }] : []),
+    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Faturas', 'fatura'], ['/painel/planos', 'Planos', 'plano']] }] : []),
   ];
-  return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" upgrade={gestor ? '/painel/faturas#planos' : undefined} />;
+  return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" upgrade={gestor ? '/painel/planos' : undefined} />;
 }
 
 const VALIDAS = ['pre_reserva', 'aguardando_aprovacao', 'confirmada', 'em_uso', 'concluida', 'nao_compareceu'];

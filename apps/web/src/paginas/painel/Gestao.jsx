@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSessao } from '../../sessao.jsx';
 import { api, useApi } from '../../api.js';
 import { Alerta, Campo, dadosDe, useEnvio } from '../../componentes/Formulario.jsx';
 import { Seletor } from '../../componentes/Seletor.jsx';
@@ -59,6 +60,46 @@ export function Equipe() {
   );
 }
 
+/** Encerrar a conta: exige senha e o nome da empresa digitado; a API recusa se houver reserva futura ativa. */
+function EncerrarConta({ nome }) {
+  const { sair } = useSessao();
+  const [aberto, setAberto] = useState(false);
+  const { enviando, erro, campos, enviar } = useEnvio();
+  async function encerrar(ev) {
+    ev.preventDefault();
+    if (await enviar(() => api('/empresa', { metodo: 'DELETE', corpo: dadosDe(ev.target) }))) sair();
+  }
+  return (
+    <section className="painel-cartao zona-perigo mt-3" style={{ maxWidth: 760 }}>
+      {!aberto ? (
+        <div className="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+          <div><h2 className="h6 m-0">Encerrar a conta da empresa</h2><p className="small apagado m-0">Apaga a assinatura e todas as cobranças, tira os espaços da vitrine e exclui o acesso da equipe.</p></div>
+          <button type="button" className="btn-sair" onClick={() => setAberto(true)}>Encerrar conta</button>
+        </div>
+      ) : (
+        <form onSubmit={encerrar} noValidate>
+          <h2 className="h6">Encerrar a conta de {nome}</h2>
+          <ul className="small mb-3">
+            <li>A assinatura e as cobranças são apagadas; nada mais será cobrado.</li>
+            <li>Os espaços saem da vitrine e as contas da equipe são excluídas.</li>
+            <li>Reservas futuras precisam ser concluídas ou canceladas antes.</li>
+            <li>Não dá para desfazer.</li>
+          </ul>
+          <div className="row g-2">
+            <div className="col-md-6"><Campo rotulo={`Digite "${nome}" para confirmar`} nome="confirmacao" autoComplete="off" erros={campos} /></div>
+            <div className="col-md-6"><Campo rotulo="Sua senha" nome="senha" type="password" autoComplete="current-password" erros={campos} /></div>
+          </div>
+          <Alerta>{erro}</Alerta>
+          <div className="d-flex gap-2">
+            <button className="btn btn-perigo" disabled={enviando}>Encerrar definitivamente</button>
+            <button type="button" className="btn btn-contorno" onClick={() => setAberto(false)}>Voltar</button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
 /** Dados cadastrais da empresa (o CNPJ não muda). */
 export function Empresa() {
   const { dados, recarregar } = useApi('/empresa');
@@ -87,6 +128,7 @@ export function Empresa() {
         {salvo && <p role="status" className="text-success small">Dados salvos.</p>}
         <button className="btn btn-primary" disabled={enviando}>Salvar</button>
       </form>
+      <EncerrarConta nome={dados.nome_fantasia} />
     </>
   );
 }
