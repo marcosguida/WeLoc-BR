@@ -30,6 +30,7 @@ Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `ad
 | Script | O que faz |
 |---|---|
 | `npm run dev` | API com recarga automática |
+| `npm run dev:local` | API usando o Postgres local do Docker (`weloc-postgres`, porta 5434), para redes que bloqueiam o Supabase |
 | `npm run dev:web` | Site (Vite) em http://localhost:5173 |
 | `npm run build:web` | Gera o site em `apps/web/dist` (na Vercel: projeto com Root Directory `apps/web` e `VITE_API_URL`) |
 | `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
