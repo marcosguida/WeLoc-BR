@@ -52,3 +52,23 @@ enum status_mensagem {
   enviada
   falhou
 }
+
+/// Uso da plataforma para as estatísticas do admin. Sem IP nem texto digitado (LGPD: minimização).
+model evento_uso {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipo         tipo_evento
+  usuario_id   String?     @db.Uuid
+  espaco_id    String?     @db.Uuid
+  regiao       String?
+  categoria_id String?     @db.Uuid
+  criado_em    DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([tipo, criado_em])
+  @@index([espaco_id])
+}
+
+enum tipo_evento {
+  login
+  busca
+  visita_espaco
+}

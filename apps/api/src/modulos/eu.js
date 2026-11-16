@@ -6,6 +6,7 @@ import { ErroApi, conflito } from '../lib/erros.js';
 import { dateParaDia } from '../lib/datas.js';
 import { criarRotas } from '../lib/rota.js';
 import { nome, telefone } from '../lib/campos.js';
+import { TIPOS } from './notificacoes.js';
 
 const s = {
   atualizar: z
@@ -17,6 +18,10 @@ const s = {
         .strictObject({
           lembretes_email: z.boolean().optional(),
           novidades_email: z.boolean().optional(),
+          avisos: z
+            .partialRecord(z.enum(TIPOS), z.strictObject({ sistema: z.boolean() }))
+            .optional()
+            .meta({ description: 'RF17: por tipo de evento, se o aviso aparece no sino' }),
         })
         .optional(),
     })
@@ -45,11 +50,25 @@ export async function atualizar(usuarioId, { preferencias, whatsapp_optin, ...da
     where: { id: usuarioId },
     data: {
       ...dados,
-      ...(preferencias && { preferencias: { ...atual.preferencias, ...preferencias } }),
+      // avisos é mesclado por tipo: mudar um evento não apaga a escolha dos outros
+      ...(preferencias && { preferencias: { ...atual.preferencias, ...preferencias, ...(preferencias.avisos && { avisos: { ...atual.preferencias.avisos, ...preferencias.avisos } }) } }),
       // whatsapp_optin_em guarda a data da última decisão (consentimento ou revogação)
       ...(whatsapp_optin !== undefined && whatsapp_optin !== atual.whatsapp_optin && { whatsapp_optin, whatsapp_optin_em: new Date() }),
     },
     select: { id: true, nome: true, telefone: true, whatsapp_optin: true, whatsapp_optin_em: true, preferencias: true },
+  });
+}
+
+/** Apaga os dados pessoais do usuário e o vínculo com empresa; o id continua nas reservas e lançamentos. */
+export async function anonimizar(tx, id) {
+  await tx.membro_empresa.deleteMany({ where: { usuario_id: id } });
+  await tx.token.deleteMany({ where: { usuario_id: id } });
+  await tx.usuario.update({
+    where: { id },
+    data: {
+      nome: 'Usuário excluído', cpf: null, email: `excluido-${id}@anonimo.invalid`, telefone: null, data_nascimento: null,
+      senha_hash: randomBytes(32).toString('hex'), whatsapp_optin: false, preferencias: {}, excluido_em: new Date(),
+    },
   });
 }
 
@@ -67,22 +86,7 @@ export async function excluir(usuarioLogado, { senha }) {
       const gestores = await tx.membro_empresa.count({ where: { empresa_id: usuarioLogado.empresaId, perfil: 'gestor' } });
       if (gestores <= 1) throw conflito('unico_gestor', 'Você é o único gestor da empresa. Promova outro membro antes de excluir a conta.');
     }
-    await tx.membro_empresa.deleteMany({ where: { usuario_id: usuarioLogado.id } });
-    await tx.token.deleteMany({ where: { usuario_id: usuarioLogado.id } });
-    await tx.usuario.update({
-      where: { id: usuarioLogado.id },
-      data: {
-        nome: 'Usuário excluído',
-        cpf: null,
-        email: `excluido-${usuarioLogado.id}@anonimo.invalid`,
-        telefone: null,
-        data_nascimento: null,
-        senha_hash: randomBytes(32).toString('hex'),
-        whatsapp_optin: false,
-        preferencias: {},
-        excluido_em: new Date(),
-      },
-    });
+    await anonimizar(tx, usuarioLogado.id);
   });
 }
 

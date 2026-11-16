@@ -51,6 +51,8 @@ describe('vitrine pública (RN09)', () => {
     const e = await empresa({ status: 'pendente' });
     const espaco = await espacoPublicavel(e.id, { regiao: 'Vitrine Teste' });
     const admin = await usuario('admin', { cpf: null });
+    const lista = await api().get('/api/v1/admin/planos').set(bearer(admin.token));
+    expect(lista.body.data.map((x) => x.id)).toContain(p.id);
     const res = await api().patch(`/api/v1/admin/empresas/${e.id}`).set(bearer(admin.token)).send({ status: 'aprovada', plano_id: p.id });
     expect(res.status).toBe(200);
     expect(res.body.data.assinatura.status).toBe('em_teste');

@@ -20,7 +20,7 @@ export const dadosEmpresa = {
 
 const campos = {
   id: true, cnpj: true, razao_social: true, nome_fantasia: true, email: true, whatsapp: true,
-  endereco: true, cep: true, status: true, aprovada_em: true,
+  endereco: true, cep: true, status: true, aprovada_em: true, fidelidade_percentual: true, fidelidade_minimo: true,
 };
 
 export const obter = (empresaId) =>
@@ -54,7 +54,11 @@ export async function travarEmpresaComPlano(tx, empresaId) {
 
 const s = {
   atualizar: z
-    .strictObject(Object.fromEntries(Object.entries(dadosEmpresa).map(([k, v]) => [k, v.optional()])))
+    .strictObject({
+      ...Object.fromEntries(Object.entries(dadosEmpresa).map(([k, v]) => [k, v.optional()])),
+      fidelidade_percentual: z.number().int().min(0).max(30).optional().meta({ description: 'Cliente Fiel: desconto em %, 0 desliga' }),
+      fidelidade_minimo: z.number().int().min(1).max(20).optional().meta({ description: 'reservas concluídas para ganhar o desconto' }),
+    })
     .refine((o) => Object.keys(o).length > 0, 'Informe ao menos um campo'),
 };
 

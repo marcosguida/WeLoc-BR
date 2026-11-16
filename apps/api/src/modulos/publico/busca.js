@@ -8,13 +8,24 @@ import { criarRotas } from '../../lib/rota.js';
 import { hora } from '../../lib/campos.js';
 import { ocupados } from '../reservas/ocupacao.js';
 import { publicavel } from './publicavel.js';
+import { registrar } from '../admin/comportamento.js';
 
 export const categorias = () =>
   prisma.categoria.findMany({ where: { ativo: true }, select: { id: true, nome: true, icone: true }, orderBy: { nome: 'asc' } });
 
-export async function listar({ categoria_id, regiao, capacidade, preco_max, comodidades, data, inicio, fim, ...pag }) {
+/** Empresas com ao menos um espaço na vitrine: a faixa "quem já usa" mostra só clientes reais. */
+export const parceiros = () =>
+  prisma.empresa.findMany({
+    where: { espacos: { some: publicavel() } },
+    select: { id: true, nome_fantasia: true, _count: { select: { espacos: { where: publicavel() } } } },
+    orderBy: { nome_fantasia: 'asc' },
+    take: 24,
+  }).then((l) => l.map(({ _count, ...e }) => ({ ...e, espacos: _count.espacos })));
+
+export async function listar({ q, categoria_id, regiao, capacidade, preco_max, comodidades, data, inicio, fim, ...pag }) {
   const where = {
     ...publicavel(),
+    ...(q && { OR: [{ nome: { contains: q, mode: 'insensitive' } }, { regiao: { contains: q, mode: 'insensitive' } }] }),
     ...(categoria_id && { categoria_id }),
     ...(regiao && { regiao: { equals: regiao, mode: 'insensitive' } }),
     ...(capacidade && { capacidade: { gte: capacidade } }),
@@ -55,6 +66,7 @@ export async function listar({ categoria_id, regiao, capacidade, preco_max, como
 const s = {
   listar: z
     .strictObject({
+      q: z.string().trim().min(2).max(60).optional().meta({ description: 'trecho do nome ou da região' }),
       categoria_id: z.uuid().optional(),
       regiao: z.string().trim().min(2).max(60).optional(),
       capacidade: z.coerce.number().int().min(1).optional().meta({ description: 'número de pessoas' }),
@@ -80,6 +92,12 @@ const r = criarRotas('/publico', 'Vitrine pública');
 
 r.get('/categorias', { resumo: 'Categorias de espaço' }, async () => ({ data: await categorias() }));
 
-r.get('/espacos', { resumo: 'Busca na vitrine (com data e horário, só espaços livres)', query: s.listar }, (req) => listar(req.consulta));
+r.get('/parceiros', { resumo: 'Empresas com espaços publicados na vitrine' }, async () => ({ data: await parceiros() }));
+
+r.get('/espacos', { resumo: 'Busca na vitrine (com data e horário, só espaços livres)', query: s.listar }, async (req) => {
+  // só a página 1 conta como busca: paginar o mesmo resultado não é demanda nova
+  if (req.consulta.pagina === 1) await registrar({ tipo: 'busca', regiao: req.consulta.regiao, categoria_id: req.consulta.categoria_id });
+  return listar(req.consulta);
+});
 
 export default r;
