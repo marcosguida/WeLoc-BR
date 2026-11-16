@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { api } from '../api.js';
+import { api, useApi } from '../api.js';
 import { SeloStatus } from '../componentes/SeloStatus.jsx';
 import { dataCurta, dinheiro, hora } from '../formatos.js';
 
@@ -12,11 +12,20 @@ export default function MinhasReservas() {
   const status = params.get('status') ?? '';
   const [lista, setLista] = useState(null);
   const [erro, setErro] = useState(null);
+  const fiel = useApi('/eu/fidelidade').dados ?? [];
   useEffect(() => { setLista(null); api('/eu/reservas', { consulta: { status, limite: 50 } }).then((r) => setLista(r.data)).catch((e) => setErro(e.message)); }, [status]);
 
   return (
     <div className="container py-4">
       <h1 className="h2 mb-3">Minhas reservas</h1>
+      {fiel.length > 0 && (
+        <section className="painel-dica mb-4" aria-label="Cliente Fiel">
+          <strong>Cliente Fiel</strong>
+          <ul className="list-unstyled m-0 small">
+            {fiel.map((p) => <li key={p.id}>{p.nome_fantasia}: {p.ativo ? <strong>{p.percentual}% de desconto ativo</strong> : `${p.concluidas} de ${p.minimo} reservas concluídas, faltam ${p.faltam} para ${p.percentual}% de desconto`}</li>)}
+          </ul>
+        </section>
+      )}
       <div className="abas-dias mb-4" role="group" aria-label="Filtrar por situação">
         {Object.entries(FILTROS).map(([v, t]) => <button key={v} type="button" aria-pressed={status === v} onClick={() => setParams(v ? { status: v } : {})}>{t}</button>)}
       </div>

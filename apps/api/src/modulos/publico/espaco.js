@@ -5,6 +5,7 @@ import { urlPublica } from '../../lib/storage.js';
 import { criarRotas } from '../../lib/rota.js';
 import { params } from '../../lib/campos.js';
 import { publicavel } from './publicavel.js';
+import { registrar } from '../admin/comportamento.js';
 
 export async function obter(id) {
   const e = await prisma.espaco.findFirst({
@@ -14,7 +15,7 @@ export async function obter(id) {
       comodidades: true, regras: true, exige_aprovacao: true, duracao_minima: true, antecedencia_min: true, antecedencia_max: true,
       sinal_percentual: true, taxa_limpeza_centavos: true,
       categoria: { select: { nome: true } },
-      empresa: { select: { nome_fantasia: true, whatsapp: true } },
+      empresa: { select: { nome_fantasia: true, whatsapp: true, fidelidade_percentual: true, fidelidade_minimo: true } },
       politica: { select: { nome: true, faixas: true, sinal_reembolsavel: true } },
       fotos: { select: { caminho: true }, orderBy: { ordem: 'asc' } },
       horarios: { select: { dia_semana: true, abre: true, fecha: true }, orderBy: [{ dia_semana: 'asc' }, { abre: 'asc' }] },
@@ -36,6 +37,10 @@ export async function obter(id) {
 
 const r = criarRotas('/publico', 'Vitrine pública');
 
-r.get('/espacos/:id', { resumo: 'Página pública do espaço', params }, async (req) => ({ data: await obter(req.parametros.id) }));
+r.get('/espacos/:id', { resumo: 'Página pública do espaço', params }, async (req) => {
+  const data = await obter(req.parametros.id);
+  await registrar({ tipo: 'visita_espaco', espaco_id: data.id });
+  return { data };
+});
 
 export default r;

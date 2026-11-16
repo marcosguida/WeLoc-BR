@@ -62,6 +62,7 @@ export default function Espaco() {
           </div>
 
           {e.descricao && <p className="fs-6">{e.descricao}</p>}
+          {e.empresa.fidelidade_percentual > 0 && <div className="painel-dica mb-3"><strong>Cliente Fiel: {e.empresa.fidelidade_percentual}% de desconto</strong> em todos os espaços de {e.empresa.nome_fantasia} a partir da sua {e.empresa.fidelidade_minimo + 1}ª reserva (depois de {e.empresa.fidelidade_minimo} concluída{e.empresa.fidelidade_minimo > 1 ? 's' : ''}).</div>}
           {e.exige_aprovacao && <div className="painel-dica mb-3"><strong>Esta reserva precisa de aprovação</strong> da empresa, em até 24 h.</div>}
 
           {e.comodidades.length > 0 && <details className="linha-acordeao" open><summary>Comodidades</summary>

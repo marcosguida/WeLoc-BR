@@ -127,3 +127,24 @@ EAP 1.3.1 a 1.3.4 e as telas de 1.5.1 e 1.8.1. O pagamento (#11) fica para depoi
 | Tabela `documento_empresa` e bucket privado `documentos` | O gestor envia cartão CNPJ, contrato social e outros; o admin abre por link assinado de 5 min e aprova ou recusa com motivo. O bucket precisa ser criado no Supabase como **privado**. |
 | Admin vê CPF mascarado | Minimização (LGPD): a lista e a ficha de pessoas físicas mostram só os dígitos do meio. |
 | Financeiro gera as faturas devidas ao abrir | Sem job agendado, o resumo do admin gera as faturas de todas as assinaturas em andamento antes de somar. Com muitas empresas, vira um job diário. |
+
+## Sprint 4: recibos, relatórios, operação, comportamento e Cliente Fiel
+
+### Entregue
+- **Recibo de reserva em PDF**: `/minhas-reservas/:codigo/recibo` (cliente) e `/painel/reservas/:id/recibo` (empresa), com empresa, cliente, desconto, pagamentos e saldo. `GET /reservas/:id` dá o detalhe no painel. Fatura, comprovante e recibo usam o mesmo `componentes/Documento.jsx`.
+- **Operação** (`GET /reservas/operacao`, tela `/painel/operacao`): cada reserva aparece na etapa da próxima ação (aprovar, receber pagamento, check-in, em uso, sem check-in, próximos 7 dias). Nova ação `confirmar_pagamento` em `PATCH /reservas/:id`: a pré-reserva vira confirmada e o pagamento integral "no local" é registrado na mesma transação.
+- **Relatórios da empresa** (`GET /relatorios?de=&ate=`, só gestor, até 366 dias): receita, comissão estimada, líquido, ticket médio, ocupação, cancelamento, faltas, receita por mês, funil (visitas → pedidos → confirmadas → concluídas), origem das reservas, clientes novos e recorrentes, mapa de calor dia × hora e mercado por região (buscas, espaços, reservas e a fatia da empresa). Botão "Baixar PDF" pela impressão do navegador.
+- **Comportamento** (`GET /admin/comportamento?dias=`, tela `/admin/comportamento`): usuários ativos, buscas, visitas, reservas e cadastros por dia, funil da busca à reserva, horários de uso, regiões procuradas × reservadas e mapa dos espaços com o tamanho do ponto pelas visitas.
+- **Cliente Fiel**: a empresa define um desconto (0 a 30%) a partir de N reservas concluídas (Empresa > Programa Cliente Fiel). O desconto é aplicado no servidor em toda reserva nova, o selo aparece na página do espaço e o cliente acompanha o progresso em Minhas reservas (`GET /eu/fidelidade`).
+- Migração `relatorios_fidelidade`: `empresa.fidelidade_percentual`/`fidelidade_minimo`, `reserva.desconto_centavos` e a tabela `evento_uso` (com RLS).
+
+### Decisões e desvios da especificação
+| Decisão | Motivo |
+|---|---|
+| PDF pela impressão do navegador | Mantém a decisão da Sprint 2: a API devolve os dados, o front monta o documento. Sem gerador de PDF no servidor. |
+| Tabela `evento_uso` (login, busca, visita a espaço) | O comportamento do usuário não sai das tabelas existentes. Sem IP nem texto digitado (minimização, LGPD); a busca guarda só região e categoria. Falha ao gravar só vai para o log. |
+| Relatório calculado em JS (`resumir`) sobre as reservas do período | Função pura, testada sem banco. Se o volume crescer, as somas vão para o SQL. |
+| Comissão estimada só sobre reservas da vitrine | Reserva de balcão não passa pela plataforma. Os lançamentos reais entram com o gateway (#11). |
+| Ticket médio da região só com 3 ou mais empresas | Com menos, o número revelaria o faturamento do concorrente. |
+| `confirmar_pagamento` como ação do painel | Sem gateway, a pré-reserva só expirava; a empresa agora confirma o Pix ou o dinheiro recebido. |
+| Desconto do Cliente Fiel sai do total, e o sinal é calculado depois | O sinal continua sendo o percentual do valor que o cliente paga de fato. |

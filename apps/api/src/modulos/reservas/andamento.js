@@ -19,6 +19,13 @@ const ACOES = {
     muda: Prisma.sql`status = 'pre_reserva', expira_em = now() + make_interval(mins => ${PRE_RESERVA_MIN}::int)`,
     erro: 'Só reserva aguardando aprovação, dentro do prazo, pode ser aprovada',
   },
+  // pagamento recebido pela empresa (Pix ou no local) enquanto o gateway não chega: confirma a pré-reserva (RN04)
+  confirmar_pagamento: {
+    onde: Prisma.sql`status = 'pre_reserva' AND expira_em > now()`,
+    muda: Prisma.sql`status = 'confirmada', expira_em = NULL`,
+    erro: 'Só pré-reserva dentro do prazo pode ter o pagamento confirmado',
+    pagamento: true,
+  },
   recusar: { onde: PENDENTE, muda: Prisma.sql`status = 'cancelada', expira_em = NULL`, erro: 'Só reserva aguardando aprovação, dentro do prazo, pode ser recusada' },
   checkin: {
     onde: Prisma.sql`status = 'confirmada' AND (lower(periodo) AT TIME ZONE ${FUSO})::date = (now() AT TIME ZONE ${FUSO})::date`,
@@ -37,6 +44,7 @@ const ACOES = {
 const AVISOS = {
   aprovar: { tipo: 'reserva_aprovada', titulo: 'Reserva aprovada', texto: `aprovada. Pague em até ${PRE_RESERVA_MIN} min para confirmar` },
   recusar: { tipo: 'reserva_cancelada', titulo: 'Reserva recusada', texto: 'recusada pela empresa' },
+  confirmar_pagamento: { tipo: 'reserva_aprovada', titulo: 'Reserva confirmada', texto: 'pagamento recebido. Sua reserva está confirmada' },
 };
 
 const s = {
@@ -47,11 +55,17 @@ const s = {
 export async function executar(usuario, id, acao) {
   const atual = await prisma.reserva.findFirst({ where: { id, espaco: filtroEspacos(usuario) }, select: { cliente_id: true, espaco: { select: { nome: true } } } });
   if (!atual) throw naoEncontrado('Reserva');
-  const { onde, muda, erro } = ACOES[acao];
-  const [reserva] = await prisma.$queryRaw`
-    UPDATE reserva r SET ${muda}, atualizado_em = now() WHERE r.id = ${id}::uuid AND ${onde}
-    RETURNING ${COLUNAS}, r.checkin_em`;
-  if (!reserva) throw conflito('transicao_invalida', erro);
+  const { onde, muda, erro, pagamento } = ACOES[acao];
+  const reserva = await prisma.$transaction(async (tx) => {
+    const [linha] = await tx.$queryRaw`
+      UPDATE reserva r SET ${muda}, atualizado_em = now() WHERE r.id = ${id}::uuid AND ${onde}
+      RETURNING ${COLUNAS}, r.checkin_em`;
+    if (!linha) throw conflito('transicao_invalida', erro);
+    if (pagamento) {
+      await tx.pagamento.create({ data: { reserva_id: id, tipo: 'integral', metodo: 'local', status: 'aprovado', valor_centavos: linha.valor_total_centavos, pago_em: new Date() } });
+    }
+    return linha;
+  });
   if (AVISOS[acao]) {
     const { texto, ...aviso } = AVISOS[acao];
     await notificar({ id: atual.cliente_id }, {
@@ -63,7 +77,7 @@ export async function executar(usuario, id, acao) {
 
 const r = criarRotas('/reservas', 'Reservas');
 
-r.patch('/:id', { resumo: 'Aprova, recusa, registra check-in, conclusão ou não comparecimento', params, corpo: s.acao, perfis: ['gestor', 'atendente'] }, async (req) => ({
+r.patch('/:id', { resumo: 'Aprova, recusa, confirma o pagamento, registra check-in, conclusão ou não comparecimento', params, corpo: s.acao, perfis: ['gestor', 'atendente'] }, async (req) => ({
   data: await executar(req.usuario, req.parametros.id, req.corpo.acao),
 }));
 

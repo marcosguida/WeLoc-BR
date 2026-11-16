@@ -11,8 +11,8 @@ export function Painel() {
   const { usuario } = useSessao();
   const gestor = usuario.perfil === 'gestor';
   const menu = [
-    { grupo: 'Operação', itens: [['/painel', 'Visão geral', 'painel', true], ['/painel/reservas', 'Reservas', 'agenda'], ['/painel/espacos', 'Espaços', 'espaco']] },
-    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Faturas', 'fatura'], ['/painel/planos', 'Planos', 'plano']] }] : []),
+    { grupo: 'Operação', itens: [['/painel', 'Visão geral', 'painel', true], ['/painel/operacao', 'Operação', 'documento'], ['/painel/reservas', 'Reservas', 'agenda'], ['/painel/espacos', 'Espaços', 'espaco']] },
+    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/relatorios', 'Relatórios', 'financeiro'], ['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Faturas', 'fatura'], ['/painel/planos', 'Planos', 'plano']] }] : []),
   ];
   return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" upgrade={gestor ? '/painel/planos' : undefined} />;
 }

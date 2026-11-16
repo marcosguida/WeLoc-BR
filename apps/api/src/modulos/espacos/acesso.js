@@ -1,3 +1,4 @@
+import { Prisma } from '../../lib/prisma.js';
 import { naoEncontrado } from '../../lib/erros.js';
 
 /** Espaços que o usuário do painel enxerga. Atendente com lista vazia opera todos. */
@@ -5,6 +6,12 @@ export const filtroEspacos = (usuario) => ({
   empresa_id: usuario.empresaId,
   ...(usuario.perfil === 'atendente' && usuario.espacosPermitidos.length && { id: { in: usuario.espacosPermitidos } }),
 });
+
+/** Mesmo recorte de filtroEspacos, em SQL (alias e). */
+export const espacosDoPainel = (u) =>
+  u.perfil === 'atendente' && u.espacosPermitidos.length
+    ? Prisma.sql`e.empresa_id = ${u.empresaId}::uuid AND e.id = ANY(${u.espacosPermitidos}::uuid[])`
+    : Prisma.sql`e.empresa_id = ${u.empresaId}::uuid`;
 
 /** 404 também para espaço de outra empresa: não revelamos que ele existe. */
 export async function exigirEspaco(db, usuario, id) {

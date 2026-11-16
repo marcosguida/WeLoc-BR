@@ -36,7 +36,7 @@ Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `ad
 | `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | `prisma migrate dev` no banco de desenvolvimento |
-| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 2 empresas, 4 espaços, 2 clientes) |
+| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 2 empresas, 4 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
 
 O `.env` e as variáveis da Vercel só guardam segredos; nada disso vai para o Git.
 

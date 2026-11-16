@@ -6,6 +6,7 @@ import { hora } from '../../lib/campos.js';
 import { livres } from '../publico/horarios.js';
 import { ocupacao } from './ocupacao.js';
 import { aplicarRegras } from './regras.js';
+import { percentualFiel } from '../fidelidade.js';
 
 export const PRE_RESERVA_MIN = 30; // RN02
 
@@ -39,7 +40,7 @@ export const pedido = (extra) =>
  * opcoes: { status, expiraEm, origem, pagoNoLocal, recorrenciaId } — pagoNoLocal registra o pagamento integral recebido pela empresa (RN04).
  */
 export async function gravar(espaco, clienteId, d, { status, expiraEm = null, origem = 'vitrine', pagoNoLocal = false, recorrenciaId = null }) {
-  const { inicio, termino, total, sinal } = aplicarRegras(espaco, d);
+  const { inicio, termino, total, sinal, desconto } = aplicarRegras(espaco, d, await percentualFiel(espaco.empresa, clienteId));
   const fimBloqueio = new Date(termino.getTime() + espaco.intervalo_preparo * 60e3);
   const politica = espaco.politica ? JSON.stringify(espaco.politica) : null;
 
@@ -53,13 +54,13 @@ export async function gravar(espaco, clienteId, d, { status, expiraEm = null, or
       if ((await ocupacao(tx, espaco.id, espaco.intervalo_preparo, inicio, termino)).length) throw new ErroApi(409, 'horario_ocupado', MSG_OCUPADO);
       const linhas = await tx.$queryRaw`
         INSERT INTO reserva (codigo, espaco_id, cliente_id, recorrencia_id, periodo, periodo_bloqueio, convidados, status,
-                             valor_total_centavos, valor_sinal_centavos, origem, expira_em, observacoes, politica_cancelamento)
+                             valor_total_centavos, valor_sinal_centavos, desconto_centavos, origem, expira_em, observacoes, politica_cancelamento)
         VALUES (${novoCodigo()}, ${espaco.id}::uuid, ${clienteId}::uuid, ${recorrenciaId}::uuid,
                 tstzrange(${inicio}::timestamptz, ${termino}::timestamptz), tstzrange(${inicio}::timestamptz, ${fimBloqueio}::timestamptz),
-                ${d.convidados}, ${status}::status_reserva, ${total}, ${sinal}, ${origem}::origem_reserva, ${expiraEm}::timestamptz,
+                ${d.convidados}, ${status}::status_reserva, ${total}, ${sinal}, ${desconto}, ${origem}::origem_reserva, ${expiraEm}::timestamptz,
                 ${d.observacoes ?? null}, ${politica}::jsonb)
         RETURNING id, codigo, status, lower(periodo) AS inicio, upper(periodo) AS fim, convidados, origem,
-                  valor_total_centavos, valor_sinal_centavos, expira_em`;
+                  valor_total_centavos, valor_sinal_centavos, desconto_centavos, expira_em`;
       if (pagoNoLocal) {
         await tx.pagamento.create({
           data: { reserva_id: linhas[0].id, tipo: 'integral', metodo: 'local', status: 'aprovado', valor_centavos: total, pago_em: new Date() },

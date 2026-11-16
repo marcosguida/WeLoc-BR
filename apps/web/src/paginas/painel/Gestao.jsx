@@ -101,6 +101,32 @@ function EncerrarConta({ nome }) {
   );
 }
 
+/** Programa Cliente Fiel: desconto automático a partir de N reservas concluídas na empresa. */
+function ClienteFiel({ dados, aoSalvar }) {
+  const { enviando, erro, campos, enviar } = useEnvio();
+  const [salvo, setSalvo] = useState(false);
+  async function salvar(ev) {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const corpo = { fidelidade_percentual: Number(f.get('fidelidade_percentual')), fidelidade_minimo: Number(f.get('fidelidade_minimo')) };
+    setSalvo(false);
+    if (await enviar(() => api('/empresa', { metodo: 'PATCH', corpo }))) { setSalvo(true); aoSalvar(); }
+  }
+  return (
+    <form onSubmit={salvar} noValidate className="painel-cartao mt-3" style={{ maxWidth: 760 }}>
+      <h2 className="h6 m-0">Programa Cliente Fiel</h2>
+      <p className="small apagado">Quem volta ganha desconto automático em todos os seus espaços. O selo aparece na vitrine e o cliente acompanha o progresso. Use 0% para desligar.</p>
+      <div className="row g-2">
+        <div className="col-md-6"><Campo rotulo="Desconto (%)" nome="fidelidade_percentual" type="number" min="0" max="30" defaultValue={dados.fidelidade_percentual} erros={campos} /></div>
+        <div className="col-md-6"><Campo rotulo="A partir de quantas reservas concluídas" nome="fidelidade_minimo" type="number" min="1" max="20" defaultValue={dados.fidelidade_minimo} erros={campos} /></div>
+      </div>
+      <Alerta>{erro}</Alerta>
+      {salvo && <p role="status" className="text-success small">Programa atualizado.</p>}
+      <button className="btn btn-primary" disabled={enviando}>Salvar programa</button>
+    </form>
+  );
+}
+
 /** Dados cadastrais da empresa (o CNPJ não muda). */
 export function Empresa() {
   const { dados, recarregar } = useApi('/empresa');
@@ -129,6 +155,7 @@ export function Empresa() {
         {salvo && <p role="status" className="text-success small">Dados salvos.</p>}
         <button className="btn btn-primary" disabled={enviando}>Salvar</button>
       </form>
+      <ClienteFiel dados={dados} aoSalvar={recarregar} />
       <DocumentosEmpresa />
       <EncerrarConta nome={dados.nome_fantasia} />
     </>

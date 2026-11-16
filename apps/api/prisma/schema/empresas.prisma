@@ -1,20 +1,23 @@
 model empresa {
-  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cnpj                String         @unique @db.VarChar(14)
-  razao_social        String
-  nome_fantasia       String
-  email               String
-  whatsapp            String         @db.VarChar(13)
-  endereco            String
-  cep                 String         @db.VarChar(8)
-  status              status_empresa @default(pendente)
-  gateway_conta_id    String?
-  aprovada_em         DateTime?      @db.Timestamptz(3)
-  status_alterado_por String?        @db.Uuid
-  status_alterado_em  DateTime?      @db.Timestamptz(3)
-  encerrada_em        DateTime?      @db.Timestamptz(3)
-  criado_em           DateTime       @default(now()) @db.Timestamptz(3)
-  atualizado_em       DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cnpj                  String         @unique @db.VarChar(14)
+  razao_social          String
+  nome_fantasia         String
+  email                 String
+  whatsapp              String         @db.VarChar(13)
+  endereco              String
+  cep                   String         @db.VarChar(8)
+  status                status_empresa @default(pendente)
+  gateway_conta_id      String?
+  aprovada_em           DateTime?      @db.Timestamptz(3)
+  status_alterado_por   String?        @db.Uuid
+  status_alterado_em    DateTime?      @db.Timestamptz(3)
+  encerrada_em          DateTime?      @db.Timestamptz(3)
+  /// Cliente Fiel: desconto (0 = desligado) a partir de `fidelidade_minimo` reservas concluídas na empresa
+  fidelidade_percentual Int            @default(0)
+  fidelidade_minimo     Int            @default(3)
+  criado_em             DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
 
   alterado_por usuario?                @relation("empresa_status_alterado_por", fields: [status_alterado_por], references: [id])
   membros      membro_empresa[]
@@ -106,17 +109,17 @@ enum status_assinatura {
 
 /// Mensalidade da assinatura. Gerada sob demanda a cada vencimento; o pagamento pelo gateway entra com a #11.
 model fatura_assinatura {
-  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  assinatura_id       String             @db.Uuid
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assinatura_id       String        @db.Uuid
   plano_nome          String
   valor_centavos      Int
-  vencimento          DateTime           @db.Timestamptz(3)
-  periodo_fim         DateTime           @db.Timestamptz(3)
-  status              status_fatura      @default(aberta)
-  pago_em             DateTime?          @db.Timestamptz(3)
-  gateway_cobranca_id String?            @unique
-  criado_em           DateTime           @default(now()) @db.Timestamptz(3)
-  atualizado_em       DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+  vencimento          DateTime      @db.Timestamptz(3)
+  periodo_fim         DateTime      @db.Timestamptz(3)
+  status              status_fatura @default(aberta)
+  pago_em             DateTime?     @db.Timestamptz(3)
+  gateway_cobranca_id String?       @unique
+  criado_em           DateTime      @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
 
   assinatura assinatura_empresa @relation(fields: [assinatura_id], references: [id], onDelete: Cascade)
 
