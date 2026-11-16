@@ -55,3 +55,56 @@ export function Rosca({ fatias, centro }) {
     </div>
   );
 }
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+export const nomeMes = (aaaaMm) => MESES[Number(aaaaMm.slice(5)) - 1];
+
+/** Colunas verticais: itens [{ rotulo, valor, texto }]; a última fica em destaque. */
+export function Barras({ itens }) {
+  const max = Math.max(1, ...itens.map((i) => i.valor));
+  return (
+    <div className="grafico-meses" style={{ gridTemplateColumns: `repeat(${itens.length}, 1fr)` }} role="img" aria-label={itens.map((i) => `${i.rotulo}: ${i.texto}`).join(', ')}>
+      {itens.map((i) => (
+        <div key={i.rotulo} className="coluna">
+          <span className="valor tabular">{i.valor ? i.texto : ''}</span>
+          <span className="barra" style={{ height: `${Math.max(2, (i.valor / max) * 100)}%` }} />
+          <span className="rotulo">{i.rotulo}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+/** Mapa de calor 7 dias × 24 horas (matriz[dia][hora]), das 6h às 23h. */
+export function MapaCalor({ matriz, rotulo }) {
+  const max = Math.max(1, ...matriz.flat());
+  const horas = Array.from({ length: 18 }, (_, i) => i + 6);
+  return (
+    <div className="mapa-calor" role="img" aria-label={`${rotulo}: ${matriz.map((l, d) => `${SEMANA[d]} pico às ${l.indexOf(Math.max(...l))}h`).join(', ')}`}>
+      <span />
+      {horas.map((h) => <span key={h} className="rotulo">{h % 3 ? '' : `${h}h`}</span>)}
+      {matriz.map((linha, d) => [
+        <span key={d} className="rotulo">{SEMANA[d]}</span>,
+        ...horas.map((h) => <span key={`${d}-${h}`} title={`${SEMANA[d]} ${h}h: ${linha[h]}`} style={{ opacity: linha[h] ? 0.15 + (linha[h] / max) * 0.85 : 0.06 }} className="celula" />),
+      ])}
+    </div>
+  );
+}
+
+/** Funil: etapas [[rotulo, n]], largura proporcional à primeira e taxa em relação à anterior. */
+export function Funil({ etapas }) {
+  const topo = Math.max(1, etapas[0][1]);
+  return (
+    <ol className="funil">
+      {etapas.map(([rotulo, n], i) => (
+        <li key={rotulo}>
+          <span className="faixa" style={{ width: `${Math.max(4, (n / topo) * 100)}%` }} />
+          <span>{rotulo}</span><strong className="tabular">{n}</strong>
+          {i > 0 && <small className="apagado tabular">{etapas[i - 1][1] ? `${Math.round((n / etapas[i - 1][1]) * 100)}%` : '–'}</small>}
+        </li>
+      ))}
+    </ol>
+  );
+}

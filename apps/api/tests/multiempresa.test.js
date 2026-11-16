@@ -82,7 +82,7 @@ describe('limite do plano', () => {
     const E = await empresa({ planoNome: 'Essencial', limites: [2, 2] });
     const h = bearer(E.gestor.token);
     await api().post('/api/v1/espacos').set(h).send(novoEspaco('Primeiro'));
-    const respostas = await Promise.all(['X', 'Y', 'Z'].map((n) => api().post('/api/v1/espacos').set(h).send(novoEspaco(n))));
+    const respostas = await Promise.all(['Sala X', 'Sala Y', 'Sala Z'].map((n) => api().post('/api/v1/espacos').set(h).send(novoEspaco(n))));
     expect(respostas.filter((r) => r.status === 201)).toHaveLength(1);
   });
 

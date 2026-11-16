@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Trilha } from '../componentes/Navegacao.jsx';
-import { useLocation, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { api, token, urlApi } from '../api.js';
 import { SeloStatus } from '../componentes/SeloStatus.jsx';
 import { dataCurta, dataHora, dinheiro, hora } from '../formatos.js';
@@ -42,6 +42,7 @@ export default function DetalheReserva() {
         <Linha rotulo="Data">{dataCurta(r.inicio)}</Linha>
         <Linha rotulo="Horário">{hora(r.inicio)}–{hora(r.fim)}</Linha>
         <Linha rotulo="Convidados">{r.convidados}</Linha>
+        {r.desconto_centavos > 0 && <Linha rotulo="Desconto Cliente Fiel">−{dinheiro(r.desconto_centavos)}</Linha>}
         <Linha rotulo="Valor total">{dinheiro(r.valor_total_centavos)}</Linha>
         <Linha rotulo="Sinal">{dinheiro(r.valor_sinal_centavos)}</Linha>
         <Linha rotulo="Saldo no local">{dinheiro(r.saldo_centavos)}</Linha>
@@ -57,7 +58,7 @@ export default function DetalheReserva() {
 
       <div className="d-flex flex-wrap gap-2 d-print-none">
         <button className="btn btn-contorno" onClick={() => baixarIcs(r.codigo)}>Adicionar à agenda (.ics)</button>
-        <button className="btn btn-contorno" onClick={() => window.print()}>Imprimir comprovante</button>
+        <Link className="btn btn-contorno" to={`/minhas-reservas/${r.codigo}/recibo`}>Recibo em PDF</Link>
         {r.espaco.empresa.whatsapp && <a className="btn btn-contorno" href={`https://wa.me/${r.espaco.empresa.whatsapp.length <= 11 ? '55' : ''}${r.espaco.empresa.whatsapp}`} target="_blank" rel="noreferrer">Falar com {r.espaco.empresa.nome_fantasia}</a>}
       </div>
     </div>

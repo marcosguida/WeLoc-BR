@@ -8,6 +8,7 @@ import { criarRotas } from '../../lib/rota.js';
 import { hora } from '../../lib/campos.js';
 import { ocupados } from '../reservas/ocupacao.js';
 import { publicavel } from './publicavel.js';
+import { registrar } from '../admin/comportamento.js';
 
 export const categorias = () =>
   prisma.categoria.findMany({ where: { ativo: true }, select: { id: true, nome: true, icone: true }, orderBy: { nome: 'asc' } });
@@ -93,6 +94,10 @@ r.get('/categorias', { resumo: 'Categorias de espaço' }, async () => ({ data: a
 
 r.get('/parceiros', { resumo: 'Empresas com espaços publicados na vitrine' }, async () => ({ data: await parceiros() }));
 
-r.get('/espacos', { resumo: 'Busca na vitrine (com data e horário, só espaços livres)', query: s.listar }, (req) => listar(req.consulta));
+r.get('/espacos', { resumo: 'Busca na vitrine (com data e horário, só espaços livres)', query: s.listar }, async (req) => {
+  // só a página 1 conta como busca: paginar o mesmo resultado não é demanda nova
+  if (req.consulta.pagina === 1) await registrar({ tipo: 'busca', regiao: req.consulta.regiao, categoria_id: req.consulta.categoria_id });
+  return listar(req.consulta);
+});
 
 export default r;

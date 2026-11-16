@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Prisma, prisma } from '../../lib/prisma.js';
 import { FUSO } from '../../lib/datas.js';
+import { naoEncontrado } from '../../lib/erros.js';
 import { meta, paginacao } from '../../lib/paginacao.js';
 import { status_reserva } from '../../generated/prisma/enums.ts';
 
@@ -9,7 +10,7 @@ export const STATUS = Prisma.sql`(CASE WHEN r.status IN ('pre_reserva', 'aguarda
   THEN 'expirada' ELSE r.status::text END)`;
 
 export const COLUNAS = Prisma.sql`r.id, r.codigo, ${STATUS} AS status, lower(r.periodo) AS inicio, upper(r.periodo) AS fim,
-  r.convidados, r.valor_total_centavos, r.valor_sinal_centavos,
+  r.convidados, r.valor_total_centavos, r.valor_sinal_centavos, r.desconto_centavos,
   r.valor_total_centavos - r.valor_sinal_centavos AS saldo_centavos, r.origem, r.expira_em, r.criado_em`;
 
 const diaLocal = Prisma.sql`(lower(r.periodo) AT TIME ZONE ${FUSO})::date`;
@@ -40,4 +41,34 @@ export async function listar(condicoes, { status, de, ate, pagina, limite }) {
     prisma.$queryRaw`SELECT count(*)::int AS total FROM reserva r JOIN espaco e ON e.id = r.espaco_id WHERE ${onde}`,
   ]);
   return { data: reservas, meta: meta({ pagina, limite }, total) };
+}
+
+/**
+ * RF11: detalhe e dados do recibo da reserva que atende à `condicao` (alias r, espaço e).
+ * Quem chama decide o recorte (cliente dono ou espaços do painel); fora dele responde 404.
+ */
+export async function detalhe(condicao) {
+  const [reserva] = await prisma.$queryRaw`
+    SELECT ${COLUNAS}, r.observacoes, r.politica_cancelamento, r.espaco_id,
+           json_build_object('nome', u.nome, 'email', u.email, 'telefone', u.telefone) AS cliente
+      FROM reserva r JOIN espaco e ON e.id = r.espaco_id JOIN usuario u ON u.id = r.cliente_id
+     WHERE ${condicao}`;
+  if (!reserva) throw naoEncontrado('Reserva');
+  const { espaco_id, ...dados } = reserva;
+  const [espaco, pagamentos] = await Promise.all([
+    prisma.espaco.findUnique({
+      where: { id: espaco_id },
+      select: {
+        id: true, nome: true, endereco: true, regiao: true, latitude: true, longitude: true, regras: true,
+        empresa: { select: { nome_fantasia: true, razao_social: true, cnpj: true, whatsapp: true } },
+      },
+    }),
+    prisma.pagamento.findMany({
+      where: { reserva_id: reserva.id },
+      select: { tipo: true, metodo: true, status: true, valor_centavos: true, vencimento: true, pago_em: true },
+      orderBy: { criado_em: 'asc' },
+    }),
+  ]);
+  // politica_cancelamento é a cópia gravada na criação: vale a da data da reserva (RN06)
+  return { ...dados, espaco, pagamentos };
 }

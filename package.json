@@ -1,9 +1,12 @@
 {
   "name": "weloc-br",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w apps/api",
+    "dev:local": "npm run dev:local -w apps/api",
     "dev:web": "npm run dev -w apps/web",
     "build:web": "npm run build -w apps/web",
     "test": "npm test -w apps/api",

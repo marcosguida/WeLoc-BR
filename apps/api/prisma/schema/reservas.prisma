@@ -11,6 +11,8 @@ model reserva {
   status                status_reserva           @default(pre_reserva)
   valor_total_centavos  Int
   valor_sinal_centavos  Int
+  /// desconto do Cliente Fiel já abatido do valor_total_centavos
+  desconto_centavos     Int                      @default(0)
   origem                origem_reserva           @default(vitrine)
   expira_em             DateTime?                @db.Timestamptz(3)
   checkin_em            DateTime?                @db.Timestamptz(3)

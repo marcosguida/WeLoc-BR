@@ -12,7 +12,8 @@
     "build": "prisma generate && if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy; fi",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "dev:local": "DATABASE_URL=postgresql://postgres:weloc_local@localhost:5434/weloc DIRECT_URL=postgresql://postgres:weloc_local@localhost:5434/weloc node --watch --env-file-if-exists=.env src/app.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

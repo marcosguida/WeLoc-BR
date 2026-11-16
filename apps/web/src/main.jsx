@@ -21,6 +21,10 @@ import { Empresa, Equipe } from './paginas/painel/Gestao.jsx';
 import Faturas from './paginas/painel/Faturas.jsx';
 import Planos from './paginas/painel/Planos.jsx';
 import Comprovante from './paginas/painel/Comprovante.jsx';
+import Operacao from './paginas/painel/Operacao.jsx';
+import Relatorios from './paginas/painel/Relatorios.jsx';
+import ReciboReserva from './paginas/ReciboReserva.jsx';
+import Comportamento from './paginas/admin/Comportamento.jsx';
 import Admin, { AreaAdministracao } from './paginas/admin/Admin.jsx';
 import VisaoAdmin from './paginas/admin/Visao.jsx';
 import FinanceiroAdmin from './paginas/admin/Financeiro.jsx';
@@ -55,6 +59,7 @@ createRoot(document.getElementById('raiz')).render(
             <Route element={<ExigirLogin tipo="cliente" />}>
               <Route path="minhas-reservas" element={<MinhasReservas />} />
               <Route path="minhas-reservas/:codigo" element={<DetalheReserva />} />
+              <Route path="minhas-reservas/:codigo/recibo" element={<ReciboReserva />} />
             </Route>
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
@@ -63,6 +68,9 @@ createRoot(document.getElementById('raiz')).render(
               <Route index element={<VisaoGeral />} />
               <Route path="reservas" element={<Reservas />} />
               <Route path="reservas/:id" element={<Reservas />} />
+              <Route path="reservas/:id/recibo" element={<ReciboReserva />} />
+              <Route path="operacao" element={<Operacao />} />
+              <Route path="relatorios" element={<Relatorios />} />
               <Route path="espacos" element={<Espacos />} />
               <Route path="espacos/:id" element={<EditarEspaco />} />
               <Route path="equipe" element={<Equipe />} />
@@ -77,6 +85,7 @@ createRoot(document.getElementById('raiz')).render(
             <Route path="admin" element={<AreaAdministracao />}>
               <Route index element={<VisaoAdmin />} />
               <Route path="financeiro" element={<FinanceiroAdmin />} />
+              <Route path="comportamento" element={<Comportamento />} />
               <Route path="empresas" element={<Admin />} />
               <Route path="empresas/:id" element={<Admin />} />
               <Route path="clientes" element={<ClientesAdmin />} />
