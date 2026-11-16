@@ -331,7 +331,7 @@ small, .corpo-sm, table { font-weight: 400; }
 // documento imprimível (fatura e comprovante)
 .documento { background: #fff; border-radius: 12px; padding: 2.5rem; max-width: 760px; }
 @media print {
-  .area-lateral, .area-topo, .nao-imprimir, .aviso-cookies, .botao-topo { display: none !important; }
+  .area-lateral, .area-topo, .nao-imprimir, .aviso-cookies, .botao-topo, .barra-nav, .rodape, .barra-inferior { display: none !important; }
   .area-admin, .area-principal { background: #fff; padding: 0; display: block; }
   .documento { padding: 0; max-width: none; }
 }
@@ -361,3 +361,12 @@ small, .corpo-sm, table { font-weight: 400; }
     font-size: .875rem; &:hover { background: $menta-50; color: $primaria-escura; } }
   strong { color: $tinta; font-variant-numeric: tabular-nums; } }
 .lista-painel li.selecionado { background: $menta-50; }
+
+// relatórios: mapa de calor (dia × hora) e funil
+.mapa-calor { display: grid; grid-template-columns: 2.25rem repeat(18, 1fr); gap: 3px; font-size: .6875rem;
+  .rotulo { color: $apagado; align-self: center; } .celula { aspect-ratio: 1; border-radius: 3px; background: $primaria; } }
+.funil { list-style: none; padding: 0; margin: 0;
+  li { position: relative; display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; margin-bottom: .375rem; font-size: .875rem; }
+  .faixa { position: absolute; inset: 0 auto 0 0; background: $menta-100; border-radius: 6px; z-index: 0; }
+  span:not(.faixa), strong, small { position: relative; } strong { margin-left: auto; color: $tinta; } }
+.painel-cartao.etapa { border: 0; &.selecionado { box-shadow: inset 0 0 0 2px $primaria; } }

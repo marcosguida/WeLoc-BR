@@ -23,6 +23,7 @@ export const empresas = [
   {
     cnpj: '10230450000124', razao_social: 'Arena Palmas Esportes Ltda', nome_fantasia: 'Arena Palmas', email: 'contato@arenapalmas.exemplo',
     whatsapp: '5563991110001', endereco: 'Quadra 104 Sul, Av. LO-1, Plano Diretor Sul, Palmas-TO', cep: '77020020', plano: 'Profissional',
+    fidelidade_percentual: 10, fidelidade_minimo: 3,
     gestor: { nome: 'Carlos Menezes', cpf: '11144477735', email: 'gestor@arenapalmas.exemplo', telefone: '5563991110002' },
     espacos: [
       {
@@ -79,3 +80,6 @@ export const clientes = [
   { nome: 'Ana Paula Souza', cpf: '12345678909', data_nascimento: '1995-04-12', email: 'ana@cliente.exemplo', telefone: '5563993330001', whatsapp_optin: true },
   { nome: 'Bruno Lima', cpf: '98765432100', data_nascimento: '1988-09-30', email: 'bruno@cliente.exemplo', telefone: '5563993330002', whatsapp_optin: false },
 ];
+
+// Regiões procuradas na vitrine (peso relativo); Taquari e Aureny não têm espaço: demanda sem oferta no relatório.
+export const regioesBuscadas = [['Plano Diretor Sul', 5], ['Plano Diretor Norte', 4], ['Orla da Graciosa', 3], ['Taquaralto', 2], ['Taquari', 2], ['Aureny', 1]];

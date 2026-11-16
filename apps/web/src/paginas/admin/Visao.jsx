@@ -2,24 +2,7 @@ import { Link } from 'react-router';
 import { useApi } from '../../api.js';
 import { Icone } from '../../componentes/AreaAdmin.jsx';
 import { dinheiro } from '../../formatos.js';
-
-const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
-/** Barras do recebido por mês (últimos 6). */
-function GraficoMeses({ meses }) {
-  const max = Math.max(1, ...meses.map((m) => m.recebido));
-  return (
-    <div className="grafico-meses" role="img" aria-label={meses.map((m) => `${m.mes}: ${dinheiro(m.recebido)}`).join(', ')}>
-      {meses.map((m) => (
-        <div key={m.mes} className="coluna">
-          <span className="valor tabular">{m.recebido ? dinheiro(m.recebido).replace(',00', '') : ''}</span>
-          <span className="barra" style={{ height: `${Math.max(2, (m.recebido / max) * 100)}%` }} />
-          <span className="rotulo">{MES[Number(m.mes.slice(5)) - 1]}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
+import { Barras, nomeMes } from '../../componentes/Graficos.jsx';
 
 /** Visão geral da plataforma: receita, assinaturas, empresas, clientes e documentos a conferir. */
 export default function VisaoAdmin() {
@@ -49,7 +32,7 @@ export default function VisaoAdmin() {
       <div className="row g-3">
         <section className="col-xl-8"><div className="painel-cartao h-100">
           <div className="d-flex justify-content-between mb-3"><h2 className="h6 m-0">Recebido por mês</h2><Link to="/admin/financeiro" className="small">Ver faturas</Link></div>
-          <GraficoMeses meses={fin.meses} />
+          <Barras itens={fin.meses.map((m) => ({ rotulo: nomeMes(m.mes), valor: m.recebido, texto: dinheiro(m.recebido).replace(',00', '') }))} />
         </div></section>
         <section className="col-xl-4"><div className="painel-cartao h-100">
           <h2 className="h6 mb-3">Pede sua atenção</h2>

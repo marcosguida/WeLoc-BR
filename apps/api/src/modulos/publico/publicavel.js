@@ -28,6 +28,7 @@ export async function espacoParaReserva(id) {
       horarios: { select: { dia_semana: true, abre: true, fecha: true } },
       tarifas: { select: { modalidade: true, dia_semana: true, inicio: true, fim: true, valor_centavos: true } },
       politica: { select: { nome: true, faixas: true, sinal_reembolsavel: true } },
+      empresa: { select: { id: true, fidelidade_percentual: true, fidelidade_minimo: true } },
     },
   });
   if (!espaco) throw naoEncontrado('Espaço');

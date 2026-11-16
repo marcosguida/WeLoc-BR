@@ -4,7 +4,7 @@ import { naoEncontrado } from '../../lib/erros.js';
 import { meta, paginacao, pular } from '../../lib/paginacao.js';
 import { criarRotas } from '../../lib/rota.js';
 import { params } from '../../lib/campos.js';
-import { filtroEspacos } from '../espacos/acesso.js';
+import { espacosDoPainel, filtroEspacos } from '../espacos/acesso.js';
 import { STATUS, filtros, listar } from './consulta.js';
 
 // Só o necessário para atender o cliente: nada de CPF nem data de nascimento.
@@ -14,12 +14,6 @@ const s = {
   listar: z.strictObject({ busca: z.string().trim().min(2).max(100).optional().meta({ description: 'nome ou e-mail' }), ...paginacao }),
   ficha: z.strictObject(filtros),
 };
-
-/** Mesmo recorte de filtroEspacos, em SQL (alias e). */
-const espacosDoPainel = (u) =>
-  u.perfil === 'atendente' && u.espacosPermitidos.length
-    ? Prisma.sql`e.empresa_id = ${u.empresaId}::uuid AND e.id = ANY(${u.espacosPermitidos}::uuid[])`
-    : Prisma.sql`e.empresa_id = ${u.empresaId}::uuid`;
 
 export async function listarClientes(usuario, { busca, ...pag }) {
   const daEmpresa = { espaco: filtroEspacos(usuario) };

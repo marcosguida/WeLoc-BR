@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { api, useApi } from '../../api.js';
 import { SeloStatus } from '../../componentes/SeloStatus.jsx';
 import { Calendario, Seletor } from '../../componentes/Seletor.jsx';
@@ -7,6 +8,7 @@ import { dataCurta, dinheiro, hojeLocal, hora, somarDias } from '../../formatos.
 // ações que a API aceita em cada situação (RF13)
 const ACOES = {
   aguardando_aprovacao: [['aprovar', 'Aprovar', 'btn-primary'], ['recusar', 'Recusar', 'btn-perigo']],
+  pre_reserva: [['confirmar_pagamento', 'Recebi o pagamento', 'btn-primary']],
   confirmada: [['checkin', 'Check-in', 'btn-primary'], ['nao_compareceu', 'Não compareceu', 'btn-contorno']],
   em_uso: [['concluir', 'Concluir', 'btn-primary']],
 };
@@ -37,6 +39,7 @@ export function ListaReservas({ dados, aoMudar, vazio = 'Nenhuma reserva no per�
               {(ACOES[r.status] ?? []).map(([acao, rotulo, estilo]) => (
                 <button key={acao} type="button" className={`btn btn-sm ${estilo}`} onClick={() => agir(r.id, acao)}>{rotulo}</button>
               ))}
+              <Link to={`/painel/reservas/${r.id}/recibo`} className="btn btn-sm btn-contorno">Recibo</Link>
             </div>
           </li>
         ))}

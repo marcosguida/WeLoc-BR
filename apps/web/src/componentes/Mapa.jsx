@@ -4,9 +4,9 @@ import { dinheiro } from '../formatos.js';
 
 const PALMAS = [-10.184, -48.334];
 // marcador em círculo: dispensa as imagens padrão do Leaflet, que o Vite não resolve sozinho
-const marcador = (lat, lng) => L.circleMarker([lat, lng], { radius: 9, color: '#006642', fillColor: '#008254', fillOpacity: 0.9, weight: 2 });
+const marcador = (lat, lng, radius = 9) => L.circleMarker([lat, lng], { radius, color: '#006642', fillColor: '#008254', fillOpacity: 0.9, weight: 2 });
 
-/** EAP 1.3.3: mapa interativo (Leaflet + OpenStreetMap) dos espaços com coordenadas. */
+/** EAP 1.3.3: mapa interativo (Leaflet + OpenStreetMap) dos espaços com coordenadas. `raio` e `rotulo` opcionais por espaço. */
 export function Mapa({ espacos }) {
   const div = useRef(null);
   const mapa = useRef(null);
@@ -22,8 +22,8 @@ export function Mapa({ espacos }) {
     for (const e of espacos.filter((x) => x.latitude != null)) {
       const a = document.createElement('a');
       a.href = `/espacos/${e.id}`;
-      a.textContent = `${e.nome} · a partir de ${dinheiro(e.preco_a_partir_centavos)}`;
-      const m = marcador(Number(e.latitude), Number(e.longitude)).addTo(grupo);
+      a.textContent = e.rotulo ?? `${e.nome} · a partir de ${dinheiro(e.preco_a_partir_centavos)}`;
+      const m = marcador(Number(e.latitude), Number(e.longitude), e.raio).addTo(grupo);
       if (e.id) m.bindPopup(a);
     }
     grupo.addTo(mapa.current);
