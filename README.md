@@ -2,7 +2,12 @@
 
 Plataforma SaaS de reserva e gestão de espaços (salões de festas, quadras, coworkings, salas de reunião, auditórios e estúdios) em Palmas-TO. Projeto acadêmico do IFTO (CST em Sistemas para Internet).
 
-Monorepo com npm workspaces. Por enquanto só existe a API em [apps/api](apps/api): Express 5, Prisma 7, PostgreSQL no Supabase e deploy na Vercel.
+Monorepo com npm workspaces:
+
+- [apps/api](apps/api): API em Express 5, Prisma 7 e PostgreSQL no Supabase, com deploy na Vercel.
+- [apps/web](apps/web): site em React 19, Vite, Bootstrap 5 e Sass. Tem a vitrine pública, a área do cliente, o painel da empresa (`/painel`) e a administração geral (`/admin`).
+
+O histórico de decisões está em [Docs/HISTORICO.md](Docs/HISTORICO.md) e o sistema visual em [Docs/DESIGN.md](Docs/DESIGN.md).
 
 ## Setup local (até 10 passos)
 
@@ -11,21 +16,29 @@ Monorepo com npm workspaces. Por enquanto só existe a API em [apps/api](apps/ap
 3. Crie o projeto **weloc-dev** no Supabase, na região South America (São Paulo).
 4. Copie `apps/api/.env.example` para `apps/api/.env` e preencha as variáveis. As URLs estão em Supabase > **Connect** > ORMs > Prisma. A `TESTE_DATABASE_URL` é a `DIRECT_URL` com `/weloc_teste` no lugar de `/postgres`.
 5. Gere o segredo do JWT com `openssl rand -base64 48`.
-6. No Supabase, desligue a Data API em Project Settings > Data API. Crie também o bucket público `espacos` em Storage, com limite de 5 MB e tipos `image/jpeg` e `image/png`.
+6. No Supabase, desligue a Data API em Project Settings > Data API. Crie também dois buckets em Storage: `espacos` (público, 5 MB, `image/jpeg` e `image/png`), com as fotos dos espaços, e `documentos` (**privado**, 10 MB, PDF, JPG e PNG), com os documentos das empresas.
 7. `npm run db:migrate` cria as tabelas, a restrição de exclusão e o RLS.
 8. `npm run db:seed` carrega os dados fictícios de Palmas. Pode rodar quantas vezes quiser.
 9. `npm run dev` sobe a API em http://localhost:3000/api/v1 e a documentação em http://localhost:3000/api/v1/docs.
-10. `npm test` e `npm run lint` validam tudo.
+10. Em outro terminal, `npm run dev:web` sobe o site em http://localhost:5173 (o Vite repassa `/api` para a API local). Suba a API antes: sem ela o site mostra erros `ECONNREFUSED` no terminal.
+11. `npm test` e `npm run lint` validam tudo.
+
+Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `admin@weloc.com.br` (administração), `gestor@arenapalmas.exemplo` e `gestor@celebrar.exemplo` (empresas), `ana@cliente.exemplo` e `bruno@cliente.exemplo` (clientes).
 
 ## Scripts (raiz)
 
 | Script | O que faz |
 |---|---|
 | `npm run dev` | API com recarga automática |
+| `npm run dev:local` | API usando o Postgres local do Docker (`weloc-postgres`, porta 5434), para redes que bloqueiam o Supabase |
+| `npm run dev:web` | Site (Vite) em http://localhost:5173 |
+| `npm run build:web` | Gera o site em `apps/web/dist` (na Vercel: projeto com Root Directory `apps/web` e `VITE_API_URL`) |
 | `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | `prisma migrate dev` no banco de desenvolvimento |
-| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 2 empresas, 4 espaços, 2 clientes) |
+| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 2 empresas, 4 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
+
+O `.env` e as variáveis da Vercel só guardam segredos; nada disso vai para o Git.
 
 ## Variáveis de ambiente
 
@@ -33,7 +46,7 @@ Estão todas documentadas em [apps/api/.env.example](apps/api/.env.example). Seg
 
 ## Deploy (Vercel + Supabase)
 
-- O projeto da Vercel usa **Root Directory `apps/api`**. O front-end será outro projeto no mesmo repositório.
+- A API usa um projeto da Vercel com **Root Directory `apps/api`**. O site é outro projeto, com **Root Directory `apps/web`**, as variáveis `VITE_API_URL` (e `VITE_WHATSAPP_COMERCIAL`, opcional) e o endereço do site em `CORS_ORIGENS` da API.
 - Em Settings → Functions, defina a região **`gru1` (São Paulo)**.
 - O Express é detectado sem configuração a partir de `src/app.js`.
 - O build roda `prisma generate`. Em **produção**, roda também `prisma migrate deploy`, que usa a `DIRECT_URL`. Previews nunca migram.

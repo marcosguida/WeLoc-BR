@@ -7,6 +7,7 @@ import { criarRotas } from '../../lib/rota.js';
 import { aceiteTermos, cpf, email, nome, senha, telefone } from '../../lib/campos.js';
 import { TERMOS_VERSAO, enviarConfirmacao, gerarHash, verificarDisponibilidade } from '../auth/conta.js';
 import { dadosEmpresa } from './empresa.js';
+import { notificar } from '../notificacoes.js';
 
 /** RF01: empresa nasce pendente e quem cadastra vira o gestor principal. */
 export async function cadastrar({ responsavel, aceite_termos: _aceite, ...empresa }) {
@@ -37,6 +38,9 @@ export async function cadastrar({ responsavel, aceite_termos: _aceite, ...empres
   });
 
   await enviarConfirmacao(prisma, usuario);
+  await notificar({ tipo: 'admin' }, {
+    tipo: 'empresa_pendente', titulo: 'Empresa aguardando aprovação', mensagem: `${criada.nome_fantasia} se cadastrou e aguarda aprovação.`, link: `/admin/empresas/${criada.id}`,
+  });
   return { empresa: criada, token: assinar(usuario.id), usuario: { id: usuario.id, nome: usuario.nome, tipo: 'membro', perfil: 'gestor' } };
 }
 

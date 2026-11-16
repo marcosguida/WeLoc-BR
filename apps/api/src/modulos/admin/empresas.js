@@ -1,18 +1,19 @@
 import { z } from 'zod';
-import { paginacao, meta, pular } from '../lib/paginacao.js';
-import { prisma } from '../lib/prisma.js';
-import { invalido, naoEncontrado } from '../lib/erros.js';
-import { enviarEmail } from '../lib/email.js';
-import { criarRotas } from '../lib/rota.js';
-import { params } from '../lib/campos.js';
+import { paginacao, meta, pular } from '../../lib/paginacao.js';
+import { prisma } from '../../lib/prisma.js';
+import { invalido, naoEncontrado } from '../../lib/erros.js';
+import { enviarEmail } from '../../lib/email.js';
+import { criarRotas } from '../../lib/rota.js';
+import { params } from '../../lib/campos.js';
 
 const s = {
   listar: z.strictObject({
-    status: z.enum(['pendente', 'aprovada', 'suspensa']).optional(),
+    status: z.enum(['pendente', 'aprovada', 'suspensa', 'encerrada']).optional(),
     ...paginacao,
   }),
   alterarStatus: z.discriminatedUnion('status', [
     // plano_id é obrigatório na primeira aprovação; numa reativação a assinatura existente é mantida
+    // plano_id: obrigatório na primeira aprovação; depois, troca o plano da assinatura
     z.strictObject({ status: z.literal('aprovada'), plano_id: z.uuid().optional() }),
     z.strictObject({ status: z.literal('suspensa') }),
   ]),
@@ -23,7 +24,12 @@ const DIAS_TESTE = 14;
 const campos = {
   id: true, cnpj: true, razao_social: true, nome_fantasia: true, status: true, aprovada_em: true,
   status_alterado_em: true, criado_em: true,
-  assinatura: { select: { status: true, teste_ate: true, plano: { select: { nome: true } } } },
+  assinatura: {
+    select: {
+      status: true, teste_ate: true, cancela_em: true, plano: { select: { nome: true } },
+      faturas: { where: { status: 'aberta' }, orderBy: { vencimento: 'asc' }, take: 1, select: { id: true, valor_centavos: true, vencimento: true } },
+    },
+  },
 };
 
 export async function listar({ status, ...pag }) {
@@ -38,9 +44,10 @@ export async function listar({ status, ...pag }) {
 export async function alterarStatus(adminId, id, { status, plano_id }) {
   const empresa = await prisma.empresa.findUnique({
     where: { id },
-    select: { id: true, email: true, nome_fantasia: true, aprovada_em: true, assinatura: { select: { id: true } } },
+    select: { id: true, email: true, nome_fantasia: true, status: true, aprovada_em: true, assinatura: { select: { id: true } } },
   });
   if (!empresa) throw naoEncontrado('Empresa');
+  if (empresa.status === 'encerrada') throw invalido('empresa_encerrada', 'A conta desta empresa foi encerrada pelo gestor');
 
   const agora = new Date();
   const registro = { status, status_alterado_por: adminId, status_alterado_em: agora };
@@ -55,14 +62,18 @@ export async function alterarStatus(adminId, id, { status, plano_id }) {
     if (!plano) throw invalido('plano_invalido', 'Plano inexistente ou inativo');
   }
 
+  // com assinatura existente, plano_id troca o plano (pedido de upgrade); as próximas faturas saem com o preço novo
+  if (empresa.assinatura && plano_id && !(await prisma.plano.findFirst({ where: { id: plano_id, ativo: true }, select: { id: true } }))) {
+    throw invalido('plano_invalido', 'Plano inexistente ou inativo');
+  }
   const atualizada = await prisma.empresa.update({
     where: { id },
     data: {
       ...registro,
       aprovada_em: empresa.aprovada_em ?? agora,
-      ...(!empresa.assinatura && {
-        assinatura: { create: { plano_id, status: 'em_teste', teste_ate: new Date(agora.getTime() + DIAS_TESTE * 864e5) } },
-      }),
+      assinatura: !empresa.assinatura
+        ? { create: { plano_id, status: 'em_teste', teste_ate: new Date(agora.getTime() + DIAS_TESTE * 864e5) } }
+        : plano_id ? { update: { plano_id } } : undefined,
     },
     select: campos,
   });
@@ -70,7 +81,17 @@ export async function alterarStatus(adminId, id, { status, plano_id }) {
   return atualizada;
 }
 
+/** Planos ativos, para o admin escolher na primeira aprovação. */
+export const planos = () =>
+  prisma.plano.findMany({
+    where: { ativo: true },
+    select: { id: true, nome: true, preco_mensal_centavos: true, limite_espacos: true, limite_membros: true },
+    orderBy: { preco_mensal_centavos: 'asc' },
+  });
+
 const r = criarRotas('/admin', 'Administração');
+
+r.get('/planos', { resumo: 'Planos ativos (para a aprovação de empresas)', perfis: ['admin'] }, async () => ({ data: await planos() }));
 
 r.get('/empresas', { resumo: 'Lista empresas (filtro por status)', perfis: ['admin'], query: s.listar }, (req) => listar(req.consulta));
 

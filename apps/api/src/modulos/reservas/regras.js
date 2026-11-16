@@ -35,8 +35,11 @@ export function erroAntecedencia({ antecedencia_min, antecedencia_max }, inicio,
   }
 }
 
-/** RN05 e RN03 para o pedido `d`: capacidade, funcionamento, duração e antecedência; devolve período e valores. */
-export function aplicarRegras(espaco, d) {
+/**
+ * RN05 e RN03 para o pedido `d`: capacidade, funcionamento, duração e antecedência; devolve período e valores.
+ * `descontoPercentual` (Cliente Fiel) sai do total, e o sinal é calculado sobre o total já com desconto.
+ */
+export function aplicarRegras(espaco, d, descontoPercentual = 0) {
   if (d.convidados > espaco.capacidade) throw invalido('acima_da_capacidade', `Este espaço comporta até ${espaco.capacidade} pessoas`);
 
   const dia = dayjs.tz(d.data, FUSO).day();
@@ -65,7 +68,9 @@ export function aplicarRegras(espaco, d) {
   const base = precoBase(tarifas, d.modalidade, ini, fim);
   if (base === null) throw invalido('sem_tarifa', 'Não há tarifa para o horário escolhido');
 
-  const total = base + espaco.taxa_limpeza_centavos;
+  const cheio = base + espaco.taxa_limpeza_centavos;
+  const desconto = Math.round((cheio * descontoPercentual) / 100);
+  const total = cheio - desconto;
   const sinal = Math.round((total * espaco.sinal_percentual) / 100);
-  return { inicio, termino, total, sinal };
+  return { inicio, termino, total, sinal, desconto };
 }

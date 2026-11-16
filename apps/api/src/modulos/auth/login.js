@@ -5,6 +5,7 @@ import { assinar } from '../../lib/autenticar.js';
 import { ErroApi } from '../../lib/erros.js';
 import { criarRotas } from '../../lib/rota.js';
 import { email } from '../../lib/campos.js';
+import { registrar } from '../admin/comportamento.js';
 
 const MAX_TENTATIVAS = 5;
 
@@ -41,6 +42,7 @@ export async function entrar({ email, senha }) {
   }
 
   await prisma.usuario.update({ where: { id: usuario.id }, data: { tentativas_login: 0, bloqueado_ate: null } });
+  await registrar({ tipo: 'login', usuario_id: usuario.id });
   return { token: assinar(usuario.id), usuario: { id: usuario.id, nome: usuario.nome, tipo: usuario.tipo } };
 }
 

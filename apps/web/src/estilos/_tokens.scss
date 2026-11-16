@@ -1,0 +1,63 @@
+// Tokens do Docs/DESIGN.md aplicados às variáveis do Bootstrap 5
+$primaria: #008254;
+$primaria-escura: #006642;
+$floresta: #00482f;
+$lima-logo: #8dc63f;
+$lima-destaque: #9ae600;
+$lima-painel: #e8fdac;
+$fundo-suave: #f7f7f7;
+$menta-50: #effcf8;
+$menta-100: #e3faf2;
+$menta-200: #b7ecda;
+$fio: #ebebec;
+$fio-forte: #d8d9da;
+$borda-campo: #7d8085;
+$tinta: #000;
+$corpo: #3d4045;
+$apagado: #64666a;
+$fraco: #b1b3b5;
+$erro: #de2828;
+$erro-forte: #b3261e;
+$erro-fundo: #fdecea;
+$aviso: #8a5a00;
+$aviso-fundo: #fff4d6;
+
+$primary: $primaria;
+$secondary: $fundo-suave;
+$success: $primaria;
+$danger: $erro;
+$body-color: $corpo;
+$headings-color: $tinta;
+$link-color: $primaria;
+$link-hover-color: $primaria-escura;
+
+$font-family-sans-serif: Montserrat, 'Segoe UI', Roboto, Arial, sans-serif;
+$font-weight-base: 300;
+$headings-font-weight: 700;
+$font-size-base: 1rem;
+
+$border-color: $fio;
+$border-radius: 2px;
+$border-radius-sm: 2px;
+$border-radius-lg: 8px;
+$card-border-color: $fio-forte;
+$card-border-radius: 8px;
+$box-shadow: 0 4px 16px rgba(100, 102, 106, .05), 0 16px 40px rgba(100, 102, 104, .05);
+
+$input-border-color: $borda-campo;
+$input-focus-border-color: $primaria;
+$input-focus-box-shadow: 0 0 0 1px $primaria;
+$input-color: $tinta;
+$input-padding-y: .625rem;
+$form-label-font-weight: 700;
+$form-label-font-size: .75rem;
+
+$btn-font-weight: 700;
+$btn-padding-y: 1rem;
+$btn-padding-x: 1rem;
+$btn-font-size: .875rem;
+$btn-box-shadow: none;
+$btn-focus-box-shadow: none;
+$focus-ring-width: 0;
+
+$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px, xxl: 1200px);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { prisma } from '../src/lib/prisma.js';
+import { agoraLocal } from '../src/lib/datas.js';
 import { api, novoCpf, novoEmail } from './ajuda.js';
 
 const cadastro = (extra = {}) => ({
@@ -13,12 +14,8 @@ const cadastro = (extra = {}) => ({
   ...extra,
 });
 
-const menos = (anos, dias = 0) => {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - anos);
-  d.setDate(d.getDate() + dias);
-  return d.toISOString().slice(0, 10);
-};
+// "hoje" no fuso de Palmas, como a API calcula a idade; em UTC o teste falhava entre 21h e meia-noite
+const menos = (anos, dias = 0) => agoraLocal().subtract(anos, 'year').add(dias, 'day').format('YYYY-MM-DD');
 
 describe('cadastro de cliente', () => {
   it('cria a conta, registra o aceite dos termos e devolve o token', async () => {
