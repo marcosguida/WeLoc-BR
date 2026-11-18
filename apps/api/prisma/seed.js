@@ -99,7 +99,7 @@ async function main() {
       await prisma.$transaction([
         prisma.horario_funcionamento.deleteMany({ where: { espaco_id: espaco.id } }),
         prisma.tarifa.deleteMany({ where: { espaco_id: espaco.id } }),
-        prisma.espaco_foto.deleteMany({ where: { espaco_id: espaco.id, caminho: { startsWith: 'seed/' } } }),
+        prisma.espaco_foto.deleteMany({ where: { espaco_id: espaco.id, OR: [{ caminho: { startsWith: 'seed/' } }, { caminho: { startsWith: '/fotos/' } }] } }),
         prisma.horario_funcionamento.createMany({
           data: horarios.map((h) => ({ espaco_id: espaco.id, dia_semana: h.dia_semana, abre: horaParaDate(h.abre), fecha: horaParaDate(h.fecha) })),
         }),
