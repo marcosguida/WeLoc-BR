@@ -370,3 +370,79 @@ small, .corpo-sm, table { font-weight: 400; }
   .faixa { position: absolute; inset: 0 auto 0 0; background: $menta-100; border-radius: 6px; z-index: 0; }
   span:not(.faixa), strong, small { position: relative; } strong { margin-left: auto; color: $tinta; } }
 .painel-cartao.etapa { border: 0; &.selecionado { box-shadow: inset 0 0 0 2px $primaria; } }
+
+// página inicial: formas geométricas animadas ao fundo (verde escuro por padrão, menta em .claras)
+.formas { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  span { position: absolute; display: block; animation: flutuar 9s ease-in-out infinite alternate; }
+  .anel { width: 18rem; height: 18rem; top: -6rem; right: -5rem; border: 2px solid rgba($lima-destaque, .3); border-radius: 50%; }
+  .quadrado { width: 5rem; height: 5rem; top: 62%; left: 5%; border: 2px solid rgba(#fff, .18); border-radius: 8px; animation: girar 28s linear infinite; }
+  .pontos { width: 9rem; height: 9rem; bottom: 1.5rem; right: 28%; background: radial-gradient(rgba(#fff, .3) 1.5px, transparent 1.5px) 0 0 / 16px 16px; animation-duration: 12s; }
+  .triangulo { top: 14%; left: 38%; border: solid transparent; border-width: 0 2.5rem 4.25rem; border-bottom-color: rgba($lima-destaque, .16); animation-duration: 7s; }
+  .disco { width: 9rem; height: 9rem; bottom: -4rem; left: 22%; border-radius: 50%; background: rgba($primaria, .45); animation-duration: 11s; }
+  &.claras { .anel { border-color: $menta-200; } .quadrado { border-color: $menta-200; } .triangulo { border-bottom-color: rgba($lima-destaque, .25); }
+    .pontos { background-image: radial-gradient($menta-200 1.5px, transparent 1.5px); } .disco { background: $menta-100; } } }
+@keyframes flutuar { to { transform: translateY(-22px) rotate(10deg); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+// carrossel de artes: um slide por tela, texto sobre degradê verde e foto inclinada com o preço
+.trilho-arte { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 24px;
+  scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+.slide-arte { position: relative; scroll-snap-align: start; display: grid; gap: 2rem; align-items: center; overflow: hidden; color: #fff;
+  padding: 2rem 1.5rem; min-height: 420px; background: linear-gradient(120deg, $floresta, $primaria);
+  @include media-breakpoint-up(md) { grid-template-columns: 1.1fr 1fr; padding: 3rem; }
+  &.arte-1 { background: linear-gradient(200deg, $primaria-escura, #0b2b1f); } &.arte-2 { background: linear-gradient(60deg, #0b2b1f, $primaria 120%); }
+  h2 { color: #fff; font-size: 1.75rem; font-weight: 700; line-height: 1.15; margin: .75rem 0; @include media-breakpoint-up(md) { font-size: 2.25rem; } }
+  p { color: rgba(#fff, .85); max-width: 30rem; } }
+.arte-texto, .arte-foto { position: relative; }
+.selo-arte { display: inline-block; border: 1px solid rgba($lima-destaque, .6); color: $lima-destaque; border-radius: 999px; padding: .25rem .75rem;
+  font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.arte-foto { aspect-ratio: 4 / 3; border-radius: 20px; background: $menta-100 var(--foto) center / cover; transform: rotate(-3deg);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .35), 0 0 0 8px rgba(#fff, .08); transition: transform .4s;
+  .slide-arte:hover & { transform: rotate(0) scale(1.02); } }
+.arte-preco { position: absolute; left: -.75rem; bottom: 1.25rem; background: #fff; color: $tinta; border-radius: 12px; padding: .625rem 1rem;
+  box-shadow: 0 16px 40px rgba(0, 72, 47, .25); strong { color: $primaria; font-size: 1.25rem; } small { color: $apagado; font-weight: 500; } }
+.pontos-arte { display: flex; justify-content: center; gap: .25rem; margin-top: .5rem;
+  button { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center;
+    &::before { content: ''; width: .625rem; height: .625rem; border-radius: 999px; background: $fio-forte; transition: width .25s, background .25s; }
+    &[aria-pressed='true']::before { width: 1.75rem; background: $primaria; } } }
+
+// celular: moldura em CSS, duas telas que sobem em ciclo de 12 s e o aviso de reserva confirmada
+.secao-celular { position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, $floresta, #062a1c 60%, $primaria-escura); }
+.celular { position: relative; width: 270px; aspect-ratio: 9 / 19; margin-inline: auto; padding: 10px; border-radius: 42px; background: #0d1512;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(#fff, .1); animation: flutuar 5s ease-in-out infinite alternate;
+  &::before { content: ''; position: absolute; z-index: 3; top: 18px; left: 50%; translate: -50% 0; width: 80px; height: 22px; border-radius: 999px; background: #0d1512; } }
+.celular-tela { position: relative; height: 100%; overflow: hidden; border-radius: 32px; background: $fundo-suave; color: $corpo; font-size: .6875rem; line-height: 1.35;
+  b { color: $tinta; } small { display: block; color: $apagado; font-size: .625rem; } }
+.celular-rolo { height: 200%; animation: rolar-tela 12s ease-in-out infinite; }
+.tela { height: 50%; padding: 2.75rem .875rem .875rem; }
+.tela-status { position: absolute; top: .75rem; left: 1.5rem; right: 1.5rem; display: flex; justify-content: space-between; font-size: .625rem; span { color: $primaria; font-weight: 700; } }
+.tela-ola { font-size: .75rem; margin-bottom: .625rem; b { font-size: 1rem; } }
+.tela-busca { background: #fff; border-radius: 999px; padding: .5rem .875rem; margin-bottom: .625rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); color: $apagado;
+  &::before { content: '⌕ '; color: $primaria; font-weight: 700; } }
+.tela-chips { display: flex; gap: .375rem; margin-bottom: .75rem;
+  span { background: #fff; border-radius: 999px; padding: .25rem .625rem; font-weight: 600; } .ativo { background: $primaria; color: #fff; } }
+.tela-card { display: flex; gap: .625rem; background: #fff; border-radius: 12px; padding: .5rem; margin-bottom: .5rem;
+  i { width: 3.5rem; flex-shrink: 0; border-radius: 8px; background: $menta-100 var(--foto) center / cover; }
+  em { font-style: normal; font-weight: 700; color: $primaria; } }
+.tela-foto { height: 7.5rem; margin: -2.75rem -.875rem 0; background: $menta-100 var(--foto) center / cover; }
+.tela-horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: .375rem; margin-bottom: .75rem;
+  span { text-align: center; border-radius: 4px; padding: .375rem 0; background: $menta-50; color: $primaria-escura; font-weight: 600; }
+  .ocupado { background: #fff; color: $fraco; text-decoration: line-through; } .alvo { animation: escolher 12s infinite; } }
+.tela-total { display: flex; justify-content: space-between; border-top: 1px solid $fio; padding-top: .5rem; margin-bottom: .625rem; }
+.tela-botao { background: $primaria; color: #fff; text-align: center; font-weight: 700; border-radius: 4px; padding: .625rem; animation: apertar 12s infinite; }
+.tela-aviso { position: absolute; left: .625rem; right: .625rem; top: 2.5rem; display: flex; gap: .5rem; align-items: center; background: #fff; border-radius: 14px;
+  padding: .625rem; box-shadow: 0 12px 30px rgba(0, 72, 47, .25); opacity: 0; animation: avisar 12s infinite; }
+@keyframes rolar-tela { 0%, 35% { transform: none; } 45%, 92% { transform: translateY(-50%); } 100% { transform: none; } }
+@keyframes escolher { 0%, 55% { background: $menta-50; color: $primaria-escura; } 60%, 92% { background: $primaria; color: #fff; } }
+@keyframes apertar { 0%, 66% { transform: none; } 69% { transform: scale(.94); } 72%, 100% { transform: none; } }
+@keyframes avisar { 0%, 72% { opacity: 0; transform: translateY(-1rem); } 76%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(-1rem); } }
+
+.secao-beneficios { position: relative; overflow: hidden; background: $menta-50; }
+.beneficio { display: flex; gap: 1rem; height: 100%; background: rgba(#fff, .85); backdrop-filter: blur(6px); border-radius: 12px; padding: 1.25rem;
+  transition: transform .2s; &:hover { transform: translateY(-4px); } }
+.comparativo { border-radius: 12px; border: 1px solid $fio; td { font-size: .875rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .formas span, .celular, .celular-rolo, .tela-horarios .alvo, .tela-botao, .tela-aviso { animation: none; }
+  .tela-aviso { opacity: 1; top: auto; bottom: .625rem; }
+}
