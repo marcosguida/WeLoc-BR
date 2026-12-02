@@ -109,7 +109,7 @@ export default function ParaEmpresas() {
               </fieldset>
               <div className="form-check mb-3">
                 <input className="form-check-input" type="checkbox" id="termos-emp" name="aceite_termos" />
-                <label className="form-check-label" htmlFor="termos-emp">Li e aceito os termos de uso e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a></label>
+                <label className="form-check-label" htmlFor="termos-emp">Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a></label>
               </div>
               <Alerta>{erro}</Alerta>
               <button className="btn btn-primary" disabled={enviando}>Solicitar contato</button>

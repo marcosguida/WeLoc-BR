@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { abrirCookies } from '../componentes/Cookies.jsx';
 
-const ATUALIZADA = '7 de novembro de 2026';
+const ATUALIZADA = '25 de novembro de 2026';
 
 // Cada item descreve o que o sistema faz hoje; ao mudar o tratamento de dados, atualize o texto e a data.
 const SECOES = [
@@ -12,7 +12,9 @@ const SECOES = [
     <ul>
       <li><strong>Conta de cliente:</strong> nome, CPF, data de nascimento, e-mail, celular e senha (guardada só como hash, nunca em texto).</li>
       <li><strong>Conta de empresa:</strong> CNPJ, razão social, nome fantasia, e-mail, WhatsApp, endereço e CEP, além dos dados do gestor responsável.</li>
-      <li><strong>Reservas:</strong> espaço, data, horário, número de convidados, observações, valores e situação da reserva.</li>
+      <li><strong>Reservas:</strong> espaço, data, horário, número de convidados, observações, valores, pagamentos, reembolsos e situação da reserva.</li>
+      <li><strong>Avaliações:</strong> nota e comentário que você deixa depois de usar um espaço. Na página do espaço aparece só o seu primeiro nome.</li>
+      <li><strong>Pagamentos:</strong> nesta versão de demonstração o pagamento é simulado. Nenhum número de cartão é digitado no site nem chega aos nossos servidores.</li>
       <li><strong>Preferências:</strong> avisos que você quer receber e o consentimento para mensagens por WhatsApp.</li>
       <li><strong>Registros técnicos:</strong> data do aceite destes termos, tentativas de login (para bloquear ataques) e registros de erro do servidor, sem senhas, tokens, CPF, e-mail ou telefone.</li>
     </ul>
@@ -30,7 +32,7 @@ const SECOES = [
   ['compartilhamento', 'Com quem compartilhamos', <>
     <ul>
       <li><strong>Empresa locadora do espaço reservado:</strong> recebe seu nome e os dados da reserva para atender você. Uma empresa não vê reservas de outra.</li>
-      <li><strong>Operadores que mantêm o serviço no ar:</strong> hospedagem do site e da API (Vercel), banco de dados e armazenamento de fotos (Supabase) e envio de e-mails (Brevo). Eles tratam os dados só para prestar esse serviço.</li>
+      <li><strong>Operadores que mantêm o serviço no ar:</strong> hospedagem do site e da API (Vercel), banco de dados e armazenamento de fotos (Supabase) e envio de e-mails (Brevo). Eles tratam os dados só para prestar esse serviço. A Vercel e a Brevo podem processar dados fora do Brasil, com as garantias contratuais previstas no art. 33 da LGPD.</li>
       <li><strong>Autoridades:</strong> quando houver obrigação legal ou ordem judicial.</li>
     </ul>
   </>],
@@ -56,24 +58,30 @@ const SECOES = [
     <p>Conexão criptografada (HTTPS), senhas com hash, links de uso único com validade curta, bloqueio após tentativas de login erradas e separação entre empresas: cada empresa só acessa os próprios dados. O banco de dados não pode ser acessado diretamente da internet.</p>
   </>],
   ['contato', 'Contato e alterações', <>
-    <p>Dúvidas e pedidos sobre seus dados: <a href="mailto:contato@weloc.com.br?subject=Privacidade">contato@weloc.com.br</a>. Quando esta política mudar, atualizamos a data no topo.</p>
+    <p>Encarregado pelo tratamento de dados (art. 41 da LGPD): equipe WeLoc BR, pelo e-mail <a href="mailto:contato@weloc.com.br?subject=Privacidade">contato@weloc.com.br</a>. Respondemos em até 15 dias. Quando esta política mudar, atualizamos a data no topo.</p>
   </>],
 ];
 
-export default function Privacidade() {
+/** Página de texto legal com sumário lateral; `secoes` = [id, título, corpo]. */
+export function TextoLegal({ titulo, atualizada, intro, secoes }) {
   return (
     <div className="container py-5">
       <div className="row g-5">
         <nav className="col-lg-3 d-none d-lg-block" aria-label="Seções">
-          <ul className="sumario">{SECOES.map(([id, t]) => <li key={id}><a href={`#${id}`}>{t}</a></li>)}</ul>
+          <ul className="sumario">{secoes.map(([id, t]) => <li key={id}><a href={`#${id}`}>{t}</a></li>)}</ul>
         </nav>
         <article className="col-lg-8 texto-legal">
-          <p className="sobretitulo mb-2">Atualizada em {ATUALIZADA}</p>
-          <h1 className="display-lg mb-3">Política de privacidade</h1>
-          <p className="fs-5 mb-5">Explicamos aqui, sem juridiquês, quais dados o WeLoc BR coleta, para que usa e como você controla tudo isso.</p>
-          {SECOES.map(([id, t, corpo]) => <section key={id} id={id}><h2 className="h4">{t}</h2>{corpo}</section>)}
+          <p className="sobretitulo mb-2">Atualizada em {atualizada}</p>
+          <h1 className="display-lg mb-3">{titulo}</h1>
+          <p className="fs-5 mb-5">{intro}</p>
+          {secoes.map(([id, t, corpo]) => <section key={id} id={id}><h2 className="h4">{t}</h2>{corpo}</section>)}
         </article>
       </div>
     </div>
   );
+}
+
+export default function Privacidade() {
+  return <TextoLegal titulo="Política de privacidade" atualizada={ATUALIZADA} secoes={SECOES}
+    intro="Explicamos aqui, sem juridiquês, quais dados o WeLoc BR coleta, para que usa e como você controla tudo isso." />;
 }

@@ -16,7 +16,7 @@ const novoCodigo = () => Array.from({ length: 8 }, () => ALFABETO[randomInt(ALFA
 
 const MSG_OCUPADO = 'Esse horário acabou de ser ocupado. Escolha outro.';
 
-const violouExclusao = (e) => /23P01|reserva_sem_sobreposicao/.test(`${e?.message} ${JSON.stringify(e?.meta ?? {})}`);
+export const violouExclusao = (e) => /23P01|reserva_sem_sobreposicao/.test(`${e?.message} ${JSON.stringify(e?.meta ?? {})}`);
 
 /** Campos do pedido, iguais na vitrine e no balcão. Valores não entram: o servidor calcula (RN03). */
 export const pedido = (extra) =>

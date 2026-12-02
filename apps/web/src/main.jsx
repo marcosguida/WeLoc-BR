@@ -31,6 +31,9 @@ import FinanceiroAdmin from './paginas/admin/Financeiro.jsx';
 import ClientesAdmin from './paginas/admin/Clientes.jsx';
 import DocumentosAdmin from './paginas/admin/Documentos.jsx';
 import Privacidade from './paginas/Privacidade.jsx';
+import Termos from './paginas/Termos.jsx';
+import RelatorioReservas from './paginas/RelatorioReservas.jsx';
+import { Avaliacoes, Financeiro } from './paginas/painel/Resultados.jsx';
 import { ComoFunciona, Contato, NaoEncontrada, QuemSomos } from './paginas/Institucionais.jsx';
 
 createRoot(document.getElementById('raiz')).render(
@@ -47,6 +50,7 @@ createRoot(document.getElementById('raiz')).render(
             <Route path="quem-somos" element={<QuemSomos />} />
             <Route path="contato" element={<Contato />} />
             <Route path="privacidade" element={<Privacidade />} />
+            <Route path="termos" element={<Termos />} />
             <Route path="entrar" element={<Entrar />} />
             <Route path="cadastro" element={<Cadastro />} />
             <Route path="esqueci-senha" element={<EsqueciSenha />} />
@@ -58,6 +62,7 @@ createRoot(document.getElementById('raiz')).render(
             </Route>
             <Route element={<ExigirLogin tipo="cliente" />}>
               <Route path="minhas-reservas" element={<MinhasReservas />} />
+              <Route path="minhas-reservas/extrato" element={<RelatorioReservas cliente />} />
               <Route path="minhas-reservas/:codigo" element={<DetalheReserva />} />
               <Route path="minhas-reservas/:codigo/recibo" element={<ReciboReserva />} />
             </Route>
@@ -71,6 +76,9 @@ createRoot(document.getElementById('raiz')).render(
               <Route path="reservas/:id/recibo" element={<ReciboReserva />} />
               <Route path="operacao" element={<Operacao />} />
               <Route path="relatorios" element={<Relatorios />} />
+              <Route path="relatorios/reservas" element={<RelatorioReservas />} />
+              <Route path="financeiro" element={<Financeiro />} />
+              <Route path="avaliacoes" element={<Avaliacoes />} />
               <Route path="espacos" element={<Espacos />} />
               <Route path="espacos/:id" element={<EditarEspaco />} />
               <Route path="equipe" element={<Equipe />} />

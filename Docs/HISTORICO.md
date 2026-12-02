@@ -148,3 +148,36 @@ EAP 1.3.1 a 1.3.4 e as telas de 1.5.1 e 1.8.1. O pagamento (#11) fica para depoi
 | Ticket médio da região só com 3 ou mais empresas | Com menos, o número revelaria o faturamento do concorrente. |
 | `confirmar_pagamento` como ação do painel | Sem gateway, a pré-reserva só expirava; a empresa agora confirma o Pix ou o dinheiro recebido. |
 | Desconto do Cliente Fiel sai do total, e o sinal é calculado depois | O sinal continua sendo o percentual do valor que o cliente paga de fato. |
+
+## Sprint 5: pagamento simulado, cancelamento, rotinas e avaliações
+
+EAP 1.4.5, 1.5.2, 1.5.3, 1.6.4, 1.8.2 e 1.8.4 (issues #11, #17, #18, #19, #7 e #23).
+
+### Entregue
+- **Pagamento simulado** (`modulos/pagamentos.js`): `POST /eu/reservas/:codigo/pagamento` gera a cobrança Pix ou cartão do sinal; `POST /pagamentos/:id/simular` faz o papel do webhook do gateway. Aprovado confirma a reserva e lança receita e comissão do plano. A fatura da assinatura também é paga pelo simulador (`POST /assinatura/faturas/:id/pagar`).
+- **Cancelamento** (`reservas/cancelar.js`): o cliente cancela em Minhas reservas, vê antes quanto volta (`simular: true`) e recebe o reembolso pela política gravada na reserva; a empresa cancela pelo painel e devolve tudo. A comissão é estornada na mesma proporção.
+- **Reagendamento** (`reservas/reagendar.js`): reserva por hora confirmada, até 24 h antes, com valor recalculado.
+- **Rotinas** (`GET /rotinas`, com `Authorization: Bearer CRON_SECRET`): expira pré-reservas e cancela a cobrança pendente, lembra 24 h antes, conclui reservas em uso esquecidas, renova as séries até 3 meses à frente, gera faturas, vence cancelamentos e marca inadimplência.
+- **E-mails de reserva**: `notificar(..., { email: true })` manda o mesmo aviso do sino por e-mail (modelo `aviso`).
+- **Avaliações**: o cliente avalia a reserva concluída; a página do espaço lista as avaliações e a empresa responde em Painel > Avaliações.
+- **Financeiro da empresa** (`GET /financeiro`, Painel > Financeiro): extrato de receita, comissão e reembolsos, com o líquido do período.
+- **Relatórios e comprovantes em PDF** (`reservas/extrato.js`, página `RelatorioReservas`): relatório de reservas da empresa por espaço (`GET /relatorios/reservas`, Painel > Relatórios) e extrato do cliente por empresa (`GET /eu/extrato`, Minhas reservas), com subtotal por grupo e total geral de valor, desconto, pago e reembolsado; período de até 366 dias. O recibo da reserva vira comprovante de cancelamento quando a reserva é cancelada e lista os reembolsos.
+- **Primeiros passos** (`GET /empresa/primeiros-passos`): checklist no painel até o primeiro espaço aparecer na vitrine.
+- **Termos de uso** (`/termos`), política de privacidade atualizada, `robots.txt`, `sitemap.xml`, Open Graph e CI no GitHub Actions.
+- Sessão: o JWT leva a versão da senha; trocar a senha ou excluir a conta derruba os tokens antigos.
+
+### Decisões e desvios da especificação
+| Decisão | Motivo |
+|---|---|
+| Gateway simulado no lugar da Asaas | Projeto de demonstração: nenhum dinheiro circula e nenhum dado de cartão chega ao servidor. Para ligar a Asaas, `criarCobranca` passa a chamar a API dela e o webhook real chama `processar()` com o id do evento. |
+| Idempotência pelo `webhook_evento.evento_id` | A segunda entrega do mesmo evento não faz nada. |
+| Pagar depois do prazo da pré-reserva é recusado | No simulador, o pagamento é a própria chamada. Com gateway real, vira reembolso automático. |
+| Política padrão sem política no espaço: 100% até 7 dias, 50% até 2 dias, 0 depois | A ERS cita a política padrão sem fixar valores. Mostrada nos Termos de uso. |
+| Reembolso de pagamento "no local" fica `pendente` | A empresa devolve o dinheiro por fora; o painel financeiro mostra o total a devolver. |
+| Reagendar exige novo total maior ou igual ao já pago | O que foi pago continua valendo; para um horário mais barato, o cliente cancela e reserva de novo. |
+| Lembrete deduplicado por `mensagem_log` (`lembrete:<codigo>`) | Funciona mesmo quando o cliente desliga o aviso no sino. |
+| Inadimplência após 5 dias de fatura vencida | Os espaços saem da vitrine (RN09); a baixa da fatura volta a assinatura para ativa. |
+| Vercel Cron 1x por dia (`apps/api/vercel.json`) + cron-job.org a cada 5 min | O plano Hobby só roda cron diário. A expiração também é vista na hora pelas consultas, então o atraso não libera nem prende horário. |
+| Rate limit de escrita (30/min) em reserva, pagamento e ações do cliente | Contador em memória, um por instância serverless; para limite global, store no Postgres ou Redis. |
+| Sem página de preços pública | A página Para empresas mantém o plano sob medida, decisão anterior do autor. |
+| WhatsApp (#22) e ocultar/denunciar avaliação ficam para depois | Precisam de conta na Meta e de moderação pelo admin. |

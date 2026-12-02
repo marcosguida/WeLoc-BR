@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /painel
+Disallow: /admin
+Disallow: /minhas-reservas
+Disallow: /perfil
+Sitemap: https://weloc.com.br/sitemap.xml

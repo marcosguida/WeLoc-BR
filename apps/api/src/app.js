@@ -47,6 +47,13 @@ import operacao from './modulos/reservas/operacao.js';
 import relatorios from './modulos/relatorios.js';
 import fidelidade from './modulos/fidelidade.js';
 import adminComportamento from './modulos/admin/comportamento.js';
+import pagamentos from './modulos/pagamentos.js';
+import cancelamento from './modulos/reservas/cancelar.js';
+import reagendamento from './modulos/reservas/reagendar.js';
+import avaliacoes from './modulos/avaliacoes.js';
+import financeiro from './modulos/financeiro.js';
+import rotinas from './modulos/rotinas.js';
+import extrato from './modulos/reservas/extrato.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -57,9 +64,12 @@ app.use(cors({ origin: env.CORS_ORIGENS }));
 app.use(express.json({ limit: '100kb' }));
 
 // Camada extra nas rotas públicas sensíveis; o bloqueio de login de verdade fica no banco.
-const limitador = rateLimit({ windowMs: 15 * 60e3, limit: env.NODE_ENV === 'test' ? 10_000 : 100, standardHeaders: 'draft-8', legacyHeaders: false,
-  handler: (_req, res) => res.status(429).json({ erro: { codigo: 'muitas_requisicoes', mensagem: 'Muitas tentativas. Tente novamente mais tarde.' } }) });
+const muitas = (_req, res) => res.status(429).json({ erro: { codigo: 'muitas_requisicoes', mensagem: 'Muitas tentativas. Tente novamente mais tarde.' } });
+const limitador = rateLimit({ windowMs: 15 * 60e3, limit: env.NODE_ENV === 'test' ? 10_000 : 100, standardHeaders: 'draft-8', legacyHeaders: false, handler: muitas });
 app.use(['/api/v1/auth', '/api/v1/empresas', '/api/v1/equipe/convites/aceitar'], limitador);
+// ponytail: contador em memória, um por instância serverless; para limite global, store no Postgres ou Redis
+const limitadorEscrita = rateLimit({ windowMs: 60e3, limit: env.NODE_ENV === 'test' ? 10_000 : 30, standardHeaders: 'draft-8', legacyHeaders: false, handler: muitas });
+app.post(['/api/v1/reservas', '/api/v1/eu/reservas/{*resto}', '/api/v1/pagamentos/{*resto}'], limitadorEscrita);
 
 app.get('/api/v1/saude', async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
@@ -81,6 +91,7 @@ const rotas = [
   calendario, agenda, recorrencias, notificacoes, assinaturaResumo, assinaturaPlano,
   comprovante, encerrarEmpresa, adminFinanceiro, adminClientes, adminDocumentos,
   documentosEmpresa, operacao, relatorios, fidelidade, adminComportamento,
+  pagamentos, cancelamento, reagendamento, avaliacoes, financeiro, rotinas, extrato,
 ];
 for (const m of rotas) app.use(`/api/v1${m.prefixo}`, m.router);
 
