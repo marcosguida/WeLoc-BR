@@ -89,7 +89,7 @@ export default function Faturas() {
                       <td>{f.plano_nome}</td>
                       <td className="text-end tabular fw-semibold">{dinheiro(f.valor_centavos)}</td>
                       <td><span className={`selo ${c}`}>{t}</span></td>
-                      <td className="small">{f.pago_em ? `em ${data(f.pago_em)}` : ['aberta', 'vencida'].includes(f.situacao) ? <span className="apagado">pagamento online em breve</span> : '–'}</td>
+                      <td className="small">{f.pago_em ? `em ${data(f.pago_em)}` : ['aberta', 'vencida'].includes(f.situacao) ? <button type="button" className="btn btn-sm btn-primary" onClick={() => agir(`/assinatura/faturas/${f.id}/pagar`)} title="Pagamento simulado (demonstração)">Pagar (simulado)</button> : '–'}</td>
                       <td className="text-end">{f.situacao !== 'cancelada' && <Link to={`/painel/faturas/${f.id}`} className="small">{f.situacao === 'paga' ? 'Comprovante' : 'Ver fatura'}</Link>}</td>
                     </tr>
                   );

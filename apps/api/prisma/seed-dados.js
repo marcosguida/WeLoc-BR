@@ -208,6 +208,22 @@ export const empresas = [
           { modalidade: 'periodo', dia_semana: d, inicio, fim, valor_centavos }))),
     })),
   },
+  {
+    cnpj: '60780900000120', razao_social: 'Centro Social Padre Alcides Spolidoro', nome_fantasia: 'Centro Social Padre Alcides', email: 'contato@padrealcides.exemplo',
+    whatsapp: '5563994440031', endereco: 'Quadra 308 Sul, Plano Diretor Sul, Palmas-TO', cep: '77021062', plano: 'Essencial',
+    gestor: { nome: 'Irmã Lúcia Ferreira', cpf: '66699922203', email: 'gestor@padrealcides.exemplo', telefone: '5563994440032' },
+    espacos: [
+      {
+        nome: 'Salão Comunitário Padre Alcides', categoria: 'Salão de festas', capacidade: 150, regiao: 'Plano Diretor Sul',
+        descricao: 'Salão do centro social mantido pelos padres estigmatinos, usado em aniversários, encontros e formaturas.',
+        endereco: 'Quadra 308 Sul, Palmas-TO', latitude: -10.1985, longitude: -48.3165, duracao_minima: 240, intervalo_preparo: 120,
+        comodidades: ['Cozinha', 'Mesas e cadeiras', 'Banheiros', 'Estacionamento'], sinal_percentual: 30, taxa_limpeza_centavos: 15000, exige_aprovacao: true,
+        horarios: [5, 6, 0].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '23:59' })),
+        tarifas: [5, 6, 0].map((d) => ({ modalidade: 'diaria', dia_semana: d, inicio: null, fim: null, valor_centavos: d === 6 ? 80000 : 60000 })),
+        fotos: ['/fotos/salao.jpg'],
+      },
+    ],
+  },
 ];
 
 export const clientes = [

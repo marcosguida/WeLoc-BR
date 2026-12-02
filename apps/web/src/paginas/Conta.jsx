@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
@@ -104,7 +104,11 @@ export function ConfirmarEmail() {
   const [params] = useSearchParams();
   const { recarregar } = useSessao();
   const [estado, setEstado] = useState('Confirmando…');
+  const chamado = useRef(false);
   useEffect(() => {
+    // o token vale uma vez: sem a trava, o StrictMode repete o efeito e a 2ª chamada mostra "link inválido"
+    if (chamado.current) return;
+    chamado.current = true;
     api('/auth/verificar-email', { metodo: 'POST', corpo: { token: params.get('token') ?? '' } })
       .then(() => { setEstado('E-mail confirmado. Agora você já pode reservar.'); recarregar(); })
       .catch((e) => setEstado(e.message));

@@ -1,13 +1,17 @@
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { log } from '../lib/log.js';
+import { enviarEmail } from '../lib/email.js';
 import { naoEncontrado } from '../lib/erros.js';
 import { criarRotas } from '../lib/rota.js';
 import { params } from '../lib/campos.js';
 import { meta, paginacao, pular } from '../lib/paginacao.js';
 
 /** Eventos que geram aviso hoje (RF17). Cada um pode ser desligado no sistema em preferencias.avisos. */
-export const TIPOS = ['nova_reserva', 'aprovacao_pendente', 'reserva_aprovada', 'reserva_cancelada', 'empresa_pendente', 'plano_contratado', 'documento_enviado', 'documento_analisado'];
+export const TIPOS = [
+  'nova_reserva', 'aprovacao_pendente', 'reserva_aprovada', 'reserva_cancelada', 'empresa_pendente', 'plano_contratado', 'documento_enviado', 'documento_analisado',
+  'pagamento', 'reserva_reagendada', 'lembrete', 'avaliacao', 'assinatura',
+];
 
 const s = {
   listar: z.strictObject(paginacao),
@@ -23,13 +27,19 @@ export const equipeDoEspaco = (espacoId) => ({
 
 /**
  * Grava o aviso para cada usuário de `para` (um `where` de usuario) que não o desligou.
+ * `email: true` manda o mesmo aviso por e-mail. Reserva, pagamento e assinatura não se desligam no e-mail;
+ * só o lembrete segue preferencias.lembretes_email.
  * Falha aqui não desfaz a ação que gerou o aviso: só vai para o log.
  */
-export async function notificar(para, { tipo, titulo, mensagem, link }) {
+export async function notificar(para, { tipo, titulo, mensagem, link, email = false }) {
   try {
-    const usuarios = await prisma.usuario.findMany({ where: { ...para, excluido_em: null }, select: { id: true, preferencias: true } });
+    const usuarios = await prisma.usuario.findMany({ where: { ...para, excluido_em: null }, select: { id: true, email: true, preferencias: true } });
     const data = usuarios.filter((u) => u.preferencias?.avisos?.[tipo]?.sistema !== false).map((u) => ({ usuario_id: u.id, tipo, titulo, mensagem, link }));
     if (data.length) await prisma.notificacao.createMany({ data });
+    if (email) {
+      const destinos = usuarios.filter((u) => tipo !== 'lembrete' || u.preferencias?.lembretes_email !== false);
+      await Promise.all(destinos.map((u) => enviarEmail('aviso', u.email, { titulo, mensagem, link })));
+    }
   } catch (e) {
     log.error({ err: e, tipo }, 'falha ao gravar notificação');
   }

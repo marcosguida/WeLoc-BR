@@ -41,7 +41,7 @@ export async function cadastrar({ responsavel, aceite_termos: _aceite, ...empres
   await notificar({ tipo: 'admin' }, {
     tipo: 'empresa_pendente', titulo: 'Empresa aguardando aprovação', mensagem: `${criada.nome_fantasia} se cadastrou e aguarda aprovação.`, link: `/admin/empresas/${criada.id}`,
   });
-  return { empresa: criada, token: assinar(usuario.id), usuario: { id: usuario.id, nome: usuario.nome, tipo: 'membro', perfil: 'gestor' } };
+  return { empresa: criada, token: assinar(usuario.id, senha_hash), usuario: { id: usuario.id, nome: usuario.nome, tipo: 'membro', perfil: 'gestor' } };
 }
 
 const s = {

@@ -13,6 +13,8 @@ const esquema = z.object({
   EMAIL_REMETENTE: z.email().default('nao-responda@weloc.com.br'),
   SUPABASE_URL: z.url().optional().catch(undefined),
   SUPABASE_SERVICE_ROLE_KEY: opcional,
+  // rotinas automáticas (GET /rotinas); sem ele a rota responde 404
+  CRON_SECRET: opcional,
 });
 
 const resultado = esquema.safeParse(process.env);

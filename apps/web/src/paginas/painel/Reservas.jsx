@@ -24,6 +24,12 @@ export function ListaReservas({ dados, aoMudar, vazio = 'Nenhuma reserva no per√
     setErro(null);
     try { await api(`/reservas/${id}`, { metodo: 'PATCH', corpo: { acao } }); aoMudar(); } catch (e) { setErro(e.message); }
   }
+  // a empresa que cancela devolve tudo o que o cliente pagou
+  async function cancelar(id) {
+    if (!window.confirm('Cancelar esta reserva? O cliente recebe de volta tudo o que pagou.')) return;
+    setErro(null);
+    try { await api(`/reservas/${id}/cancelar`, { metodo: 'POST', corpo: {} }); aoMudar(); } catch (e) { setErro(e.message); }
+  }
   return (
     <>
       {erro && <div role="alert" className="alert alert-danger py-2 mt-2">{erro}</div>}
@@ -39,6 +45,8 @@ export function ListaReservas({ dados, aoMudar, vazio = 'Nenhuma reserva no per√
               {(ACOES[r.status] ?? []).map(([acao, rotulo, estilo]) => (
                 <button key={acao} type="button" className={`btn btn-sm ${estilo}`} onClick={() => agir(r.id, acao)}>{rotulo}</button>
               ))}
+              {['pre_reserva', 'aguardando_aprovacao', 'confirmada'].includes(r.status) && new Date(r.inicio) > new Date() &&
+                <button type="button" className="btn btn-sm btn-contorno" onClick={() => cancelar(r.id)}>Cancelar</button>}
               <Link to={`/painel/reservas/${r.id}/recibo`} className="btn btn-sm btn-contorno">Recibo</Link>
             </div>
           </li>

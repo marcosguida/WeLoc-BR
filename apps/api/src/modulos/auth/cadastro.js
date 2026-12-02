@@ -10,11 +10,12 @@ import { TERMOS_VERSAO, enviarConfirmacao, gerarHash, verificarDisponibilidade }
 export async function cadastrar({ aceite_termos: _aceite, senha, whatsapp_optin, data_nascimento, ...dados }) {
   await verificarDisponibilidade(prisma, dados);
   const agora = new Date();
+  const senha_hash = await gerarHash(senha);
   const usuario = await prisma.usuario.create({
     data: {
       ...dados,
       data_nascimento: new Date(data_nascimento),
-      senha_hash: await gerarHash(senha),
+      senha_hash,
       tipo: 'cliente',
       whatsapp_optin,
       whatsapp_optin_em: whatsapp_optin ? agora : null,
@@ -24,7 +25,7 @@ export async function cadastrar({ aceite_termos: _aceite, senha, whatsapp_optin,
     select: { id: true, nome: true, email: true },
   });
   await enviarConfirmacao(prisma, usuario);
-  return { token: assinar(usuario.id), usuario: { id: usuario.id, nome: usuario.nome, tipo: 'cliente' } };
+  return { token: assinar(usuario.id, senha_hash), usuario: { id: usuario.id, nome: usuario.nome, tipo: 'cliente' } };
 }
 
 export const verificarEmail = ({ token }) =>
