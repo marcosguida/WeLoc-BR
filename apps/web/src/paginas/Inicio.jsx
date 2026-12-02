@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { Calendario, Seletor, SeletorHora } from '../componentes/Seletor.jsx';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
+import { Beneficios, Celular, CarrosselArte, Comparativo, Formas } from '../componentes/VitrinePalmas.jsx';
 
 export function FormBusca({ categorias, inicial = {} }) {
   const navegar = useNavigate();
@@ -66,6 +67,7 @@ export default function Inicio() {
   return (
     <>
       <section className="hero-foto" style={{ '--foto': 'url(/fotos/futsal.jpg)' }}>
+        <Formas />
         <div className="container text-center py-5">
           <p className="sobretitulo-claro mb-3">Bem-vindo ao <strong>WeLoc BR</strong></p>
           <h1 className="display-xl mb-3 mx-auto" style={{ maxWidth: 820 }}>Reserve o espaço <em>certo</em> em Palmas, em poucos cliques</h1>
@@ -78,6 +80,7 @@ export default function Inicio() {
       </section>
       <div className="container"><div className="busca-flutuante"><FormBusca categorias={categorias} /></div></div>
       <FaixaParceiros parceiros={parceiros} />
+      <CarrosselArte />
 
       <div className="container py-5">
         <section className="secao-menta p-4 p-md-5 mb-5" aria-labelledby="t-cat">
@@ -107,6 +110,9 @@ export default function Inicio() {
           </section>
         )}
       </div>
+      <Beneficios />
+      <Celular />
+      <Comparativo />
     </>
   );
 }

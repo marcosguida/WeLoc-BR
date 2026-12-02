@@ -32,6 +32,11 @@ const modelos = {
     html: layout(`Olá, ${escapar(nome)}`, `Você foi convidado(a) para a equipe de <b>${escapar(empresa)}</b> como ${perfil}. O convite vale por 48 horas.`,
       'Aceitar convite', `${env.APP_URL}/aceitar-convite?token=${token}`),
   }),
+  // reserva, pagamento, cancelamento, lembrete e assinatura: o mesmo texto do aviso do sino
+  aviso: ({ titulo, mensagem, link }) => ({
+    assunto: `${titulo} | WeLoc BR`,
+    html: layout(escapar(titulo), escapar(mensagem), 'Ver detalhes', link && `${env.APP_URL}${link}`),
+  }),
   empresa_aprovada: ({ empresa }) => ({
     assunto: 'Sua empresa foi aprovada no WeLoc BR',
     html: layout(`${escapar(empresa)} foi aprovada!`, 'Seu período de teste de 14 dias começou. Cadastre seus espaços e comece a receber reservas.',

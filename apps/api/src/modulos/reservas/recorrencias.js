@@ -76,7 +76,7 @@ export async function encerrar(usuario, id) {
   if (encerrada.canceladas) {
     await notificar({ id: serie.cliente_id }, {
       tipo: 'reserva_cancelada', titulo: 'Horário fixo encerrado',
-      mensagem: `${serie.espaco.nome}: ${encerrada.canceladas} reserva(s) futura(s) do seu horário fixo foram canceladas.`, link: '/minhas-reservas',
+      mensagem: `${serie.espaco.nome}: ${encerrada.canceladas} reserva(s) futura(s) do seu horário fixo foram canceladas.`, link: '/minhas-reservas', email: true,
     });
   }
   return encerrada;

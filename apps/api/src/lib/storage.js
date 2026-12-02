@@ -20,8 +20,9 @@ export async function urlUploadAssinada(caminho, bucket = BUCKET) {
   return `${base()}${url}`;
 }
 
+// caminho com '/' inicial é foto do próprio site (apps/web/public), usada só pelo seed; envios dos gestores nunca começam assim
 export const urlPublica = (caminho) =>
-  env.SUPABASE_URL ? `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${caminho}` : null;
+  caminho.startsWith('/') ? caminho : env.SUPABASE_URL ?`${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${caminho}` : null;
 
 export async function arquivoExiste(caminho, bucket = BUCKET) {
   const resposta = await fetch(`${base()}/object/info/${bucket}/${caminho}`, { headers: cabecalhos() });

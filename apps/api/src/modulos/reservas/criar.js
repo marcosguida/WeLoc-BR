@@ -30,6 +30,13 @@ export async function criar(clienteId, d) {
     mensagem: `${espaco.nome}, ${quandoLocal(reserva.inicio)} (código ${reserva.codigo})`,
     link: `/painel/reservas/${reserva.id}`,
   });
+  await notificar({ id: clienteId }, {
+    tipo: 'nova_reserva',
+    titulo: espaco.exige_aprovacao ? 'Pedido de reserva enviado' : 'Horário guardado',
+    mensagem: `${espaco.nome}, ${quandoLocal(reserva.inicio)} (código ${reserva.codigo}). `
+      + (espaco.exige_aprovacao ? 'A empresa responde em até 24 h.' : `Pague em até ${PRE_RESERVA_MIN} min para confirmar.`),
+    link: `/minhas-reservas/${reserva.codigo}`, email: true,
+  });
   return reserva;
 }
 
