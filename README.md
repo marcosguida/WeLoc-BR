@@ -23,7 +23,7 @@ O histórico de decisões está em [Docs/HISTORICO.md](Docs/HISTORICO.md) e o si
 10. Em outro terminal, `npm run dev:web` sobe o site em http://localhost:5173 (o Vite repassa `/api` para a API local). Suba a API antes: sem ela o site mostra erros `ECONNREFUSED` no terminal.
 11. `npm test` e `npm run lint` validam tudo.
 
-Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `admin@weloc.com.br` (administração), `gestor@arenapalmas.exemplo` e `gestor@celebrar.exemplo` (empresas), `ana@cliente.exemplo` e `bruno@cliente.exemplo` (clientes).
+Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `admin@weloc.com.br` (administração), `gestor@arenapalmas.exemplo`, `gestor@celebrar.exemplo`, `gestor@flusports.exemplo`, `gestor@escolaflamengo.exemplo`, `gestor@ifto.exemplo`, `gestor@cmto.exemplo`, `gestor@lean.exemplo`, `gestor@mercatto.exemplo` e `gestor@padrealcides.exemplo` (empresas), `ana@cliente.exemplo` e `bruno@cliente.exemplo` (clientes).
 
 ## Scripts (raiz)
 
@@ -36,7 +36,7 @@ Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `ad
 | `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | `prisma migrate dev` no banco de desenvolvimento |
-| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 7 empresas (5 delas locais reais de Palmas com valores aproximados), 11 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
+| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 9 empresas (7 delas locais reais de Palmas com valores aproximados), 21 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
 
 O `.env` e as variáveis da Vercel só guardam segredos; nada disso vai para o Git.
 
