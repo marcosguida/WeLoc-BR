@@ -25,5 +25,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run lint
+      # papéis que o Supabase já tem e as migrações citam no RLS
+      - run: psql postgresql://postgres:ci@localhost:5432/postgres -c "CREATE ROLE anon; CREATE ROLE authenticated;"
       - run: npm test
       - run: npm run build:web
