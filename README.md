@@ -53,6 +53,8 @@ Estão todas documentadas em [apps/api/.env.example](apps/api/.env.example). Seg
 - Produção sai da branch `main`; os outros pushes geram previews.
 - Cadastre as variáveis do `.env.example` em Production e em Preview. Não cadastre `TESTE_DATABASE_URL`, `ADMIN_*` nem `SEED_SENHA`.
 - Para conferir o deploy: `curl https://<projeto>.vercel.app/api/v1/saude`.
+- **Rotinas automáticas:** cadastre `CRON_SECRET` na Vercel. O `apps/api/vercel.json` agenda o Vercel Cron 1x por dia (limite do plano Hobby). Para rodar a cada 5 min, crie um job no cron-job.org com `GET https://<api>/api/v1/rotinas` e o cabeçalho `Authorization: Bearer <CRON_SECRET>`.
+- **Pagamento:** é simulado (demonstração). O cliente paga a pré-reserva por Pix ou cartão fictícios em Minhas reservas; cartão com final 0002 simula recusa. Nenhum dado de cartão vai ao servidor.
 
 ## Padrões da API
 
