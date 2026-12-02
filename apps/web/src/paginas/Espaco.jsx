@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { Trilha } from '../componentes/Navegacao.jsx';
-import { api } from '../api.js';
+import { api, useApi } from '../api.js';
 import { MapaPonto } from '../componentes/Mapa.jsx';
 import { Reservar } from '../componentes/Reservar.jsx';
 import { DIAS, MODALIDADE, dinheiro } from '../formatos.js';
 
-const Ficha = ({ rotulo, children }) => <div className="col-6 col-md-3 ficha-item mb-3"><div className="rotulo">{rotulo}</div><div className="valor tabular">{children}</div></div>;
+const nota = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const Ficha =({ rotulo, children }) => <div className="col-6 col-md-3 ficha-item mb-3"><div className="rotulo">{rotulo}</div><div className="valor tabular">{children}</div></div>;
 
 /** Junta dias seguidos com o mesmo horário e as mesmas faixas de preço ("Segunda a Sexta"). Tarifa sem dia vale todos. */
 function semana(horarios, tarifas) {
@@ -21,6 +22,22 @@ function semana(horarios, tarifas) {
     else grupos.push({ chave, de: d, ate: d, h, faixas });
   }
   return grupos;
+}
+
+function Avaliacoes({ id }) {
+  const { dados } = useApi(`/publico/espacos/${id}/avaliacoes`, { limite: 10 });
+  if (!dados?.length) return null;
+  return (
+    <section className="mt-4"><h2 className="h5">Avaliações</h2>
+      {dados.map((a) => (
+        <div key={a.id} className="border-bottom py-2">
+          <div><span className="text-primary" aria-label={`${a.nota} de 5`}>{'★'.repeat(a.nota)}</span>{'☆'.repeat(5 - a.nota)} <strong>{a.cliente}</strong> <span className="apagado small">{new Date(a.criado_em).toLocaleDateString('pt-BR')}</span></div>
+          {a.comentario && <p className="mb-1">{a.comentario}</p>}
+          {a.resposta && <p className="small apagado mb-0">Resposta da empresa: {a.resposta}</p>}
+        </div>
+      ))}
+    </section>
+  );
 }
 
 /** RF08: página do espaço com fotos, ficha, regras, política e o card de reserva. */
@@ -41,7 +58,7 @@ export default function Espaco() {
       <div className="sobretitulo">{e.categoria} · {e.regiao}</div>
       <h1 className="display-lg mb-1">{e.nome}</h1>
       <p className="apagado">{e.endereco} · {e.empresa.nome_fantasia}
-        {e.avaliacoes.total > 0 && <> · <span aria-label={`nota ${Number(e.avaliacoes.media).toFixed(1)} de 5`}><span className="text-primary">★</span> {Number(e.avaliacoes.media).toFixed(1)} ({e.avaliacoes.total})</span></>}</p>
+        {e.avaliacoes.total > 0 && <> · <span aria-label={`nota ${nota(e.avaliacoes.media)} de 5`}><span className="text-primary">★</span> {nota(e.avaliacoes.media)} ({e.avaliacoes.total})</span></>}</p>
 
       <div className="row g-4">
         <div className="col-12 col-lg-8">
@@ -95,6 +112,7 @@ export default function Espaco() {
               ))}
             </dl>
           </details>
+          {e.avaliacoes.total > 0 && <Avaliacoes id={e.id} />}
           {e.latitude != null && <div className="mt-4"><h2 className="h5">Localização</h2><MapaPonto lat={e.latitude} lng={e.longitude} /></div>}
         </div>
 

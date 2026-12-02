@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { useSessao } from '../sessao.jsx';
 import { Alerta, Campo, useEnvio } from '../componentes/Formulario.jsx';
 
-const AVISOS = { cliente: { reserva_aprovada: 'Reserva aprovada', reserva_cancelada: 'Reserva recusada ou cancelada' } };
+const AVISOS = { cliente: { reserva_aprovada: 'Reserva aprovada', reserva_cancelada: 'Reserva recusada, cancelada ou expirada', pagamento: 'Pagamento', reserva_reagendada: 'Reserva reagendada', lembrete: 'Lembrete na véspera', avaliacao: 'Resposta à minha avaliação' } };
 
 /** Meu perfil: dados, consentimentos e direitos da LGPD (exportar e excluir a conta). */
 export default function Perfil() {

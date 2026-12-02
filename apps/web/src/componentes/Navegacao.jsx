@@ -40,6 +40,7 @@ const PAGINAS = {
   '/como-funciona': [['Como funciona']],
   '/contato': [['Contato e dúvidas']],
   '/privacidade': [['Política de privacidade']],
+  '/termos': [['Termos de uso']],
   '/entrar': [['Entrar']],
   '/cadastro': [['Criar conta']],
 };

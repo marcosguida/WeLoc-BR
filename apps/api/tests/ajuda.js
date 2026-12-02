@@ -37,7 +37,7 @@ export async function usuario(tipo, extra = {}) {
     data: { nome: 'Pessoa Teste', email: novoEmail(), cpf: novoCpf(), senha_hash: HASH, tipo, ...extra },
     select: { id: true, email: true },
   });
-  return { ...u, token: assinar(u.id) };
+  return { ...u, token: assinar(u.id, HASH) };
 }
 
 /** Empresa com gestor; status 'aprovada' ganha assinatura em teste no plano indicado. */

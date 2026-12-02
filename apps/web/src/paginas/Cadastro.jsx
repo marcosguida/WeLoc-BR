@@ -32,7 +32,7 @@ export default function Cadastro() {
         <Campo rotulo="Senha" nome="senha" type="password" autoComplete="new-password" minLength="8" ajuda="Ao menos 8 caracteres" erros={campos} required />
         <div className="form-check mb-2">
           <input className={`form-check-input${campos.aceite_termos ? ' is-invalid' : ''}`} type="checkbox" id="termos" name="aceite_termos" />
-          <label className="form-check-label" htmlFor="termos">Li e aceito os termos de uso e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a></label>
+          <label className="form-check-label" htmlFor="termos">Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a></label>
           {campos.aceite_termos && <div className="invalid-feedback">{campos.aceite_termos[0]}</div>}
         </div>
         <div className="form-check mb-3">
