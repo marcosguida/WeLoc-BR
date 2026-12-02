@@ -74,58 +74,139 @@ export const empresas = [
       },
     ],
   },
-  // Locais reais de Palmas (pesquisa de nov/2026). Endereços públicos; contatos, documentos e gestores são fictícios
-  // e os valores são estimativas de mercado, não tabela oficial dos locais. As fotos são as do site (apps/web/public/fotos).
   {
-    cnpj: '30450670000170', razao_social: 'Colégio Militar do Estado do Tocantins Unidade II', nome_fantasia: 'Colégio Militar Unidade II',
-    email: 'contato@cmto2.exemplo', whatsapp: '5563994440001', endereco: 'Quadra 206 Norte, Plano Diretor Norte, Palmas-TO', cep: '77006206', plano: 'Essencial',
-    gestor: { nome: 'Marcos Andrade', cpf: '33366699957', email: 'gestor@cmto2.exemplo', telefone: '5563994440002' },
+    // Endereço e telefone reais; CNPJ, razão social, e-mail e gestor são fictícios até a empresa enviar os dados.
+    cnpj: '30450670000170', razao_social: 'Flu Sports Escolinhas Esportivas Ltda', nome_fantasia: 'Flu Sports - Escolinhas do Fluminense', email: 'contato@flusports.exemplo',
+    whatsapp: '556332146444', endereco: '404 Sul (ARSE 41), Avenida 2, Plano Diretor Sul, Palmas-TO', cep: '77021500', plano: 'Profissional',
+    gestor: { nome: 'Gestor Flu Sports', cpf: '33366699957', email: 'gestor@flusports.exemplo', telefone: '556332146444' },
     espacos: [
       {
-        nome: 'Quadra Poliesportiva Coberta CMTO II', categoria: 'Quadra esportiva', capacidade: 20, regiao: 'Plano Diretor Norte',
-        descricao: 'Quadra coberta da Unidade Senador Antônio Luiz Maya, liberada fora do horário de aulas para futsal, vôlei e basquete.',
-        endereco: 'Quadra 206 Norte, Palmas-TO', latitude: -10.1752, longitude: -48.3247, duracao_minima: 60, intervalo_preparo: 0,
-        comodidades: ['Cobertura', 'Iluminação', 'Banheiros', 'Arquibancada'], sinal_percentual: 50, exige_aprovacao: true,
-        horarios: [
-          ...[1, 2, 3, 4, 5].map((d) => ({ dia_semana: d, abre: '18:30', fecha: '22:00' })),
-          ...[6, 0].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '18:00' })),
-        ],
-        tarifas: [...porHora([1, 2, 3, 4, 5], [['18:30', '22:00', 9000]]), ...porHora([6, 0], [['08:00', '18:00', 8000]])],
-        fotos: ['/fotos/quadra.jpg'],
-      },
-    ],
-  },
-  {
-    cnpj: '40560780000149', razao_social: 'Escola Flamengo Palmas Ltda', nome_fantasia: 'Escola Flamengo Palmas', email: 'contato@flamengopalmas.exemplo',
-    whatsapp: '5563994440011', endereco: 'Quadra 212 Sul, Plano Diretor Sul, Palmas-TO', cep: '77020212', plano: 'Essencial',
-    gestor: { nome: 'Renata Prado', cpf: '44477700083', email: 'gestor@flamengopalmas.exemplo', telefone: '5563994440012' },
-    espacos: [
-      {
-        nome: 'Campo Society Escola Flamengo 212 Sul', categoria: 'Quadra esportiva', capacidade: 14, regiao: 'Plano Diretor Sul',
-        descricao: 'Campo de grama sintética da unidade Centro 212. Os horários fora dos treinos ficam abertos para o racha.',
-        endereco: 'Quadra 212 Sul, Palmas-TO', latitude: -10.2005, longitude: -48.3225, duracao_minima: 60, intervalo_preparo: 10,
-        comodidades: ['Grama sintética', 'Iluminação', 'Vestiário', 'Estacionamento'], sinal_percentual: 50,
+        nome: 'Campo Society Flu Sports', categoria: 'Quadra esportiva', capacidade: 14, regiao: 'Plano Diretor Sul',
+        endereco: '404 Sul (ARSE 41), Avenida 2, Palmas-TO', latitude: -10.1975, longitude: -48.3215, duracao_minima: 60, intervalo_preparo: 10,
+        comodidades: ['Grama sintética', 'Iluminação', 'Vestiário', 'Lanchonete', 'Estacionamento'], sinal_percentual: 50,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '23:00' })),
         tarifas: porHora(todosOsDias, [['07:00', '18:00', 12000], ['18:00', '23:00', 16000]]),
-        fotos: ['/fotos/futsal.jpg'],
+        fotos: ['seed/flu-sports-society.jpg'],
+      },
+      {
+        nome: 'Quadra de Areia Flu Sports', categoria: 'Quadra esportiva', capacidade: 10, regiao: 'Plano Diretor Sul',
+        endereco: '404 Sul (ARSE 41), Avenida 2, Palmas-TO', latitude: -10.1975, longitude: -48.3215, duracao_minima: 60, intervalo_preparo: 0,
+        comodidades: ['Iluminação', 'Lanchonete', 'Estacionamento'], sinal_percentual: 30,
+        horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '22:00' })),
+        tarifas: porHora(todosOsDias, [['07:00', '17:00', 6000], ['17:00', '22:00', 8000]]),
+        fotos: ['seed/flu-sports-areia.jpg', 'seed/flu-sports-areia-2.jpg'],
       },
     ],
   },
   {
-    cnpj: '50670890000117', razao_social: 'Guerreirinhos Escola de Futebol Ltda', nome_fantasia: 'Escolinha do Fluminense', email: 'contato@fluminensepalmas.exemplo',
-    whatsapp: '5563994440021', endereco: 'Quadra 604 Sul, Av. NS-02, Plano Diretor Sul, Palmas-TO', cep: '77022604', plano: 'Essencial',
-    gestor: { nome: 'Paulo Henrique Dias', cpf: '55588811194', email: 'gestor@fluminensepalmas.exemplo', telefone: '5563994440022' },
+    // Endereço, CEP e telefone reais (Google); CNPJ, razão social, e-mail e gestor são fictícios até a empresa enviar os dados.
+    cnpj: '40560780000149', razao_social: 'Escola Flamengo Palmas Ltda', nome_fantasia: 'Escola Flamengo Palmas', email: 'contato@escolaflamengo.exemplo',
+    whatsapp: '5563999428676', endereco: 'Quadra 212 Sul, Rua SR 13, 5, Plano Diretor Sul, Palmas-TO', cep: '77020618', plano: 'Profissional',
+    gestor: { nome: 'Gestor Escola Flamengo', cpf: '44477722214', email: 'gestor@escolaflamengo.exemplo', telefone: '5563999428676' },
     espacos: [
       {
-        nome: 'Campo Society Fluminense 604 Sul', categoria: 'Quadra esportiva', capacidade: 14, regiao: 'Plano Diretor Sul',
-        descricao: 'Campo society da Escolinha do Fluminense (Guerreirinhos), sede da Copa Palmas de Futebol Society.',
-        endereco: 'Quadra 604 Sul, Av. NS-02, Palmas-TO', latitude: -10.2190, longitude: -48.3290, duracao_minima: 60, intervalo_preparo: 10,
-        comodidades: ['Grama sintética', 'Iluminação', 'Arquibancada', 'Lanchonete'], sinal_percentual: 50,
+        nome: 'Campo Society Escola Flamengo', categoria: 'Quadra esportiva', capacidade: 14, regiao: 'Plano Diretor Sul',
+        endereco: 'Quadra 212 Sul, Rua SR 13, 5, Palmas-TO', latitude: -10.1935, longitude: -48.3390, duracao_minima: 60, intervalo_preparo: 10,
+        comodidades: ['Grama sintética', 'Iluminação', 'Vestiário', 'Estacionamento', 'Acessibilidade'], sinal_percentual: 50,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '23:00' })),
-        tarifas: porHora(todosOsDias, [['07:00', '18:00', 10000], ['18:00', '23:00', 14000]]),
-        fotos: ['/fotos/futsal.jpg?604-sul'],
+        tarifas: porHora(todosOsDias, [['07:00', '18:00', 12000], ['18:00', '23:00', 16000]]),
+        fotos: ['seed/escola-flamengo-campo.jpg', 'seed/escola-flamengo-turma.jpg', 'seed/escola-flamengo-fachada.jpg', 'seed/escola-flamengo-entrada.jpg'],
+      },
+      {
+        nome: 'Quadra de Areia Escola Flamengo', categoria: 'Quadra esportiva', capacidade: 8, regiao: 'Plano Diretor Sul',
+        endereco: 'Quadra 212 Sul, Rua SR 13, 5, Palmas-TO', latitude: -10.1935, longitude: -48.3390, duracao_minima: 60, intervalo_preparo: 0,
+        comodidades: ['Beach tennis', 'Futevôlei', 'Vôlei', 'Iluminação', 'Estacionamento'], sinal_percentual: 30,
+        horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '22:00' })),
+        tarifas: porHora(todosOsDias, [['07:00', '17:00', 6000], ['17:00', '22:00', 8000]]),
+        fotos: ['seed/escola-flamengo-fachada.jpg'],
       },
     ],
+  },
+  {
+    // Endereço real; CNPJ, e-mail e gestor fictícios. Espaço sem foto fica fora da vitrine até receber uma.
+    cnpj: '50670890000117', razao_social: 'Instituto Federal do Tocantins - Campus Palmas', nome_fantasia: 'IFTO Campus Palmas', email: 'esportes@ifto.exemplo',
+    whatsapp: '556332364000', endereco: 'Quadra AE 310 Sul, Av. NS 10, Plano Diretor Sul, Palmas-TO', cep: '77021090', plano: 'Rede',
+    gestor: { nome: 'Coordenação de Esportes IFTO', cpf: '55588833325', email: 'gestor@ifto.exemplo', telefone: '556332364000' },
+    espacos: [
+      ['Ginásio Poliesportivo IFTO', 'Quadra esportiva', 200, ['Futsal', 'Basquete', 'Vôlei', 'Arquibancada', 'Iluminação', 'Vestiário', 'Acessibilidade'], 15000, ['seed/ifto-ginasio.jpg', 'seed/ifto-ginasio-bola.jpg']],
+      ['Quadra Anexa IFTO', 'Quadra esportiva', 20, ['Futsal', 'Vôlei', 'Iluminação', 'Acessibilidade'], 8000, []],
+      ['Quadra Externa IFTO', 'Quadra esportiva', 14, ['Iluminação', 'Acessibilidade'], 6000, []],
+      ['Quadra de Areia IFTO', 'Quadra esportiva', 8, ['Vôlei de areia', 'Iluminação'], 5000, []],
+      ['Campo de Futebol IFTO', 'Quadra esportiva', 22, ['Vestiário', 'Acessibilidade'], 15000, []],
+      ['Piscina IFTO', 'Área de lazer', 30, ['Vestiário', 'Acessibilidade'], 20000, []],
+      ['Área de Convivência IFTO', 'Área de lazer', 80, ['Acessibilidade', 'Banheiros'], 10000, []],
+    ].map(([nome, categoria, capacidade, comodidades, valorHora, fotos]) => ({
+      nome, categoria, capacidade, comodidades, fotos, regiao: 'Plano Diretor Sul', endereco: 'Quadra AE 310 Sul, Av. NS 10, Palmas-TO',
+      latitude: -10.1995, longitude: -48.3115, duracao_minima: 60, intervalo_preparo: 15, sinal_percentual: 50, exige_aprovacao: true,
+      horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '08:00', fecha: '22:00' })),
+      tarifas: porHora(todosOsDias, [['08:00', '22:00', valorHora]]),
+    })),
+  },
+  {
+    // Endereço e telefone reais; CNPJ, e-mail e gestor fictícios. Só o auditório é alugado.
+    cnpj: '60780910000166', razao_social: 'Colégio Militar do Estado do Tocantins - Unidade II Senador Antônio Luiz Maya', nome_fantasia: 'Colégio Militar do Tocantins - Unidade II',
+    email: 'eventos@cmto.exemplo', whatsapp: '556332336468', endereco: '206 Norte, Av. LO-11, 4, Lote 04, Plano Diretor Norte, Palmas-TO', cep: '77006218', plano: 'Essencial',
+    gestor: { nome: 'Coordenação de Eventos CMTO', cpf: '66611144447', email: 'gestor@cmto.exemplo', telefone: '556332336468' },
+    espacos: [
+      {
+        nome: 'Auditório Colégio Militar 206 Norte', categoria: 'Auditório', capacidade: 400, regiao: 'Plano Diretor Norte',
+        endereco: '206 Norte, Av. LO-11, 4, Lote 04, Palmas-TO', latitude: -10.1745, longitude: -48.3300, duracao_minima: 240, intervalo_preparo: 60,
+        comodidades: ['Ar-condicionado', 'Palco', 'Projetor', 'Som', 'Acessibilidade', 'Estacionamento'], sinal_percentual: 50, exige_aprovacao: true,
+        horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '08:00', fecha: '22:00' })),
+        tarifas: todosOsDias.flatMap((d) => [['08:00', '12:00'], ['13:00', '17:00'], ['18:00', '22:00']].map(([inicio, fim]) => (
+          { modalidade: 'periodo', dia_semana: d, inicio, fim, valor_centavos: 80000 }))),
+        fotos: ['seed/cmto-auditorio.jpg', 'seed/cmto-fachada.jpg'],
+      },
+    ],
+  },
+  {
+    // Dados e fotos de leanempresarial.com.br; CNPJ, razão social, e-mail de login e gestor fictícios (o site não traz), preços estimados.
+    // Estações, salas privativas e endereço fiscal são mensalidades: o WeLoc reserva por hora/período/diária, então ficaram de fora.
+    cnpj: '70891020000185', razao_social: 'Lean Espaço Empresarial Ltda', nome_fantasia: 'Lean Espaço Empresarial', email: 'contato@lean.exemplo',
+    whatsapp: '5563981086464', endereco: 'Ed. Freire, 104 Norte, Av. LO-4, Lote 39, Salas 3, 5 e 6, Plano Diretor Norte, Palmas-TO', cep: '77006032', plano: 'Profissional',
+    gestor: { nome: 'Gestor Lean', cpf: '77722255558', email: 'gestor@lean.exemplo', telefone: '5563981086464' },
+    espacos: [
+      {
+        nome: 'Sala de Reunião Lean 104 Norte', categoria: 'Sala de reunião', capacidade: 6, regiao: 'Plano Diretor Norte',
+        endereco: 'Ed. Freire, 104 Norte, Av. LO-4, Lote 39, Palmas-TO', latitude: -10.1790, longitude: -48.3330, duracao_minima: 60, intervalo_preparo: 15,
+        comodidades: ['Wi-Fi', 'TV', 'Ar-condicionado', 'Café', 'Água', 'Recepção'], sinal_percentual: 100,
+        horarios: [1, 2, 3, 4, 5].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '18:00' })),
+        tarifas: porHora([1, 2, 3, 4, 5], [['08:00', '18:00', 6000]]),
+        fotos: ['seed/lean-reuniao.jpg', 'seed/lean-reuniao-2.jpg', 'seed/lean-recepcao.jpg'],
+      },
+      {
+        nome: 'Miniauditório Lean Offices', categoria: 'Auditório', capacidade: 20, regiao: 'Plano Diretor Norte',
+        endereco: 'Ed. Bastos, 104 Norte, LO-04, Lote 27, Salas 03, 04 e 05, Palmas-TO', latitude: -10.1790, longitude: -48.3330, duracao_minima: 240, intervalo_preparo: 30,
+        comodidades: ['Wi-Fi', 'TV', 'Ar-condicionado', 'Café', 'Suporte técnico'], sinal_percentual: 50,
+        horarios: [1, 2, 3, 4, 5].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '18:00' })),
+        tarifas: [1, 2, 3, 4, 5].flatMap((d) => [
+          { modalidade: 'periodo', dia_semana: d, inicio: '08:00', fim: '12:00', valor_centavos: 35000 },
+          { modalidade: 'periodo', dia_semana: d, inicio: '13:00', fim: '18:00', valor_centavos: 40000 },
+          { modalidade: 'diaria', dia_semana: d, inicio: null, fim: null, valor_centavos: 65000 },
+        ]),
+        fotos: ['seed/lean-miniauditorio.jpg', 'seed/lean-miniauditorio-2.jpg', 'seed/lean-recepcao-offices.jpg'],
+      },
+    ],
+  },
+  {
+    // Endereço, CEP, telefone e horário reais; CNPJ, razão social, e-mail e gestor fictícios, preços e capacidades estimados.
+    cnpj: '80912030000103', razao_social: 'Mercatto Mall Palmas Ltda', nome_fantasia: 'Mercatto Mall Palmas', email: 'contato@mercatto.exemplo',
+    whatsapp: '5563992824345', endereco: '203 Sul, Av. NS 01, 02, Plano Diretor Sul, Palmas-TO', cep: '77015216', plano: 'Essencial',
+    gestor: { nome: 'Gestor Mercatto', cpf: '88833366669', email: 'gestor@mercatto.exemplo', telefone: '5563992824345' },
+    // Dom a Qua 11h-00h, Qui a Sáb 11h-01h; a agenda não cruza a meia-noite, então fecha às 23:59
+    espacos: [
+      ['Sala de Reunião Mercatto Mall', 'Sala de reunião', 8, ['Wi-Fi', 'TV', 'Ar-condicionado', 'Serviço de restaurante'], 'hora', ['seed/mercatto-reuniao.jpg']],
+      ['Espaço Privativo Mercatto Mall', 'Salão de festas', 40, ['Ar-condicionado', 'Cardápio de happy hour', 'Coquetéis', 'Serviço de restaurante'], 'periodo', ['seed/mercatto-eventos.jpg']],
+    ].map(([nome, categoria, capacidade, comodidades, modalidade, fotos]) => ({
+      nome, categoria, capacidade, comodidades, fotos, regiao: 'Plano Diretor Sul', endereco: '203 Sul, Av. NS 01, 02, Palmas-TO',
+      latitude: -10.1870, longitude: -48.3350, duracao_minima: modalidade === 'hora' ? 60 : 240, intervalo_preparo: 30,
+      sinal_percentual: 50, exige_aprovacao: modalidade === 'periodo',
+      horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '11:00', fecha: '23:59' })),
+      tarifas: modalidade === 'hora'
+        ? porHora(todosOsDias, [['11:00', '23:59', 8000]])
+        : todosOsDias.flatMap((d) => [['11:00', '16:00', 60000], ['18:00', '23:59', 90000]].map(([inicio, fim, valor_centavos]) => (
+          { modalidade: 'periodo', dia_semana: d, inicio, fim, valor_centavos }))),
+    })),
   },
   {
     cnpj: '60780900000120', razao_social: 'Centro Social Padre Alcides Spolidoro', nome_fantasia: 'Centro Social Padre Alcides', email: 'contato@padrealcides.exemplo',
@@ -140,46 +221,6 @@ export const empresas = [
         horarios: [5, 6, 0].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '23:59' })),
         tarifas: [5, 6, 0].map((d) => ({ modalidade: 'diaria', dia_semana: d, inicio: null, fim: null, valor_centavos: d === 6 ? 80000 : 60000 })),
         fotos: ['/fotos/salao.jpg'],
-      },
-    ],
-  },
-  {
-    cnpj: '70890010000125', razao_social: 'Lean Espaço Empresarial Ltda', nome_fantasia: 'Lean Offices', email: 'contato@leanoffices.exemplo',
-    whatsapp: '5563994440041', endereco: 'Ed. Bastos, 104 Norte, LO-04, Lote 27, Plano Diretor Norte, Palmas-TO', cep: '77006032', plano: 'Profissional',
-    gestor: { nome: 'Fernanda Lopes', cpf: '77700033340', email: 'gestor@leanoffices.exemplo', telefone: '5563994440042' },
-    espacos: [
-      {
-        nome: 'Sala de Reunião Lean Offices', categoria: 'Sala de reunião', capacidade: 8, regiao: 'Plano Diretor Norte',
-        descricao: 'Sala de reunião com TV e videoconferência no Ed. Bastos, em frente à Praça dos Povos Indígenas.',
-        endereco: 'Ed. Bastos, 104 Norte, LO-04, Lote 27, Palmas-TO', latitude: -10.1797, longitude: -48.3317, duracao_minima: 60, intervalo_preparo: 15,
-        comodidades: ['Wi-Fi', 'TV', 'Ar-condicionado', 'Café expresso', 'Acesso 24h'], sinal_percentual: 100,
-        horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '00:00', fecha: '23:59' })),
-        tarifas: porHora(todosOsDias, [['00:00', '23:59', 7000]]),
-        fotos: ['/fotos/sala-reuniao.jpg'],
-      },
-      {
-        nome: 'Miniauditório Lean Offices', categoria: 'Auditório', capacidade: 30, regiao: 'Plano Diretor Norte',
-        descricao: 'Miniauditório com projetor e som para cursos, workshops e palestras.',
-        endereco: 'Ed. Bastos, 104 Norte, LO-04, Lote 27, Palmas-TO', latitude: -10.1797, longitude: -48.3317, duracao_minima: 120, intervalo_preparo: 30,
-        comodidades: ['Projetor', 'Som', 'Wi-Fi', 'Ar-condicionado', 'Copa'], sinal_percentual: 50,
-        horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '22:00' })),
-        tarifas: [
-          ...porHora(todosOsDias, [['07:00', '22:00', 15000]]),
-          ...todosOsDias.flatMap((d) => [
-            { modalidade: 'periodo', dia_semana: d, inicio: '08:00', fim: '12:00', valor_centavos: 50000 },
-            { modalidade: 'periodo', dia_semana: d, inicio: '13:00', fim: '18:00', valor_centavos: 60000 },
-          ]),
-        ],
-        fotos: ['/fotos/auditorio.jpg'],
-      },
-      {
-        nome: 'Sala Privativa Lean Offices', categoria: 'Sala de coworking', capacidade: 6, regiao: 'Plano Diretor Norte',
-        descricao: 'Sala privativa mobiliada para equipes de 2 a 6 pessoas, por diária, com copa e recepção.',
-        endereco: 'Ed. Bastos, 104 Norte, LO-04, Lote 27, Palmas-TO', latitude: -10.1797, longitude: -48.3317, duracao_minima: 60, intervalo_preparo: 0,
-        comodidades: ['Wi-Fi', 'Ar-condicionado', 'Café expresso', 'Recepção', 'Acesso 24h'], sinal_percentual: 100,
-        horarios: [1, 2, 3, 4, 5].map((d) => ({ dia_semana: d, abre: '00:00', fecha: '23:59' })),
-        tarifas: [1, 2, 3, 4, 5].map((d) => ({ modalidade: 'diaria', dia_semana: d, inicio: null, fim: null, valor_centavos: 18000 })),
-        fotos: ['/fotos/sala-reuniao.jpg?privativa'],
       },
     ],
   },
