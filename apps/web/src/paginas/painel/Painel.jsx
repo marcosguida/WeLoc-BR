@@ -5,6 +5,7 @@ import { AreaAdmin, Icone } from '../../componentes/AreaAdmin.jsx';
 import { dinheiro, hojeLocal, somarDias } from '../../formatos.js';
 import { ListaReservas } from './Reservas.jsx';
 import { GraficoDias, Rosca } from '../../componentes/Graficos.jsx';
+import { PrimeirosPassos } from './Resultados.jsx';
 
 /** Área da empresa. O atendente não vê equipe nem dados da empresa. */
 export function Painel() {
@@ -12,7 +13,7 @@ export function Painel() {
   const gestor = usuario.perfil === 'gestor';
   const menu = [
     { grupo: 'Operação', itens: [['/painel', 'Visão geral', 'painel', true], ['/painel/operacao', 'Operação', 'documento'], ['/painel/reservas', 'Reservas', 'agenda'], ['/painel/espacos', 'Espaços', 'espaco']] },
-    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/relatorios', 'Relatórios', 'financeiro'], ['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Faturas', 'fatura'], ['/painel/planos', 'Planos', 'plano']] }] : []),
+    ...(gestor ? [{ grupo: 'Gestão', itens: [['/painel/relatorios', 'Relatórios', 'financeiro'], ['/painel/financeiro', 'Financeiro', 'fatura'], ['/painel/avaliacoes', 'Avaliações', 'cliente'], ['/painel/equipe', 'Equipe', 'equipe'], ['/painel/empresa', 'Empresa', 'empresa'], ['/painel/faturas', 'Faturas', 'fatura'], ['/painel/planos', 'Planos', 'plano']] }] : []),
   ];
   return <AreaAdmin menu={menu} subtitulo={usuario.empresa?.nome_fantasia} notificacoes="/painel/notificacoes" upgrade={gestor ? '/painel/planos' : undefined} />;
 }
@@ -22,6 +23,7 @@ const PAGAS = ['confirmada', 'em_uso', 'concluida', 'nao_compareceu'];
 
 /** Visão geral analítica: 14 dias para trás e 14 para frente. */
 export function VisaoGeral() {
+  const { usuario } = useSessao();
   const hoje = hojeLocal();
   const de = somarDias(hoje, -13);
   const ate = somarDias(hoje, 14);
@@ -53,6 +55,7 @@ export function VisaoGeral() {
 
   return (
     <>
+      {usuario.perfil === 'gestor' && <PrimeirosPassos />}
       <div className="row g-3 mb-3">
         {kpis.map(([icone, t, v, sub], i) => (
           <div key={t} className="col-6 col-xl-3">

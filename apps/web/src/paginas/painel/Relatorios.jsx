@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useApi } from '../../api.js';
 import { Calendario } from '../../componentes/Seletor.jsx';
 import { Barras, Funil, MapaCalor, Rosca, nomeMes } from '../../componentes/Graficos.jsx';
@@ -19,7 +20,8 @@ export default function Relatorios() {
       <div className="d-flex flex-wrap gap-2 align-items-end mb-3 nao-imprimir">
         <div><label className="form-label" htmlFor="rel-de">De</label><Calendario id="rel-de" min="2000-01-01" value={f.de} onChange={(de) => de && setF({ de, ate: f.ate < de ? de : f.ate })} /></div>
         <div><label className="form-label" htmlFor="rel-ate">Até</label><Calendario id="rel-ate" min={f.de} value={f.ate} onChange={(ate) => ate && setF({ ...f, ate })} /></div>
-        <button type="button" className="btn btn-contorno ms-auto" onClick={() => window.print()}>Baixar PDF</button>
+        <Link to="/painel/relatorios/reservas" className="btn btn-contorno ms-auto">Relatório de reservas (PDF)</Link>
+        <button type="button" className="btn btn-contorno" onClick={() => window.print()}>Baixar PDF</button>
       </div>
       {erro && <div role="alert" className="alert alert-danger">{erro}</div>}
       {!d ? !erro && <p role="status">Carregando…</p> : (

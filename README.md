@@ -23,7 +23,7 @@ O histórico de decisões está em [Docs/HISTORICO.md](Docs/HISTORICO.md) e o si
 10. Em outro terminal, `npm run dev:web` sobe o site em http://localhost:5173 (o Vite repassa `/api` para a API local). Suba a API antes: sem ela o site mostra erros `ECONNREFUSED` no terminal.
 11. `npm test` e `npm run lint` validam tudo.
 
-Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `admin@weloc.com.br` (administração), `gestor@arenapalmas.exemplo`, `gestor@celebrar.exemplo`, `gestor@flusports.exemplo`, `gestor@escolaflamengo.exemplo`, `gestor@ifto.exemplo`, `gestor@cmto.exemplo`, `gestor@lean.exemplo` e `gestor@mercatto.exemplo` (empresas), `ana@cliente.exemplo` e `bruno@cliente.exemplo` (clientes).
+Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `admin@weloc.com.br` (administração), `gestor@arenapalmas.exemplo`, `gestor@celebrar.exemplo`, `gestor@flusports.exemplo`, `gestor@escolaflamengo.exemplo`, `gestor@ifto.exemplo`, `gestor@cmto.exemplo`, `gestor@lean.exemplo`, `gestor@mercatto.exemplo` e `gestor@padrealcides.exemplo` (empresas), `ana@cliente.exemplo` e `bruno@cliente.exemplo` (clientes).
 
 ## Scripts (raiz)
 
@@ -36,7 +36,7 @@ Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `ad
 | `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | `prisma migrate dev` no banco de desenvolvimento |
-| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 8 empresas, 20 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
+| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 9 empresas (7 delas locais reais de Palmas com valores aproximados), 21 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
 
 O `.env` e as variáveis da Vercel só guardam segredos; nada disso vai para o Git.
 
@@ -53,6 +53,8 @@ Estão todas documentadas em [apps/api/.env.example](apps/api/.env.example). Seg
 - Produção sai da branch `main`; os outros pushes geram previews.
 - Cadastre as variáveis do `.env.example` em Production e em Preview. Não cadastre `TESTE_DATABASE_URL`, `ADMIN_*` nem `SEED_SENHA`.
 - Para conferir o deploy: `curl https://<projeto>.vercel.app/api/v1/saude`.
+- **Rotinas automáticas:** cadastre `CRON_SECRET` na Vercel. O `apps/api/vercel.json` agenda o Vercel Cron 1x por dia (limite do plano Hobby). Para rodar a cada 5 min, crie um job no cron-job.org com `GET https://<api>/api/v1/rotinas` e o cabeçalho `Authorization: Bearer <CRON_SECRET>`.
+- **Pagamento:** é simulado (demonstração). O cliente paga a pré-reserva por Pix ou cartão fictícios em Minhas reservas; cartão com final 0002 simula recusa. Nenhum dado de cartão vai ao servidor.
 
 ## Padrões da API
 

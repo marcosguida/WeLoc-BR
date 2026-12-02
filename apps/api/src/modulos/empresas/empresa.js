@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma.js';
 import { ErroApi } from '../../lib/erros.js';
 import { criarRotas } from '../../lib/rota.js';
 import { email, telefone } from '../../lib/campos.js';
+import { publicavel } from '../publico/publicavel.js';
 
 const texto = (max) => z.string().trim().min(2).max(max);
 
@@ -62,7 +63,21 @@ const s = {
     .refine((o) => Object.keys(o).length > 0, 'Informe ao menos um campo'),
 };
 
+/** Checklist do painel: o que falta para o primeiro espaço aparecer na vitrine. */
+export async function primeirosPassos(empresaId) {
+  const doEspaco = (extra) => prisma.espaco.count({ where: { empresa_id: empresaId, ativo: true, ...extra } });
+  const [espaco, horario, tarifa, foto, politica, documento, publicado] = await Promise.all([
+    doEspaco({}), doEspaco({ horarios: { some: {} } }), doEspaco({ tarifas: { some: {} } }), doEspaco({ fotos: { some: {} } }),
+    prisma.politica_cancelamento.count({ where: { empresa_id: empresaId } }),
+    prisma.documento_empresa.count({ where: { empresa_id: empresaId } }),
+    prisma.espaco.count({ where: { ...publicavel(), empresa_id: empresaId } }),
+  ]);
+  return { espaco: espaco > 0, horario: horario > 0, tarifa: tarifa > 0, foto: foto > 0, politica: politica > 0, documento: documento > 0, publicado: publicado > 0 };
+}
+
 const r = criarRotas('', 'Empresa');
+
+r.get('/empresa/primeiros-passos', { resumo: 'O que falta para publicar o primeiro espaço', perfis: ['gestor'] }, async (req) => ({ data: await primeirosPassos(req.usuario.empresaId) }));
 
 r.get('/empresa', { resumo: 'Dados da minha empresa', perfis: ['gestor', 'atendente'] }, async (req) => ({ data: await obter(req.usuario.empresaId) }));
 
