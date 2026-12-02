@@ -17,7 +17,7 @@ export default function MinhasReservas() {
 
   return (
     <div className="container py-4">
-      <h1 className="h2 mb-3">Minhas reservas</h1>
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h1 className="h2 m-0">Minhas reservas</h1><Link to="/minhas-reservas/extrato" className="btn btn-contorno btn-sm">Extrato em PDF</Link></div>
       {fiel.length > 0 && (
         <section className="painel-dica mb-4" aria-label="Cliente Fiel">
           <strong>Cliente Fiel</strong>
