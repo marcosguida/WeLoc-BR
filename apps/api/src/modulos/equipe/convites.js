@@ -69,7 +69,7 @@ export async function aceitar({ token, cpf, telefone, senha }) {
       select: { id: true, nome: true },
     });
   });
-  return { token: assinar(usuario.id), usuario: { ...usuario, tipo: 'membro' } };
+  return { token: assinar(usuario.id, senha_hash), usuario: { ...usuario, tipo: 'membro' } };
 }
 
 const s = {

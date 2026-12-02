@@ -55,7 +55,7 @@ export async function detalhe(condicao) {
      WHERE ${condicao}`;
   if (!reserva) throw naoEncontrado('Reserva');
   const { espaco_id, ...dados } = reserva;
-  const [espaco, pagamentos] = await Promise.all([
+  const [espaco, pagamentos, avaliacao] = await Promise.all([
     prisma.espaco.findUnique({
       where: { id: espaco_id },
       select: {
@@ -65,10 +65,11 @@ export async function detalhe(condicao) {
     }),
     prisma.pagamento.findMany({
       where: { reserva_id: reserva.id },
-      select: { tipo: true, metodo: true, status: true, valor_centavos: true, vencimento: true, pago_em: true },
+      select: { tipo: true, metodo: true, status: true, valor_centavos: true, vencimento: true, pago_em: true, reembolsos: { select: { valor_centavos: true, percentual: true, status: true, processado_em: true } } },
       orderBy: { criado_em: 'asc' },
     }),
+    prisma.avaliacao.findUnique({ where: { reserva_id: reserva.id }, select: { nota: true, comentario: true, resposta: true } }),
   ]);
   // politica_cancelamento é a cópia gravada na criação: vale a da data da reserva (RN06)
-  return { ...dados, espaco, pagamentos };
+  return { ...dados, espaco, pagamentos, avaliacao };
 }

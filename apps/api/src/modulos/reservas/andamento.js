@@ -69,7 +69,7 @@ export async function executar(usuario, id, acao) {
   if (AVISOS[acao]) {
     const { texto, ...aviso } = AVISOS[acao];
     await notificar({ id: atual.cliente_id }, {
-      ...aviso, mensagem: `${atual.espaco.nome}, ${quandoLocal(reserva.inicio)}: ${texto}.`, link: `/minhas-reservas/${reserva.codigo}`,
+      ...aviso, mensagem: `${atual.espaco.nome}, ${quandoLocal(reserva.inicio)}: ${texto}.`, link: `/minhas-reservas/${reserva.codigo}`, email: true,
     });
   }
   return reserva;
