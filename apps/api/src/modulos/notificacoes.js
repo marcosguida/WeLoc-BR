@@ -59,7 +59,7 @@ export async function listar(usuarioId, pagina) {
 }
 
 /** Notificação de outro usuário responde 404. Marcar de novo mantém a data da primeira leitura. */
-export async function marcarLida(usuarioId, id) {
+async function marcarLida(usuarioId, id) {
   const n = await prisma.notificacao.findFirst({ where: { id, usuario_id: usuarioId }, select: { lida_em: true } });
   if (!n) throw naoEncontrado('Notificação');
   const lida_em = n.lida_em ?? (await prisma.notificacao.update({ where: { id }, data: { lida_em: new Date() } })).lida_em;

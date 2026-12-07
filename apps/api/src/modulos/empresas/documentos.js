@@ -7,7 +7,7 @@ import { criarRotas } from '../../lib/rota.js';
 import { params } from '../../lib/campos.js';
 import { notificar } from '../notificacoes.js';
 
-export const TIPOS_DOCUMENTO = ['cartao_cnpj', 'contrato_social', 'comprovante_endereco', 'documento_responsavel', 'alvara', 'outro'];
+const TIPOS_DOCUMENTO = ['cartao_cnpj', 'contrato_social', 'comprovante_endereco', 'documento_responsavel', 'alvara', 'outro'];
 const EXTENSAO = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
 const MAX_DOCUMENTOS = 30;
 
@@ -21,7 +21,7 @@ const prefixo = (empresaId) => `${empresaId}/`;
 
 export const listar = (empresaId) => prisma.documento_empresa.findMany({ where: { empresa_id: empresaId }, select: camposDocumento, orderBy: { criado_em: 'desc' } });
 
-export async function gerarUrl(empresaId, { tipo_arquivo }) {
+async function gerarUrl(empresaId, { tipo_arquivo }) {
   if ((await prisma.documento_empresa.count({ where: { empresa_id: empresaId } })) >= MAX_DOCUMENTOS) throw invalido('limite_documentos', `Máximo de ${MAX_DOCUMENTOS} documentos`);
   const caminho = `${prefixo(empresaId)}${randomUUID()}.${EXTENSAO[tipo_arquivo]}`;
   return { caminho, url: await urlUploadAssinada(caminho, DOCUMENTOS), metodo: 'PUT', content_type: tipo_arquivo };

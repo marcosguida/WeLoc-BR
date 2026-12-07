@@ -59,7 +59,7 @@ export function Seletor({ id, name, opcoes, value, defaultValue, onChange, place
 }
 
 /** Horários de meia em meia hora, das 06:00 às 23:30 (o passo das reservas). */
-export const HORARIOS = Array.from({ length: 36 }, (_, i) => {
+const HORARIOS = Array.from({ length: 36 }, (_, i) => {
   const h = `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
   return { valor: h, rotulo: h };
 });

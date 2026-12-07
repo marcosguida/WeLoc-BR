@@ -181,3 +181,11 @@ EAP 1.4.5, 1.5.2, 1.5.3, 1.6.4, 1.8.2 e 1.8.4 (issues #11, #17, #18, #19, #7 e #
 | Rate limit de escrita (30/min) em reserva, pagamento e ações do cliente | Contador em memória, um por instância serverless; para limite global, store no Postgres ou Redis. |
 | Sem página de preços pública | A página Para empresas mantém o plano sob medida, decisão anterior do autor. |
 | WhatsApp (#22) e ocultar/denunciar avaliação ficam para depois | Precisam de conta na Meta e de moderação pelo admin. |
+
+## Preparação para produção (07/12/2026)
+
+- As fotos reais das empresas saíram de `apps/api/prisma/fotos-seed` e foram para `apps/web/public/fotos/seed`. O seed grava `/fotos/seed/...`, servido pelo próprio site, e não precisa mais de envio manual ao bucket `espacos`.
+- Quatro fotos que só existiam no Storage do projeto de desenvolvimento passaram a usar as fotos genéricas do site.
+- O seed quebrava num banco novo: a foto `escola-flamengo-fachada.jpg` estava em dois espaços, e `espaco_foto.caminho` é único. Corrigido com sufixo `?society`.
+- Limpeza: cópia salva da LGPD (`LGDP_files/`) removida, figuras do pré-projeto movidas para `Docs/figuras`, `export` sem uso removido de 28 funções.
+- README reescrito com badges, mapa dos requisitos da disciplina, arquitetura e passo a passo do deploy.

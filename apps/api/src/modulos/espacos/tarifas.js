@@ -40,13 +40,13 @@ async function validarFaixa(tx, espacoId, tarifa, ignorarId) {
 
 const dadosTarifa = (t) => ({ ...t, inicio: t.inicio && horaParaDate(t.inicio), fim: t.fim && horaParaDate(t.fim) });
 
-export async function listarTarifas(usuario, id) {
+async function listarTarifas(usuario, id) {
   await exigirEspaco(prisma, usuario, id);
   const tarifas = await prisma.tarifa.findMany({ where: { espaco_id: id }, select: camposTarifa, orderBy: [{ dia_semana: 'asc' }, { inicio: 'asc' }] });
   return tarifas.map(formatarTarifa);
 }
 
-export const criarTarifa = (usuario, id, tarifa) =>
+const criarTarifa = (usuario, id, tarifa) =>
   prisma.$transaction(async (tx) => {
     await exigirEspaco(tx, usuario, id);
     await travarEspaco(tx, id);
@@ -54,7 +54,7 @@ export const criarTarifa = (usuario, id, tarifa) =>
     return formatarTarifa(await tx.tarifa.create({ data: { ...dadosTarifa(tarifa), espaco_id: id }, select: camposTarifa }));
   });
 
-export const atualizarTarifa = (usuario, id, tarifaId, tarifa) =>
+const atualizarTarifa = (usuario, id, tarifaId, tarifa) =>
   prisma.$transaction(async (tx) => {
     await exigirEspaco(tx, usuario, id);
     await travarEspaco(tx, id);
@@ -63,7 +63,7 @@ export const atualizarTarifa = (usuario, id, tarifaId, tarifa) =>
     return formatarTarifa(await tx.tarifa.update({ where: { id: tarifaId }, data: dadosTarifa(tarifa), select: camposTarifa }));
   });
 
-export async function removerTarifa(usuario, id, tarifaId) {
+async function removerTarifa(usuario, id, tarifaId) {
   await exigirEspaco(prisma, usuario, id);
   const { count } = await prisma.tarifa.deleteMany({ where: { id: tarifaId, espaco_id: id } });
   if (count === 0) throw naoEncontrado('Tarifa');

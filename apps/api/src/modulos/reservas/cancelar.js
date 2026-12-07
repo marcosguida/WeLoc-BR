@@ -8,7 +8,7 @@ import { filtroEspacos } from '../espacos/acesso.js';
 import { equipeDoEspaco, notificar } from '../notificacoes.js';
 
 // Sem política no espaço: 100% até 7 dias antes, 50% até 2 dias, nada depois.
-export const POLITICA_PADRAO = { faixas: [{ dias_antecedencia: 7, percentual_reembolso: 100 }, { dias_antecedencia: 2, percentual_reembolso: 50 }], sinal_reembolsavel: true };
+const POLITICA_PADRAO = { faixas: [{ dias_antecedencia: 7, percentual_reembolso: 100 }, { dias_antecedencia: 2, percentual_reembolso: 50 }], sinal_reembolsavel: true };
 
 /** RN06: percentual da faixa de maior antecedência que o cancelamento ainda alcança. */
 export function percentualReembolso(politica, inicio, agora = Date.now()) {
