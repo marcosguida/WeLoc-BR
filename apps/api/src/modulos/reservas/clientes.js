@@ -15,7 +15,7 @@ const s = {
   ficha: z.strictObject(filtros),
 };
 
-export async function listarClientes(usuario, { busca, ...pag }) {
+async function listarClientes(usuario, { busca, ...pag }) {
   const daEmpresa = { espaco: filtroEspacos(usuario) };
   const where = {
     reservas: { some: daEmpresa },

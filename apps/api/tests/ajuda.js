@@ -20,7 +20,7 @@ const comDv = (base, valido) => {
 };
 const digitos = (n) => Array.from({ length: n }, () => randomInt(10)).join('');
 export const novoCpf = () => comDv(digitos(9), cpfValido);
-export const novoCnpj = () => comDv(digitos(8) + '0001', cnpjValido);
+const novoCnpj = () => comDv(digitos(8) + '0001', cnpjValido);
 export const novoEmail = () => `teste-${randomUUID()}@weloc.exemplo`;
 
 export const plano = (nome, limite_espacos, limite_membros) =>

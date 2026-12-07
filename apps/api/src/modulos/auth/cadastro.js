@@ -28,7 +28,7 @@ export async function cadastrar({ aceite_termos: _aceite, senha, whatsapp_optin,
   return { token: assinar(usuario.id, senha_hash), usuario: { id: usuario.id, nome: usuario.nome, tipo: 'cliente' } };
 }
 
-export const verificarEmail = ({ token }) =>
+const verificarEmail = ({ token }) =>
   prisma.$transaction(async (tx) => {
     const { usuario_id } = await consumirToken(tx, 'verificacao_email', token);
     await tx.usuario.update({ where: { id: usuario_id }, data: { email_verificado_em: new Date() } });

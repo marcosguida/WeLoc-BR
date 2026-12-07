@@ -28,7 +28,7 @@ export async function clienteDoBalcao({ nome, email, telefone }) {
 }
 
 /** RF12: reserva de balcão ou telefone, com as regras de conflito, funcionamento e preço da vitrine. */
-export async function criarNoBalcao(usuario, { cliente, pago_no_local, ...d }) {
+async function criarNoBalcao(usuario, { cliente, pago_no_local, ...d }) {
   await exigirEspaco(prisma, usuario, d.espaco_id);
   const espaco = await espacoParaReserva(d.espaco_id);
   const clienteId = await clienteDoBalcao(cliente);

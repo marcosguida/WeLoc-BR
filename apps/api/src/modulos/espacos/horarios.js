@@ -10,7 +10,7 @@ export const formatarHorario = (h) => ({ ...h, abre: dateParaHora(h.abre), fecha
 
 export const sobrepoe = (a, b) => a.inicio < b.fim && b.inicio < a.fim;
 
-export async function definirHorarios(usuario, id, { horarios }) {
+async function definirHorarios(usuario, id, { horarios }) {
   for (const [i, a] of horarios.entries()) {
     for (const b of horarios.slice(i + 1)) {
       if (a.dia_semana === b.dia_semana && sobrepoe({ inicio: a.abre, fim: a.fecha }, { inicio: b.abre, fim: b.fecha })) {
