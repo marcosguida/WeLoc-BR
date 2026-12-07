@@ -12,7 +12,7 @@ export async function percentualFiel(empresa, clienteId) {
 }
 
 /** Progresso do cliente nos programas das empresas onde já reservou. */
-export async function meusProgramas(clienteId) {
+async function meusProgramas(clienteId) {
   const linhas = await prisma.$queryRaw`
     SELECT emp.id, emp.nome_fantasia, emp.fidelidade_percentual AS percentual, emp.fidelidade_minimo AS minimo,
            (count(*) FILTER (WHERE r.status = 'concluida'))::int AS concluidas

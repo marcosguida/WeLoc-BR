@@ -8,7 +8,7 @@ const minutos = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
  * RN03: valor da tarifa em centavos para [inicio, fim) ('HH:mm') num dia; null se nenhuma tarifa cobre o horário.
  * Por hora, cada faixa cobra os minutos que caem nela (17h–19h com R$ 80 até 18h e R$ 120 depois = R$ 200).
  */
-export function precoBase(tarifasDoDia, modalidade, inicio, fim) {
+function precoBase(tarifasDoDia, modalidade, inicio, fim) {
   const doTipo = tarifasDoDia.filter((t) => t.modalidade === modalidade);
   if (modalidade === 'diaria') return doTipo[0]?.valor_centavos ?? null;
   if (modalidade === 'periodo') return doTipo.find((t) => t.inicio === inicio && t.fim === fim)?.valor_centavos ?? null;
@@ -26,7 +26,7 @@ export function precoBase(tarifasDoDia, modalidade, inicio, fim) {
 }
 
 /** RN05: erro se o início (ms) não respeita as antecedências do espaço. */
-export function erroAntecedencia({ antecedencia_min, antecedencia_max }, inicio, agora = Date.now()) {
+function erroAntecedencia({ antecedencia_min, antecedencia_max }, inicio, agora = Date.now()) {
   if (inicio < agora + antecedencia_min * 36e5) {
     return invalido('antecedencia_minima', antecedencia_min ? `Reserve com pelo menos ${antecedencia_min} horas de antecedência` : 'Esse horário já passou');
   }

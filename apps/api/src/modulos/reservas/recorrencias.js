@@ -31,7 +31,7 @@ const s = {
 };
 
 /** RF14: cria a série e as ocorrências livres; as datas que não puderam ser reservadas voltam em `conflitos`. */
-export async function criarSerie(usuario, { cliente, simular, ...r }) {
+async function criarSerie(usuario, { cliente, simular, ...r }) {
   await exigirEspaco(prisma, usuario, r.espaco_id);
   // mensalista reserva com meses de antecedência: as antecedências do espaço valem só para a vitrine
   const espaco = { ...(await espacoParaReserva(r.espaco_id)), antecedencia_min: 0, antecedencia_max: 730 };

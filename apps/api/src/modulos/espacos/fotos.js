@@ -11,14 +11,14 @@ const MAX_FOTOS = 10;
 
 const prefixoFotos = (empresaId, espacoId) => `${empresaId}/${espacoId}/`;
 
-export async function gerarUrlUpload(usuario, id, { tipo }) {
+async function gerarUrlUpload(usuario, id, { tipo }) {
   await exigirEspaco(prisma, usuario, id);
   if ((await prisma.espaco_foto.count({ where: { espaco_id: id } })) >= MAX_FOTOS) throw invalido('limite_fotos', `Máximo de ${MAX_FOTOS} fotos por espaço`);
   const caminho = `${prefixoFotos(usuario.empresaId, id)}${randomUUID()}.${tipo === 'image/png' ? 'png' : 'jpg'}`;
   return { caminho, url: await urlUploadAssinada(caminho), metodo: 'PUT', content_type: tipo };
 }
 
-export async function registrarFoto(usuario, id, { caminho }) {
+async function registrarFoto(usuario, id, { caminho }) {
   if (!new RegExp(`^${prefixoFotos(usuario.empresaId, id)}[0-9a-f-]{36}\\.(jpg|png)$`).test(caminho)) {
     throw invalido('caminho_invalido', 'Caminho de foto inválido para este espaço');
   }
@@ -33,7 +33,7 @@ export async function registrarFoto(usuario, id, { caminho }) {
   });
 }
 
-export async function removerFoto(usuario, id, fotoId) {
+async function removerFoto(usuario, id, fotoId) {
   await exigirEspaco(prisma, usuario, id);
   const foto = await prisma.espaco_foto.findFirst({ where: { id: fotoId, espaco_id: id }, select: { caminho: true } });
   if (!foto) throw naoEncontrado('Foto');

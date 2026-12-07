@@ -1,65 +1,126 @@
 # WeLoc BR
 
-Plataforma SaaS de reserva e gestão de espaços (salões de festas, quadras, coworkings, salas de reunião, auditórios e estúdios) em Palmas-TO. Projeto acadêmico do IFTO (CST em Sistemas para Internet).
+[![CI](https://github.com/marcosguida/WeLoc-BR/actions/workflows/ci.yml/badge.svg)](https://github.com/marcosguida/WeLoc-BR/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/Node-24-339933?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-Monorepo com npm workspaces:
+Plataforma para reservar espaços em Palmas-TO: quadras, salões de festa, salas de reunião, auditórios e coworkings. O cliente escolhe o espaço, vê os horários livres, faz a pré-reserva e paga. A empresa dona do espaço gerencia agenda, preços, equipe e financeiro num painel próprio.
 
-- [apps/api](apps/api): API em Express 5, Prisma 7 e PostgreSQL no Supabase, com deploy na Vercel.
-- [apps/web](apps/web): site em React 19, Vite, Bootstrap 5 e Sass. Tem a vitrine pública, a área do cliente, o painel da empresa (`/painel`) e a administração geral (`/admin`).
+Projeto acadêmico do IFTO (CST em Sistemas para Internet).
 
-O histórico de decisões está em [Docs/HISTORICO.md](Docs/HISTORICO.md) e o sistema visual em [Docs/DESIGN.md](Docs/DESIGN.md).
+## Requisitos da disciplina
 
-## Setup local (até 10 passos)
-
-1. Instale o Node.js 24 (LTS).
-2. `npm install` na raiz. O `postinstall` gera o Prisma Client.
-3. Crie o projeto **weloc-dev** no Supabase, na região South America (São Paulo).
-4. Copie `apps/api/.env.example` para `apps/api/.env` e preencha as variáveis. As URLs estão em Supabase > **Connect** > ORMs > Prisma. A `TESTE_DATABASE_URL` é a `DIRECT_URL` com `/weloc_teste` no lugar de `/postgres`.
-5. Gere o segredo do JWT com `openssl rand -base64 48`.
-6. No Supabase, desligue a Data API em Project Settings > Data API. Crie também dois buckets em Storage: `espacos` (público, 5 MB, `image/jpeg` e `image/png`), com as fotos dos espaços, e `documentos` (**privado**, 10 MB, PDF, JPG e PNG), com os documentos das empresas.
-7. `npm run db:migrate` cria as tabelas, a restrição de exclusão e o RLS.
-8. `npm run db:seed` carrega os dados fictícios de Palmas. Pode rodar quantas vezes quiser.
-9. `npm run dev` sobe a API em http://localhost:3000/api/v1 e a documentação em http://localhost:3000/api/v1/docs.
-10. Em outro terminal, `npm run dev:web` sobe o site em http://localhost:5173 (o Vite repassa `/api` para a API local). Suba a API antes: sem ela o site mostra erros `ECONNREFUSED` no terminal.
-11. `npm test` e `npm run lint` validam tudo.
-
-Contas criadas pelo seed (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`): `admin@weloc.com.br` (administração), `gestor@arenapalmas.exemplo`, `gestor@celebrar.exemplo`, `gestor@flusports.exemplo`, `gestor@escolaflamengo.exemplo`, `gestor@ifto.exemplo`, `gestor@cmto.exemplo`, `gestor@lean.exemplo`, `gestor@mercatto.exemplo` e `gestor@padrealcides.exemplo` (empresas), `ana@cliente.exemplo` e `bruno@cliente.exemplo` (clientes).
-
-## Scripts (raiz)
-
-| Script | O que faz |
+| Pedido | Onde está no WeLoc |
 |---|---|
-| `npm run dev` | API com recarga automática |
-| `npm run dev:local` | API usando o Postgres local do Docker (`weloc-postgres`, porta 5434), para redes que bloqueiam o Supabase |
-| `npm run dev:web` | Site (Vite) em http://localhost:5173 |
-| `npm run build:web` | Gera o site em `apps/web/dist` (na Vercel: projeto com Root Directory `apps/web` e `VITE_API_URL`) |
-| `npm test` | Recria o banco `weloc_teste` e roda os testes (Vitest + Supertest) |
+| **Página inicial**: banner, destaques, categorias, ofertas | `/`: hero com busca, carrossel de artes, categorias, espaços em destaque, comparativo de preços e o desconto Cliente Fiel |
+| **Catálogo**: nome, foto, descrição, valor, avaliação | `/buscar` (filtros e mapa) e `/espacos/:id` (fotos, descrição, preço a partir de, nota e avaliações) |
+| **Serviços / Locação** | Os "produtos" são espaços para locação, por hora, período ou diária, em 8 categorias |
+| **Carrinho**: itens, cálculo automático, frete fictício | Pré-reserva: escolha de dia e horário, valor calculado pela API (tarifa, taxa de limpeza e desconto) e pagamento **simulado** por Pix ou cartão |
+| **Login**: cadastro, login, recuperação de senha | `/cadastro`, `/entrar`, `/esqueci-senha` (link por e-mail; sem chave do Brevo, o link aparece no log da API) |
+| **Painel do cliente**: pedidos, serviços, dados | `/minhas-reservas` (com recibo e extrato), `/notificacoes` e `/perfil` |
+| HTML5, CSS3, JavaScript, responsivo, GitHub | React (JSX → HTML5), Sass + Bootstrap 5, layout mobile-first com barra inferior no celular |
+| Diferenciais: API, framework CSS, banco, backend | API REST documentada (OpenAPI), Bootstrap, PostgreSQL e Node/Express |
+| Acessibilidade básica | Rótulos visíveis, foco visível, `aria-*`, status com texto (não só cor) e respeito a movimento reduzido |
+
+Além disso: painel da empresa (`/painel`) e administração da plataforma (`/admin`).
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  U[Navegador] --> W["apps/web<br/>React + Vite + Bootstrap<br/>(Vercel, site estático)"]
+  W -- "HTTPS + JSON (JWT)" --> A["apps/api<br/>Express 5 + Zod<br/>(Vercel Function)"]
+  A -- Prisma --> DB[("PostgreSQL<br/>Supabase")]
+  A -. fotos e documentos .-> S[(Supabase Storage)]
+  A -. e-mails .-> B[Brevo]
+  C[Vercel Cron] -. "GET /rotinas" .-> A
+```
+
+```
+apps/
+  api/                 API REST (Node 24, Express 5, Prisma 7)
+    prisma/schema/     um .prisma por assunto
+    prisma/migrations/ SQL versionado (inclui RLS e a trava de horário sobreposto)
+    prisma/seed*.js    dados de Palmas para demonstração
+    src/app.js         monta as rotas
+    src/lib/           utilitários (rotas + OpenAPI, erros, datas, e-mail, storage)
+    src/modulos/       um arquivo por assunto: auth, espacos, reservas, pagamentos...
+    tests/             Vitest + Supertest em banco descartável
+  web/                 site (React 19, React Router, Bootstrap 5, Sass)
+    public/fotos/      fotos dos espaços usadas pelo seed
+    src/paginas/       vitrine, conta, área do cliente, painel/ e admin/
+    src/componentes/   peças reutilizadas (layout, formulários, mapa, gráficos)
+Docs/                  ERS, EAP, histórico de decisões, design e figuras
+```
+
+Regras que valem em toda a API: tudo é validado com Zod, o `empresa_id` sai sempre do token (nunca do pedido), dinheiro fica em centavos e o banco recusa dois agendamentos no mesmo horário (restrição `EXCLUDE`).
+
+## Rodar localmente
+
+Pré-requisitos: Node 24 e um PostgreSQL (o Supabase ou um Docker local).
+
+```bash
+npm install                                   # também gera o Prisma Client
+cp apps/api/.env.example apps/api/.env        # preencha as variáveis
+npm run db:migrate                            # cria as tabelas
+npm run db:seed                               # dados de demonstração
+npm run dev                                   # API em http://localhost:3000/api/v1
+npm run dev:web                               # site em http://localhost:5173
+```
+
+Sem acesso ao Supabase, use `npm run dev:local`, que aponta a API para o Postgres do Docker na porta 5434:
+
+```bash
+docker run -d --name weloc-postgres -e POSTGRES_PASSWORD=weloc_local -e POSTGRES_DB=weloc -p 5434:5432 postgres:17-alpine
+```
+
+Documentação da API: http://localhost:3000/api/v1/docs
+
+**Contas de demonstração** (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`):
+
+| Perfil | E-mail |
+|---|---|
+| Administração | `admin@weloc.com.br` |
+| Empresa | `gestor@arenapalmas.exemplo`, `gestor@celebrar.exemplo`, `gestor@lean.exemplo` e outros 6 |
+| Cliente | `ana@cliente.exemplo`, `bruno@cliente.exemplo` |
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` / `npm run dev:local` | API com recarga automática (Supabase / Docker) |
+| `npm run dev:web` | Site |
+| `npm run build:web` | Gera o site em `apps/web/dist` |
+| `npm test` | Recria o banco `weloc_teste` e roda os testes da API |
 | `npm run lint` | ESLint |
-| `npm run db:migrate` | `prisma migrate dev` no banco de desenvolvimento |
-| `npm run db:seed` | Dados fictícios (categorias, planos, admin, 9 empresas (7 delas locais reais de Palmas com valores aproximados), 21 espaços, 2 clientes, Cliente Fiel de 10% na Arena Palmas e 30 dias de eventos de uso) |
-
-O `.env` e as variáveis da Vercel só guardam segredos; nada disso vai para o Git.
-
-## Variáveis de ambiente
-
-Estão todas documentadas em [apps/api/.env.example](apps/api/.env.example). Segredos ficam só no `.env`, que está fora do Git, e nas variáveis de ambiente da Vercel.
+| `npm run db:migrate` / `npm run db:seed` | Migrações e dados de demonstração |
 
 ## Deploy (Vercel + Supabase)
 
-- A API usa um projeto da Vercel com **Root Directory `apps/api`**. O site é outro projeto, com **Root Directory `apps/web`**, as variáveis `VITE_API_URL` (e `VITE_WHATSAPP_COMERCIAL`, opcional) e o endereço do site em `CORS_ORIGENS` da API.
-- Em Settings → Functions, defina a região **`gru1` (São Paulo)**.
-- O Express é detectado sem configuração a partir de `src/app.js`.
-- O build roda `prisma generate`. Em **produção**, roda também `prisma migrate deploy`, que usa a `DIRECT_URL`. Previews nunca migram.
-- Produção sai da branch `main`; os outros pushes geram previews.
-- Cadastre as variáveis do `.env.example` em Production e em Preview. Não cadastre `TESTE_DATABASE_URL`, `ADMIN_*` nem `SEED_SENHA`.
-- Para conferir o deploy: `curl https://<projeto>.vercel.app/api/v1/saude`.
-- **Rotinas automáticas:** cadastre `CRON_SECRET` na Vercel. O `apps/api/vercel.json` agenda o Vercel Cron 1x por dia (limite do plano Hobby). Para rodar a cada 5 min, crie um job no cron-job.org com `GET https://<api>/api/v1/rotinas` e o cabeçalho `Authorization: Bearer <CRON_SECRET>`.
-- **Pagamento:** é simulado (demonstração). O cliente paga a pré-reserva por Pix ou cartão fictícios em Minhas reservas; cartão com final 0002 simula recusa. Nenhum dado de cartão vai ao servidor.
+São dois projetos na Vercel apontando para este repositório. Produção sai da `main`.
+
+1. **Supabase**: crie o projeto na região São Paulo. Em Storage, crie os buckets `espacos` (público, 5 MB, JPG/PNG) e `documentos` (privado, 10 MB, PDF/JPG/PNG). Desligue a Data API.
+2. **API**: novo projeto na Vercel com Root Directory `apps/api` e região de funções `gru1`. Cadastre as variáveis de [apps/api/.env.example](apps/api/.env.example), menos `TESTE_DATABASE_URL`, `ADMIN_*` e `SEED_SENHA`. O build gera o Prisma Client e, em produção, aplica as migrações.
+3. **Site**: novo projeto com Root Directory `apps/web` e a variável `VITE_API_URL=https://<api>.vercel.app/api/v1`.
+4. Volte à API e preencha `CORS_ORIGENS` e `APP_URL` com o endereço do site. Faça um redeploy.
+5. Carregue os dados de demonstração uma vez, do seu computador, com o `.env` apontando para o banco de produção: `npm run db:seed`.
+6. Confira: `curl https://<api>.vercel.app/api/v1/saude` deve responder `{"data":{"status":"ok","banco":"ok"}}`.
+
+O pagamento é simulado: nenhum dado de cartão vai ao servidor, e um cartão com final 0002 simula recusa. As rotinas (expirar pré-reservas, lembretes, faturas) rodam 1x por dia pelo Vercel Cron com `CRON_SECRET`. Para rodar a cada 5 minutos, agende `GET /api/v1/rotinas` no cron-job.org com o cabeçalho `Authorization: Bearer <CRON_SECRET>`.
 
 ## Padrões da API
 
-- Prefixo `/api/v1`.
-- Sucesso: `{ data, meta? }`.
-- Erro: `{ erro: { codigo, mensagem, detalhes? } }`.
-- Paginação: `?pagina=&limite=` (máximo 50).
-- Autenticação: `Authorization: Bearer <jwt>`, com validade de 8 h.
+- Prefixo `/api/v1`, autenticação `Authorization: Bearer <jwt>` (8 h).
+- Sucesso `{ data, meta? }`, erro `{ erro: { codigo, mensagem, detalhes? } }`.
+- Paginação `?pagina=&limite=` (máximo 50).
+
+## Documentos
+
+- [Histórico de sprints e decisões](Docs/HISTORICO.md)
+- [Sistema visual](Docs/DESIGN.md)
+- Especificação (ERS), EAP, pré-projeto e termo de abertura em [Docs/](Docs/)
