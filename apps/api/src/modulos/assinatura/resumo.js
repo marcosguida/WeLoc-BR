@@ -4,7 +4,7 @@ import { criarRotas } from '../../lib/rota.js';
 import { planos } from '../admin/empresas.js';
 
 const MAX_FATURAS = 120; // 10 anos: trava contra laço em data inválida
-export const maisUmMes = (d) => { const x = new Date(d); x.setUTCMonth(x.getUTCMonth() + 1); return x; };
+const maisUmMes = (d) => { const x = new Date(d); x.setUTCMonth(x.getUTCMonth() + 1); return x; };
 
 export const incluir = {
   plano: { select: { id: true, nome: true, preco_mensal_centavos: true, limite_espacos: true, limite_membros: true } },

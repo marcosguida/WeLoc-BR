@@ -21,7 +21,7 @@ const s = {
 };
 
 /** RN04: cobra o sinal (ou o total, se o sinal é 100%) de uma pré-reserva no prazo. Cobrança pendente anterior é cancelada. */
-export async function criarCobranca(clienteId, codigo, metodo) {
+async function criarCobranca(clienteId, codigo, metodo) {
   const r = await prisma.reserva.findFirst({
     where: { codigo, cliente_id: clienteId, status: 'pre_reserva', expira_em: { gt: new Date() } },
     select: { id: true, valor_total_centavos: true, valor_sinal_centavos: true, expira_em: true },

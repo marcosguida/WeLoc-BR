@@ -64,7 +64,7 @@ const s = {
 };
 
 /** Checklist do painel: o que falta para o primeiro espaço aparecer na vitrine. */
-export async function primeirosPassos(empresaId) {
+async function primeirosPassos(empresaId) {
   const doEspaco = (extra) => prisma.espaco.count({ where: { empresa_id: empresaId, ativo: true, ...extra } });
   const [espaco, horario, tarifa, foto, politica, documento, publicado] = await Promise.all([
     doEspaco({}), doEspaco({ horarios: { some: {} } }), doEspaco({ tarifas: { some: {} } }), doEspaco({ fotos: { some: {} } }),
