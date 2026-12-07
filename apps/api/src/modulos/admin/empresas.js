@@ -13,7 +13,6 @@ const s = {
   }),
   alterarStatus: z.discriminatedUnion('status', [
     // plano_id é obrigatório na primeira aprovação; numa reativação a assinatura existente é mantida
-    // plano_id: obrigatório na primeira aprovação; depois, troca o plano da assinatura
     z.strictObject({ status: z.literal('aprovada'), plano_id: z.uuid().optional() }),
     z.strictObject({ status: z.literal('suspensa') }),
   ]),
@@ -41,7 +40,7 @@ export async function listar({ status, ...pag }) {
   return { data, meta: meta(pag, total) };
 }
 
-export async function alterarStatus(adminId, id, { status, plano_id }) {
+async function alterarStatus(adminId, id, { status, plano_id }) {
   const empresa = await prisma.empresa.findUnique({
     where: { id },
     select: { id: true, email: true, nome_fantasia: true, status: true, aprovada_em: true, assinatura: { select: { id: true } } },

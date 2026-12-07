@@ -16,7 +16,7 @@ const s = {
 const primeiroNome = (nome) => nome.split(' ')[0];
 
 /** RF16: só reserva concluída, uma avaliação por reserva. */
-export async function avaliar(clienteId, codigo, { nota, comentario }) {
+async function avaliar(clienteId, codigo, { nota, comentario }) {
   const r = await prisma.reserva.findFirst({ where: { codigo, cliente_id: clienteId }, select: { id: true, status: true, espaco_id: true, espaco: { select: { nome: true } }, avaliacao: { select: { id: true } } } });
   if (!r) throw naoEncontrado('Reserva');
   if (r.status !== 'concluida') throw conflito('nao_concluida', 'Só é possível avaliar depois de usar o espaço');

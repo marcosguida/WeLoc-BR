@@ -33,7 +33,7 @@ export const empresas = [
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '23:00' })),
         // RF05: R$ 80/h até 18h e R$ 120/h depois
         tarifas: porHora(todosOsDias, [['07:00', '18:00', 8000], ['18:00', '23:00', 12000]]),
-        fotos: ['seed/quadra-society-104-sul.jpg'],
+        fotos: ['/fotos/futsal.jpg?104-sul'],
       },
       {
         nome: 'Quadra de Areia Taquaralto', categoria: 'Quadra esportiva', capacidade: 8, regiao: 'Taquaralto',
@@ -41,7 +41,7 @@ export const empresas = [
         comodidades: ['Iluminação', 'Bebedouro'], sinal_percentual: 30,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '06:00', fecha: '22:00' })),
         tarifas: porHora(todosOsDias, [['06:00', '17:00', 5000], ['17:00', '22:00', 7000]]),
-        fotos: ['seed/quadra-areia-taquaralto.jpg'],
+        fotos: ['/fotos/quadra.jpg?taquaralto'],
       },
     ],
   },
@@ -56,7 +56,7 @@ export const empresas = [
         comodidades: ['Cozinha', 'Ar-condicionado', 'Som', 'Estacionamento'], sinal_percentual: 30, taxa_limpeza_centavos: 25000, exige_aprovacao: true,
         horarios: [5, 6, 0].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '23:59' })),
         tarifas: [5, 6, 0].map((d) => ({ modalidade: 'diaria', dia_semana: d, inicio: null, fim: null, valor_centavos: d === 6 ? 180000 : 150000 })),
-        fotos: ['seed/salao-jardim-406-norte.jpg'],
+        fotos: ['/fotos/salao.jpg?406-norte'],
       },
       {
         nome: 'Sala de Reunião Orla 14', categoria: 'Sala de reunião', capacidade: 10, regiao: 'Orla da Graciosa',
@@ -70,7 +70,7 @@ export const empresas = [
             { modalidade: 'periodo', dia_semana: d, inicio: '13:00', fim: '18:00', valor_centavos: 24000 },
           ]),
         ],
-        fotos: ['seed/sala-reuniao-orla-14.jpg'],
+        fotos: ['/fotos/sala-reuniao.jpg?orla-14'],
       },
     ],
   },
@@ -86,7 +86,7 @@ export const empresas = [
         comodidades: ['Grama sintética', 'Iluminação', 'Vestiário', 'Lanchonete', 'Estacionamento'], sinal_percentual: 50,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '23:00' })),
         tarifas: porHora(todosOsDias, [['07:00', '18:00', 12000], ['18:00', '23:00', 16000]]),
-        fotos: ['seed/flu-sports-society.jpg'],
+        fotos: ['/fotos/seed/flu-sports-society.jpg'],
       },
       {
         nome: 'Quadra de Areia Flu Sports', categoria: 'Quadra esportiva', capacidade: 10, regiao: 'Plano Diretor Sul',
@@ -94,7 +94,7 @@ export const empresas = [
         comodidades: ['Iluminação', 'Lanchonete', 'Estacionamento'], sinal_percentual: 30,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '22:00' })),
         tarifas: porHora(todosOsDias, [['07:00', '17:00', 6000], ['17:00', '22:00', 8000]]),
-        fotos: ['seed/flu-sports-areia.jpg', 'seed/flu-sports-areia-2.jpg'],
+        fotos: ['/fotos/seed/flu-sports-areia.jpg', '/fotos/seed/flu-sports-areia-2.jpg'],
       },
     ],
   },
@@ -110,7 +110,7 @@ export const empresas = [
         comodidades: ['Grama sintética', 'Iluminação', 'Vestiário', 'Estacionamento', 'Acessibilidade'], sinal_percentual: 50,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '23:00' })),
         tarifas: porHora(todosOsDias, [['07:00', '18:00', 12000], ['18:00', '23:00', 16000]]),
-        fotos: ['seed/escola-flamengo-campo.jpg', 'seed/escola-flamengo-turma.jpg', 'seed/escola-flamengo-fachada.jpg', 'seed/escola-flamengo-entrada.jpg'],
+        fotos: ['/fotos/seed/escola-flamengo-campo.jpg', '/fotos/seed/escola-flamengo-turma.jpg', '/fotos/seed/escola-flamengo-fachada.jpg', '/fotos/seed/escola-flamengo-entrada.jpg'],
       },
       {
         nome: 'Quadra de Areia Escola Flamengo', categoria: 'Quadra esportiva', capacidade: 8, regiao: 'Plano Diretor Sul',
@@ -118,7 +118,7 @@ export const empresas = [
         comodidades: ['Beach tennis', 'Futevôlei', 'Vôlei', 'Iluminação', 'Estacionamento'], sinal_percentual: 30,
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '07:00', fecha: '22:00' })),
         tarifas: porHora(todosOsDias, [['07:00', '17:00', 6000], ['17:00', '22:00', 8000]]),
-        fotos: ['seed/escola-flamengo-fachada.jpg'],
+        fotos: ['/fotos/seed/escola-flamengo-fachada.jpg?society'],
       },
     ],
   },
@@ -128,7 +128,7 @@ export const empresas = [
     whatsapp: '556332364000', endereco: 'Quadra AE 310 Sul, Av. NS 10, Plano Diretor Sul, Palmas-TO', cep: '77021090', plano: 'Rede',
     gestor: { nome: 'Coordenação de Esportes IFTO', cpf: '55588833325', email: 'gestor@ifto.exemplo', telefone: '556332364000' },
     espacos: [
-      ['Ginásio Poliesportivo IFTO', 'Quadra esportiva', 200, ['Futsal', 'Basquete', 'Vôlei', 'Arquibancada', 'Iluminação', 'Vestiário', 'Acessibilidade'], 15000, ['seed/ifto-ginasio.jpg', 'seed/ifto-ginasio-bola.jpg']],
+      ['Ginásio Poliesportivo IFTO', 'Quadra esportiva', 200, ['Futsal', 'Basquete', 'Vôlei', 'Arquibancada', 'Iluminação', 'Vestiário', 'Acessibilidade'], 15000, ['/fotos/seed/ifto-ginasio.jpg', '/fotos/seed/ifto-ginasio-bola.jpg']],
       ['Quadra Anexa IFTO', 'Quadra esportiva', 20, ['Futsal', 'Vôlei', 'Iluminação', 'Acessibilidade'], 8000, []],
       ['Quadra Externa IFTO', 'Quadra esportiva', 14, ['Iluminação', 'Acessibilidade'], 6000, []],
       ['Quadra de Areia IFTO', 'Quadra esportiva', 8, ['Vôlei de areia', 'Iluminação'], 5000, []],
@@ -155,7 +155,7 @@ export const empresas = [
         horarios: todosOsDias.map((d) => ({ dia_semana: d, abre: '08:00', fecha: '22:00' })),
         tarifas: todosOsDias.flatMap((d) => [['08:00', '12:00'], ['13:00', '17:00'], ['18:00', '22:00']].map(([inicio, fim]) => (
           { modalidade: 'periodo', dia_semana: d, inicio, fim, valor_centavos: 80000 }))),
-        fotos: ['seed/cmto-auditorio.jpg', 'seed/cmto-fachada.jpg'],
+        fotos: ['/fotos/seed/cmto-auditorio.jpg', '/fotos/seed/cmto-fachada.jpg'],
       },
     ],
   },
@@ -172,7 +172,7 @@ export const empresas = [
         comodidades: ['Wi-Fi', 'TV', 'Ar-condicionado', 'Café', 'Água', 'Recepção'], sinal_percentual: 100,
         horarios: [1, 2, 3, 4, 5].map((d) => ({ dia_semana: d, abre: '08:00', fecha: '18:00' })),
         tarifas: porHora([1, 2, 3, 4, 5], [['08:00', '18:00', 6000]]),
-        fotos: ['seed/lean-reuniao.jpg', 'seed/lean-reuniao-2.jpg', 'seed/lean-recepcao.jpg'],
+        fotos: ['/fotos/seed/lean-reuniao.jpg', '/fotos/seed/lean-reuniao-2.jpg', '/fotos/seed/lean-recepcao.jpg'],
       },
       {
         nome: 'Miniauditório Lean Offices', categoria: 'Auditório', capacidade: 20, regiao: 'Plano Diretor Norte',
@@ -184,7 +184,7 @@ export const empresas = [
           { modalidade: 'periodo', dia_semana: d, inicio: '13:00', fim: '18:00', valor_centavos: 40000 },
           { modalidade: 'diaria', dia_semana: d, inicio: null, fim: null, valor_centavos: 65000 },
         ]),
-        fotos: ['seed/lean-miniauditorio.jpg', 'seed/lean-miniauditorio-2.jpg', 'seed/lean-recepcao-offices.jpg'],
+        fotos: ['/fotos/seed/lean-miniauditorio.jpg', '/fotos/seed/lean-miniauditorio-2.jpg', '/fotos/seed/lean-recepcao-offices.jpg'],
       },
     ],
   },
@@ -195,8 +195,8 @@ export const empresas = [
     gestor: { nome: 'Gestor Mercatto', cpf: '88833366669', email: 'gestor@mercatto.exemplo', telefone: '5563992824345' },
     // Dom a Qua 11h-00h, Qui a Sáb 11h-01h; a agenda não cruza a meia-noite, então fecha às 23:59
     espacos: [
-      ['Sala de Reunião Mercatto Mall', 'Sala de reunião', 8, ['Wi-Fi', 'TV', 'Ar-condicionado', 'Serviço de restaurante'], 'hora', ['seed/mercatto-reuniao.jpg']],
-      ['Espaço Privativo Mercatto Mall', 'Salão de festas', 40, ['Ar-condicionado', 'Cardápio de happy hour', 'Coquetéis', 'Serviço de restaurante'], 'periodo', ['seed/mercatto-eventos.jpg']],
+      ['Sala de Reunião Mercatto Mall', 'Sala de reunião', 8, ['Wi-Fi', 'TV', 'Ar-condicionado', 'Serviço de restaurante'], 'hora', ['/fotos/seed/mercatto-reuniao.jpg']],
+      ['Espaço Privativo Mercatto Mall', 'Salão de festas', 40, ['Ar-condicionado', 'Cardápio de happy hour', 'Coquetéis', 'Serviço de restaurante'], 'periodo', ['/fotos/seed/mercatto-eventos.jpg']],
     ].map(([nome, categoria, capacidade, comodidades, modalidade, fotos]) => ({
       nome, categoria, capacidade, comodidades, fotos, regiao: 'Plano Diretor Sul', endereco: '203 Sul, Av. NS 01, 02, Palmas-TO',
       latitude: -10.1870, longitude: -48.3350, duracao_minima: modalidade === 'hora' ? 60 : 240, intervalo_preparo: 30,
