@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { api } from '../api.js';
+import { api, useCategorias } from '../api.js';
 import { Calendario, Seletor, SeletorHora } from '../componentes/Seletor.jsx';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
 import { Beneficios, Celular, CarrosselArte, Comparativo, Formas } from '../componentes/VitrinePalmas.jsx';
@@ -53,13 +53,12 @@ function FaixaParceiros({ parceiros }) {
 }
 
 export default function Inicio() {
-  const [categorias, setCategorias] = useState([]);
+  const categorias = useCategorias();
   const [destaques, setDestaques] = useState([]);
   const [parceiros, setParceiros] = useState([]);
   const trilho = useRef(null);
   const rolar = (dir) => trilho.current.scrollBy({ left: dir * trilho.current.clientWidth, behavior: 'smooth' });
   useEffect(() => {
-    api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {});
     api('/publico/parceiros').then((r) => setParceiros(r.data)).catch(() => {});
     api('/publico/espacos', { consulta: { limite: 9 } }).then((r) => setDestaques(r.data)).catch(() => {});
   }, []);

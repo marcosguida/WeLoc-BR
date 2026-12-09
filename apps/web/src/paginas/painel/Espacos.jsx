@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, useApi } from '../../api.js';
+import { api, useApi, useCategorias } from '../../api.js';
 import { useSessao } from '../../sessao.jsx';
 import { Alerta, Campo, useEnvio } from '../../componentes/Formulario.jsx';
 import { Seletor } from '../../componentes/Seletor.jsx';
@@ -53,7 +53,7 @@ export function EditarEspaco() {
   const novo = id === 'novo';
   const navegar = useNavigate();
   const espaco = useApi(novo ? null : `/espacos/${id}`);
-  const categorias = useApi('/publico/categorias').dados ?? [];
+  const categorias = useCategorias();
   const politicas = useApi('/politicas-cancelamento').dados ?? [];
   const { enviando, erro, campos, enviar } = useEnvio();
   const [salvo, setSalvo] = useState(false);
