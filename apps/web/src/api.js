@@ -36,6 +36,20 @@ export async function api(caminho, { metodo = 'GET', corpo, consulta } = {}) {
 
 export const urlApi = (caminho) => BASE + caminho;
 
+// As categorias não mudam durante a navegação e o Layout as pede em toda página:
+// uma promessa só, reaproveitada, no lugar de uma requisição por componente.
+let promessaCategorias;
+export function useCategorias() {
+  const [categorias, setCategorias] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    promessaCategorias ??= api('/publico/categorias').then((r) => r.data);
+    promessaCategorias.then((d) => vivo && setCategorias(d)).catch(() => { promessaCategorias = undefined; });
+    return () => { vivo = false; };
+  }, []);
+  return categorias;
+}
+
 /** Carrega `caminho` ao montar e quando `chave` muda. `recarregar()` busca de novo (depois de salvar algo). */
 export function useApi(caminho, consulta, chave = '') {
   const [estado, setEstado] = useState({ dados: null, meta: null, erro: null });
