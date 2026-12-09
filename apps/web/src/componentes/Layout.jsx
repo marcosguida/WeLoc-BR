@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
-import { api } from '../api.js';
+import { api, useCategorias } from '../api.js';
 import { useSessao } from '../sessao.jsx';
 import { AvisoCookies, abrirCookies } from './Cookies.jsx';
 import { BarraInferior, BotaoTopo, RolarAoTopo, TrilhaAutomatica } from './Navegacao.jsx';
@@ -49,10 +49,9 @@ export const Item = ({ to, children }) => <li><Link to={to} className="dropdown-
 function BarraNav() {
   const { usuario, sair } = useSessao();
   const [aberto, setAberto] = useState(false);
-  const [categorias, setCategorias] = useState([]);
+  const categorias = useCategorias();
   const { pathname } = useLocation();
   useEffect(() => setAberto(false), [pathname]);
-  useEffect(() => { api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {}); }, []);
 
   return (
     <nav className="barra-nav navbar navbar-expand-lg" aria-label="Principal">
