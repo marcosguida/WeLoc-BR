@@ -7,10 +7,15 @@ import { Beneficios, Celular, CarrosselArte, Comparativo, Formas } from '../comp
 
 export function FormBusca({ categorias, inicial = {} }) {
   const navegar = useNavigate();
+  const [erro, setErro] = useState('');
   function buscar(ev) {
     ev.preventDefault();
-    const q = new URLSearchParams([...new FormData(ev.target)].filter(([, v]) => v));
-    navegar(`/buscar?${q}`);
+    const campos = [...new FormData(ev.target)].filter(([, v]) => v);
+    // a API só aceita o filtro de horário com os três juntos
+    const horario = ['data', 'inicio', 'fim'].filter((c) => campos.some(([k]) => k === c));
+    if (horario.length && horario.length < 3) return setErro('Para filtrar por horário, preencha Data, Das e Até.');
+    setErro('');
+    navegar(`/buscar?${new URLSearchParams(campos)}`);
   }
   return (
     <form className="busca p-3 row g-2 align-items-end" onSubmit={buscar} role="search">
@@ -29,6 +34,7 @@ export function FormBusca({ categorias, inicial = {} }) {
       <div className="col-6 col-md-1"><label className="form-label" htmlFor="b-cap">Pessoas</label>
         <input id="b-cap" name="capacidade" type="number" min="1" inputMode="numeric" className="form-control" defaultValue={inicial.capacidade} /></div>
       <div className="col-6 col-md-2"><button className="btn btn-primary w-100">Buscar</button></div>
+      {erro && <div className="col-12"><p role="alert" className="text-danger mb-0">{erro}</p></div>}
     </form>
   );
 }
