@@ -209,3 +209,23 @@ Marco M4. Site em `https://weloc.vercel.app` e API em `https://weloc-api.vercel.
 | O cron diário (`GET /api/v1/rotinas`) também serve para manter o Supabase acordado | O plano gratuito pausa o projeto após 7 dias sem atividade, o que já derrubou o banco uma vez. A rotina escreve no banco todo dia às 9h. |
 | Sem `BREVO_API_KEY` em produção | `enviarEmail` registra o link no log e retorna, sem erro. O login não exige e-mail verificado e os usuários do seed já vêm verificados, então a demonstração roda inteira. Perde-se o e-mail real de redefinição de senha. |
 | Os 26 avisos de "RLS sem policy" do verificador do Supabase ficam como estão | É o comportamento desejado: sem policy e com `anon`/`authenticated` revogados, ninguém alcança as tabelas por fora. Quem lê é a API, pelo dono do banco. O `btree_gist` em `public` sustenta a restrição `reserva_sem_sobreposicao`. |
+
+## Limpeza do histórico e proteção do banco de teste (09/12/2026)
+
+### Autoria dos commits
+- As linhas `Co-Authored-By` e `Generated with Claude Code` saíram de todos os 118 commits (`git filter-repo`) e das descrições de 18 PRs (#25 a #48). Todos os SHAs mudaram, com force-push em `main`, `developer` e nas branches de feature; cópia do estado anterior em `~/weloc-backup-pre-rewrite.bundle`.
+- As abas "Commits" dos PRs já fechados continuam mostrando os commits originais: o GitHub congela esse conteúdo em `refs/pull/N/head` e só o suporte apaga. O histórico das branches, que é o que aparece em qualquer clone, está limpo.
+- O force-push disparou um redeploy de produção (`462655b`) e previews em todas as branches. Produção subiu sem erro.
+
+### Banco de teste
+- `TESTE_DATABASE_URL` apontava para o servidor do Supabase, o mesmo que atende a produção, e o `npm test` roda `prisma migrate reset --force`. Agora aponta para o contêiner local (`localhost:5434/weloc_teste`).
+- `vitest.config.js` ganhou uma terceira verificação: recusa qualquer host que não seja `localhost`, junto das duas que já existiam (variável definida e diferente de `DATABASE_URL`/`DIRECT_URL`).
+
+### Verificação de produção
+Site, `/saude`, rotas públicas da vitrine, 404 de espaço inexistente, 401 sem token, login inválido, CORS e HSTS conferidos no ar; nenhum erro de runtime na Vercel nas 24 h; `npm run lint` limpo e 102 testes passando.
+
+### Pendências conhecidas
+| Pendência | Situação |
+|---|---|
+| `DATABASE_URL` e `DIRECT_URL` também marcados para `preview` na Vercel | Todo preview escreve no banco de produção. O schema está protegido (o `migrate deploy` só roda em produção), os dados não. |
+| Projeto `we-loc-br` na Vercel | Terceiro projeto, duplicado, falha em todo deploy e não serve nenhum domínio. Só `weloc` e `weloc-api` estão no ar. |
