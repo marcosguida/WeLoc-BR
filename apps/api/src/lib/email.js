@@ -47,15 +47,15 @@ const modelos = {
 /** Nunca lança: falha no e-mail não pode derrubar o fluxo que o disparou. */
 export async function enviarEmail(modelo, para, dados) {
   const { assunto, html } = modelos[modelo](dados);
-  if (!env.BREVO_API_KEY) {
-    if (env.NODE_ENV !== 'test') log.info({ modelo, link: html.match(/href="([^"]+)"/)?.[1] }, 'e-mail não enviado (sem BREVO_API_KEY)');
+  if (!env.RESEND_API_KEY) {
+    if (env.NODE_ENV !== 'test') log.info({ modelo, link: html.match(/href="([^"]+)"/)?.[1] }, 'e-mail não enviado (sem RESEND_API_KEY)');
     return;
   }
   try {
-    const resposta = await fetch('https://api.brevo.com/v3/smtp/email', {
+    const resposta = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: 'WeLoc BR', email: env.EMAIL_REMETENTE }, to: [{ email: para }], subject: assunto, htmlContent: html }),
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: `WeLoc BR <${env.EMAIL_REMETENTE}>`, to: [para], subject: assunto, html }),
     });
     if (!resposta.ok) log.error({ modelo, status: resposta.status }, 'falha ao enviar e-mail');
   } catch (erro) {

@@ -9,7 +9,7 @@ const esquema = z.object({
   JWT_SEGREDO: z.string().refine((s) => Buffer.byteLength(s) >= 32, 'JWT_SEGREDO precisa de ao menos 32 bytes'),
   CORS_ORIGENS: z.string().default('').transform((s) => s.split(',').map((o) => o.trim()).filter(Boolean)),
   APP_URL: z.url().default('http://localhost:5173'),
-  BREVO_API_KEY: opcional,
+  RESEND_API_KEY: opcional,
   EMAIL_REMETENTE: z.email().default('nao-responda@weloc.com.br'),
   SUPABASE_URL: z.url().optional().catch(undefined),
   SUPABASE_SERVICE_ROLE_KEY: opcional,
