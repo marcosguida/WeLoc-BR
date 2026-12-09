@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { api } from '../api.js';
+import { api, useCategorias } from '../api.js';
 import { CardEspaco } from '../componentes/CardEspaco.jsx';
 import { Mapa } from '../componentes/Mapa.jsx';
 import { FormBusca } from './Inicio.jsx';
@@ -10,13 +10,12 @@ const FILTROS = ['q', 'categoria_id', 'regiao', 'capacidade', 'preco_max', 'data
 /** RF07 / EAP 1.3.3: busca com filtros na URL (dá para compartilhar o link) e mapa. */
 export default function Buscar() {
   const [params, setParams] = useSearchParams();
-  const [categorias, setCategorias] = useState([]);
+  const categorias = useCategorias();
   const [res, setRes] = useState({ data: [], meta: { total: 0, pagina: 1, limite: 12 } });
   const [estado, setEstado] = useState('carregando');
   const [verMapa, setVerMapa] = useState(false);
   const consulta = Object.fromEntries(FILTROS.map((f) => [f, params.get(f)]).filter(([, v]) => v));
 
-  useEffect(() => { api('/publico/categorias').then((r) => setCategorias(r.data)).catch(() => {}); }, []);
   useEffect(() => {
     setEstado('carregando');
     const { preco_max, ...q } = consulta;
