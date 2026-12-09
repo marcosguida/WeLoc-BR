@@ -189,3 +189,23 @@ EAP 1.4.5, 1.5.2, 1.5.3, 1.6.4, 1.8.2 e 1.8.4 (issues #11, #17, #18, #19, #7 e #
 - O seed quebrava num banco novo: a foto `escola-flamengo-fachada.jpg` estava em dois espaços, e `espaco_foto.caminho` é único. Corrigido com sufixo `?society`.
 - Limpeza: cópia salva da LGPD (`LGDP_files/`) removida, figuras do pré-projeto movidas para `Docs/figuras`, `export` sem uso removido de 28 funções.
 - README reescrito com badges, mapa dos requisitos da disciplina, arquitetura e passo a passo do deploy.
+
+## Deploy na Vercel e acessibilidade (09/12/2026)
+
+Marco M4. Site em `https://weloc.vercel.app` e API em `https://weloc-api.vercel.app`, com o banco do Supabase (`weloc-dev`, região `sa-east-1`) em produção.
+
+### Entregue
+- **Entrada de função da Vercel** (`apps/api/api/index.js`): a Vercel só publica como função o que está em `api/`. O arquivo reexporta o `app` do Express e o `rewrites` do `vercel.json` manda todo `/(.*)` para ele. Sem isso, toda rota respondia 404.
+- **`functions.includeFiles`** no `apps/api/vercel.json`: `src/generated/prisma/**`. O rastreador de dependências da Vercel não segue um import `.ts` feito de um arquivo `.js`, então o client gerado pelo Prisma ficava de fora do pacote e a função quebrava com `ERR_MODULE_NOT_FOUND` em tempo de execução, mesmo com o build verde.
+- **Contraste WCAG AA**: `.marca` e `.monograma` passaram de `$fraco` para `$apagado` (2,10:1 para 5,75:1). O `.logo span` em `$lima-logo` continua como está, pela exceção de logotipo da WCAG 1.4.3.
+- **Uma requisição de categorias por sessão** (`useCategorias()` em `apps/web/src/api.js`): o Layout e cada página pediam a mesma lista em paralelo. Agora é uma promessa reaproveitada, o que tirou 2,5 s do caminho crítico medido no PageSpeed.
+- **Fotos reduzidas pela metade** (8,6 MB para 4,1 MB), recomprimidas com `sips`, mantendo o arquivo original sempre que a versão nova ficava maior.
+
+### Decisões e desvios da especificação
+| Decisão | Motivo |
+|---|---|
+| Dois projetos na Vercel (`weloc-api` com raiz `apps/api`, `weloc` com raiz `apps/web`) em vez do "multi-service project" | O modo multi-service exige um `vercel.json` novo na raiz com a seção `services`. Os dois `vercel.json` por app já funcionavam, e reestruturar às vésperas da entrega não se pagava. |
+| O projeto `weloc-dev` do Supabase é também o de produção | O plano gratuito dá dois projetos e os dois já estavam em uso. O banco de testes continua sendo o `weloc_teste` local. |
+| O cron diário (`GET /api/v1/rotinas`) também serve para manter o Supabase acordado | O plano gratuito pausa o projeto após 7 dias sem atividade, o que já derrubou o banco uma vez. A rotina escreve no banco todo dia às 9h. |
+| Sem `BREVO_API_KEY` em produção | `enviarEmail` registra o link no log e retorna, sem erro. O login não exige e-mail verificado e os usuários do seed já vêm verificados, então a demonstração roda inteira. Perde-se o e-mail real de redefinição de senha. |
+| Os 26 avisos de "RLS sem policy" do verificador do Supabase ficam como estão | É o comportamento desejado: sem policy e com `anon`/`authenticated` revogados, ninguém alcança as tabelas por fora. Quem lê é a API, pelo dono do banco. O `btree_gist` em `public` sustenta a restrição `reserva_sem_sobreposicao`. |
