@@ -1,5 +1,8 @@
 {
   "regions": ["gru1"],
+  "functions": {
+    "api/index.js": { "includeFiles": "src/generated/prisma/**" }
+  },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
   "crons": [{ "path": "/api/v1/rotinas", "schedule": "0 9 * * *" }]
 }
