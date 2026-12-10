@@ -134,8 +134,5 @@ O pagamento é simulado: nenhum dado de cartão vai ao servidor, e um cartão co
 - Sucesso `{ data, meta? }`, erro `{ erro: { codigo, mensagem, detalhes? } }`.
 - Paginação `?pagina=&limite=` (máximo 50).
 
-## Documentos
 
-- [Histórico de sprints e decisões](Docs/HISTORICO.md)
-- [Sistema visual](Docs/DESIGN.md)
-- Especificação (ERS), EAP, pré-projeto e termo de abertura em [Docs/](Docs/)
+
