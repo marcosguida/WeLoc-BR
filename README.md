@@ -64,22 +64,25 @@ Regras que valem em toda a API: tudo é validado com Zod, o `empresa_id` sai sem
 
 Pré-requisitos: Node 24 e um PostgreSQL (o Supabase ou um Docker local).
 
-```bash
-npm install                                   # também gera o Prisma Client
-cp apps/api/.env.example apps/api/.env        # preencha as variáveis
-npm run db:migrate                            # cria as tabelas
-npm run db:seed                               # dados de demonstração
-npm run dev                                   # API em http://localhost:3000/api/v1
-npm run dev:web                               # site em http://localhost:5173
-```
+Passo a passo:
 
-Sem acesso ao Supabase, use `npm run dev:local`, que aponta a API para o Postgres do Docker na porta 5434:
+1. Instale as dependências (também gera o Prisma Client):
+   ```bash
+   npm install
+   ```
+2. Copie o `.env` de exemplo e preencha as variáveis (fora do Git): `DATABASE_URL`, `DIRECT_URL`, `JWT_SEGREDO` (mínimo 32 bytes), `CORS_ORIGENS`, `APP_URL` e as contas de demonstração (`ADMIN_EMAIL`, `ADMIN_SENHA`, `SEED_SENHA`):
+   ```bash
+   cp apps/api/.env.example apps/api/.env
+   ```
+3. Crie o banco: com Supabase, as variáveis do `.env` já apontam para ele. Sem Supabase, use o Postgres do Docker na porta 5434 — `npm run dev:local` aponta a API para esse Postgres, ou ajuste `DATABASE_URL` e `DIRECT_URL` no `.env` para `postgresql://postgres:weloc_local@localhost:5434/weloc`:
+   ```bash
+   docker run -d --name weloc-postgres -e POSTGRES_PASSWORD=weloc_local -e POSTGRES_DB=weloc -p 5434:5432 postgres:17-alpine
+   ```
+4. Crie as tabelas: `npm run db:migrate`.
+5. Dados de demonstração: `npm run db:seed`.
+6. Suba a API: `npm run dev` (em http://localhost:3000/api/v1) e o site: `npm run dev:web` (em http://localhost:5173).
 
-```bash
-docker run -d --name weloc-postgres -e POSTGRES_PASSWORD=weloc_local -e POSTGRES_DB=weloc -p 5434:5432 postgres:17-alpine
-```
-
-Documentação da API: http://localhost:3000/api/v1/docs
+Confira: `curl http://localhost:3000/api/v1/saude` deve responder `{"data":{"status":"ok","banco":"ok"}}`. Documentação da API: http://localhost:3000/api/v1/docs
 
 **Contas de demonstração** (senhas em `ADMIN_SENHA` e `SEED_SENHA` do `.env`):
 
@@ -88,6 +91,18 @@ Documentação da API: http://localhost:3000/api/v1/docs
 | Administração | `admin@weloc.com.br` |
 | Empresa | `gestor@arenapalmas.exemplo`, `gestor@celebrar.exemplo`, `gestor@lean.exemplo` e outros 6 |
 | Cliente | `ana@cliente.exemplo`, `bruno@cliente.exemplo` |
+
+## Backup do banco
+
+Um backup do schema `public` inclui as tabelas, os dados, os enums, os índices e as restrições da aplicação. As senhas não aparecem em texto puro: `usuario.senha_hash` e `token.token_hash` guardam apenas os hashes (bcrypt / sha256).
+
+Para gerar um backup do schema `public`:
+
+```bash
+pg_dump -n public -f weloc_br_backup_public.sql <banco>
+```
+
+Guarde o arquivo fora do repositório (ele não vai para o GitHub). Ao restaurar num Postgres novo, antes rode `CREATE EXTENSION IF NOT EXISTS btree_gist;` (a restrição de sobreposição de `reserva` usa `EXCLUDE gist`).
 
 ## Scripts
 
